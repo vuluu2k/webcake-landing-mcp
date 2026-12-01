@@ -205,20 +205,30 @@ function connectPageUrl(): string {
   return `${appBase}/mcp-connect`;
 }
 
-async function readRawBody(req: IncomingMessage, max = OAUTH_BODY_MAX): Promise<string> {
-  if (Number(req.headers["content-length"]) > max) throw new BodyTooLarge();
-  const chunks: Buffer[] = [];
-  let total = 0;
-  for await (const c of req) {
-    total += (c as Buffer).length;
-    if (total > max) throw new BodyTooLarge();
-    chunks.push(c as Buffer);
-  }
-  return Buffer.concat(chunks).toString("utf8").trim();
+function readRawBody(req: IncomingMessage, max = OAUTH_BODY_MAX): Promise<string> {
+  return new Promise((resolve, reject) => {
+    // Over the cap: stop buffering but keep draining (resume) — destroying the stream resets the
+    // socket and the client never sees the 413.
+    const overflow = () => {
+      req.removeAllListeners("data");
+      req.resume();
+      reject(new BodyTooLarge());
+    };
+    if (Number(req.headers["content-length"]) > max) return overflow();
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on("data", (c: Buffer) => {
+      total += c.length;
+      if (total > max) overflow();
+      else chunks.push(c);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8").trim()));
+    req.on("error", reject);
+  });
 }
 
 function tooLarge(res: ServerResponse) {
-  res.writeHead(413, { "content-type": "application/json", connection: "close" });
+  res.writeHead(413, { "content-type": "application/json" });
   res.end(JSON.stringify({ error: "payload_too_large" }));
 }
 
