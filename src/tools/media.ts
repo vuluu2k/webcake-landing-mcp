@@ -53,6 +53,7 @@ import {
   listOrganizations,
 } from "../persistence/webcake-client.js";
 import { resolveIconSvg } from "../persistence/icon-client.js";
+import { sniffMime } from "../persistence/rehost.js";
 import { fetchPublic } from "../persistence/screenshot-playwright.js";
 import { configFromHeaders, ENVIRONMENTS, readConfig, stripTrailingSlash } from "../persistence/config.js";
 
@@ -178,30 +179,6 @@ const EXT_TO_MIME: Record<string, string> = {
   tiff: "image/tiff",
   tif: "image/tiff",
 };
-
-/**
- * Sniff the MIME type of a Buffer from its magic bytes.
- * Returns undefined when the signature isn't recognised.
- * Exported for smoke-test coverage.
- */
-export function sniffMime(buf: Buffer): string | undefined {
-  if (buf.length < 4) return undefined;
-  // JPEG: FF D8 FF
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
-  // PNG: 89 50 4E 47
-  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "image/png";
-  // GIF: 47 49 46 38 (GIF87a / GIF89a)
-  if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) return "image/gif";
-  // BMP: 42 4D
-  if (buf[0] === 0x42 && buf[1] === 0x4d) return "image/bmp";
-  // WEBP: RIFF????WEBP  (bytes 0-3 = RIFF, bytes 8-11 = WEBP)
-  if (buf.length >= 12 &&
-      buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
-      buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50) {
-    return "image/webp";
-  }
-  return undefined;
-}
 
 /**
  * Derive the content-type for a local file: sniff magic bytes first, then fall
@@ -583,10 +560,11 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
                 return [originalEntry, { ok: false, error: `Image exceeds the 200 MB backend limit (Content-Length: ${cl})` }];
               }
 
-              // Trust only the server's content-type (never the URL's extension); reject non-images.
-              contentType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-              if (!contentType.startsWith("image/")) {
-                return [originalEntry, { ok: false, error: `Not an image — content-type: ${contentType || "(empty)"}` }];
+              // Never the URL's extension: an image/* content-type, or octet-stream / none proven by
+              // magic bytes. A definite other type is refused before the body is read.
+              const ct = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+              if (ct && !ct.startsWith("image/") && !ct.endsWith("octet-stream")) {
+                return [originalEntry, { ok: false, error: `Not an image — content-type: ${ct}` }];
               }
 
               const buf = await res.arrayBuffer();
@@ -594,6 +572,7 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
                 return [originalEntry, { ok: false, error: `Image exceeds the 200 MB backend limit (actual: ${buf.byteLength} bytes)` }];
               }
               bytes = Buffer.from(buf);
+              contentType = ct.startsWith("image/") ? ct : sniffMime(bytes) ?? (ct || "(empty)");
             }
 
             if (!contentType.startsWith("image/")) {

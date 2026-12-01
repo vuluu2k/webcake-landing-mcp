@@ -29,12 +29,13 @@ import { buildConnectUrl, parseCallback } from "./auth/login.js";
 import { redirectMatches, isDeadJwt, markJwtDead, isAllowedRedirect } from "./auth/oauth-server.js";
 import { isUnauthorized, renewAuthOnExpiry } from "./auth/renew.js";
 import { jwtExpired } from "./persistence/config.js";
-import { isLocalPath, resolveLocalPath, sniffMime, localContentType } from "./tools/media.js";
+import { isLocalPath, resolveLocalPath, localContentType } from "./tools/media.js";
 import { buildMicrolinkUrl } from "./persistence/screenshot-client.js";
 import { isPrivateHost, isAllowedScreenshotUrl, acquireSlot, releaseSlot, slotStats, setSsrfGuard, fetchPublic, assertPublicUrl } from "./persistence/screenshot-playwright.js";
 import { iconifyCandidates } from "./persistence/icon-client.js";
 import { withBase } from "./persistence/ingest/browser-capture.js";
-import { collectExternalImageUrls, rewriteImageUrls, isRehostableImageUrl, isInlineBase64Image, parseInlineBase64Image, healBrokenResizeUrls, fontExtFromBytes } from "./persistence/rehost.js";
+import { collectExternalImageUrls, rewriteImageUrls, isRehostableImageUrl, isInlineBase64Image, parseInlineBase64Image, healBrokenResizeUrls, fontExtFromBytes, sniffMime } from "./persistence/rehost.js";
+import { rehostSourceImages } from "./persistence/webcake-client.js";
 import { key as rehostCacheKey } from "./persistence/rehost-cache.js";
 import {
   sourceFingerprint,
@@ -2786,6 +2787,25 @@ console.log("== upload_images: localContentType (ext + magic, pure offline) ==")
   globalThis.fetch = redirectTo("http://127.0.0.1:8788/health");
   const stdioHop = await fetchPublic("http://93.184.216.34/", {}, "http://93.184.216.34/").then(() => "", (e) => String(e.message));
   check("fetchPublic (stdio): a public page's 302 to loopback is refused", /not allowed/.test(stdioHop) && hops.length === 1, { stdioHop, hops });
+  // Re-host labels by content-type, octet-stream / untyped by magic bytes, never by the url.
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+  const uploaded: string[] = [];
+  const served: Record<string, () => Response> = {
+    "http://93.184.216.34/oct.png": () => new Response(png, { headers: { "content-type": "application/octet-stream" } }),
+    "http://93.184.216.34/none.jpg": () => new Response(jpg),
+    "http://93.184.216.34/meta.png": () => new Response("ami-id", { headers: { "content-type": "text/plain" } }),
+    "http://93.184.216.34/junk.png": () => new Response("not an image", { headers: { "content-type": "binary/octet-stream" } }),
+  };
+  globalThis.fetch = (async (u: any, init: any) => {
+    if (init?.method === "POST") {
+      uploaded.push((init.body as FormData).get("file") instanceof Blob ? ((init.body as FormData).get("file") as Blob).type : "?");
+      return new Response(JSON.stringify({ success: true, data: `https://statics.pancake.vn/h${uploaded.length}.png` }), { headers: { "content-type": "application/json" } });
+    }
+    return served[String(u)]?.() ?? new Response(null, { status: 404 });
+  }) as typeof fetch;
+  const rh = await rehostSourceImages({ base: "http://upload.test", jwt: "" } as any, { page: Object.keys(served).map((src, i) => ({ id: `i${i}`, type: "image", specials: { src } })) });
+  check("rehost: octet-stream / untyped images sniffed and hosted; text and junk octet-stream skipped", rh.report?.rehosted === 2 && uploaded.sort().join() === "image/jpeg,image/png", { report: rh.report, uploaded });
   globalThis.fetch = realFetch;
   check("isPrivateHost: NAT64 / IPv4-translated / 6to4 carrying private IPv4s, site-local", ["64:ff9b::7f00:1", "64:ff9b::10.0.0.1", "::ffff:0:7f00:1", "::ffff:0:169.254.169.254", "2002:7f00:1::", "2002:a9fe:a9fe::1", "fec0::1"].every(isPrivateHost));
   check("isPrivateHost: NAT64 / 6to4 of a public IPv4 stay public", !["64:ff9b::808:808", "2002:808:808::1"].some(isPrivateHost));
