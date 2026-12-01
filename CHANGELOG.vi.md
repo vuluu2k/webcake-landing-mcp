@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.2] - 2026-12-01
+
+### Fixed
+- Route screenshot Playwright tự host của `render_preview` nay mặc định bật sandbox cho Chromium thay vì luôn truyền `--no-sandbox`, nên một lỗ hổng renderer trên URL do người gọi chọn không còn thoát thẳng được lên user của process host; host nào không cung cấp được user namespace không đặc quyền hay seccomp profile cần thiết có thể tắt lại qua `CHROMIUM_NO_SANDBOX=1`, biến môi trường này nay cũng ghi cảnh báo lúc khởi động, và một lượt khởi chạy Chromium lỗi nay ghi log nguyên nhân thật (vd. "No usable sandbox!") thay vì chỉ trả 502 chung chung.
+
 ## [1.18.1] - 2026-12-01
 
 ### Fixed

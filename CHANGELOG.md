@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.2] - 2026-12-01
+
+### Fixed
+- `render_preview`'s self-hosted Playwright screenshot route now launches Chromium with its sandbox enabled by default, instead of always passing `--no-sandbox`, so a renderer exploit on a caller-chosen URL can no longer escape straight to the host process's user; a host that cannot provide the required unprivileged user namespace or seccomp profile can opt back out with `CHROMIUM_NO_SANDBOX=1`, which now also logs a startup warning, and a Chromium launch failure now logs its real cause (e.g. "No usable sandbox!") instead of only a generic 502.
+
 ## [1.18.1] - 2026-12-01
 
 ### Fixed
