@@ -142,6 +142,20 @@ export function stripBaseOverrides(req: IncomingMessage) {
   for (const h of Object.keys(req.headers)) if (BASE_HEADER.test(h)) delete req.headers[h];
   const raw = req.rawHeaders;
   for (let i = raw.length - 2; i >= 0; i -= 2) if (BASE_HEADER.test(raw[i])) raw.splice(i, 2);
+  // `local` points at this server's own loopback — only when the server itself runs local.
+  if (/^local$/i.test(String(req.headers["x-webcake-env"] ?? "")) && !/^local$/i.test(process.env.WEBCAKE_ENV ?? "")) {
+    delete req.headers["x-webcake-env"];
+    for (let i = raw.length - 2; i >= 0; i -= 2) if (/^x-webcake-env$/i.test(raw[i])) raw.splice(i, 2);
+  }
+}
+
+// __Host- (https only) stops a sibling subdomain from planting the cookie for a known state.
+function pendingCookie(issuer: string, state: string) {
+  const https = issuer.startsWith("https:");
+  return {
+    name: `${https ? "__Host-" : ""}${pendingCookieName(state)}`,
+    attrs: `; HttpOnly; SameSite=Lax${https ? "; Path=/; Secure" : `; Path=${OAUTH_CALLBACK}`}`,
+  };
 }
 
 function hasCookie(req: IncomingMessage, name: string): boolean {
@@ -292,11 +306,8 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
     // Send the user to the SPA login; it returns here with ?token=<ljwt>[&wsid=<lwsid>]&state=<internalState>.
     const callback = `${issuer}${OAUTH_CALLBACK}`;
     const loginUrl = buildConnectUrl(connectPageUrl(), callback, result.internalState);
-    const secure = issuer.startsWith("https:") ? "; Secure" : "";
-    res.writeHead(302, {
-      location: loginUrl,
-      "set-cookie": `${pendingCookieName(result.internalState)}=1; HttpOnly; SameSite=Lax; Path=${OAUTH_CALLBACK}; Max-Age=600${secure}`,
-    });
+    const c = pendingCookie(issuer, result.internalState);
+    res.writeHead(302, { location: loginUrl, "set-cookie": `${c.name}=1; Max-Age=600${c.attrs}` });
     return res.end(), true;
   }
 
@@ -306,7 +317,8 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
     // Only the browser that opened /authorize may complete it — otherwise a link carrying
     // someone else's state binds the victim's login to the attacker's client.
     const state = sp.get("state");
-    if (!state || !hasCookie(req, pendingCookieName(state))) {
+    const c = state ? pendingCookie(issuer, state) : undefined;
+    if (!c || !hasCookie(req, c.name)) {
       return htmlError(res, 400, "This connection was not started in this browser — restart it from your AI app."), true;
     }
     const done = await completeAuthorize(sp.get("state"), sp.get("token"), sp.get("wsid") || sp.get("session_id"));
@@ -314,7 +326,7 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
     const r = new URL(done.redirectUri);
     r.searchParams.set("code", done.code);
     if (done.state) r.searchParams.set("state", done.state);
-    res.writeHead(302, { location: r.toString() });
+    res.writeHead(302, { location: r.toString(), "set-cookie": `${c.name}=; Max-Age=0${c.attrs}` });
     return res.end(), true;
   }
 
