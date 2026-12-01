@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.1] - 2026-12-01
+
+### Fixed
+- The hosted remote-connector OAuth flow now rejects Dynamic Client Registration and `/authorize` requests whose `redirect_uri` is not a known MCP client callback (claude.ai, claude.com, chatgpt.com, platform.openai.com, vscode.dev, insiders.vscode.dev) or an `http://localhost`-style loopback URI, instead of accepting any absolute `http(s)` URL; extra hosts can be allow-listed via `WEBCAKE_OAUTH_REDIRECT_HOSTS`.
+- The OAuth `/authorize` step now sets a short-lived cookie tying the pending request to the browser that started it, and `/oauth/callback` refuses to complete without that cookie, so a login link carrying someone else's `state` can no longer bind a victim's login to an attacker's client.
+- The remote HTTP server no longer accepts `api_base`/`app_base`/`builder_base` query parameters or any `x-webcake-*-base` header from callers, closing a path for a remote caller to redirect backend calls to a host of their choosing; and `x-webcake-env: local` is now ignored unless the server process itself is running with `WEBCAKE_ENV=local`.
+- An empty `x-webcake-jwt` header is now treated the same as a missing one when OAuth is enforced, instead of being accepted as a present credential.
+
+### Internal
+- Upgraded the `zod` dependency from 3 to 4 to patch GHSA-mrhx-c7xc-m3w5, and switched the storefront tool's schema generation to zod 4's built-in `z.toJSONSchema`, removing the `zod-to-json-schema` dependency.
+
 ## [1.17.0] - 2026-11-28
 
 ### Fixed

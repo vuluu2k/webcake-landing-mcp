@@ -6,6 +6,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.1] - 2026-12-01
+
+### Fixed
+- Luồng OAuth của remote connector đã hosted nay từ chối các yêu cầu Dynamic Client Registration và `/authorize` có `redirect_uri` không phải callback của một MCP client đã biết (claude.ai, claude.com, chatgpt.com, platform.openai.com, vscode.dev, insiders.vscode.dev) hoặc URI loopback dạng `http://localhost`, thay vì chấp nhận bất kỳ URL `http(s)` tuyệt đối nào; có thể thêm host khác qua `WEBCAKE_OAUTH_REDIRECT_HOSTS`.
+- Bước `/authorize` của OAuth nay đặt một cookie ngắn hạn gắn yêu cầu đang chờ với đúng trình duyệt đã khởi tạo nó, và `/oauth/callback` từ chối hoàn tất nếu thiếu cookie đó, nên một link đăng nhập mang `state` của người khác không còn gắn được đăng nhập của nạn nhân vào client của kẻ tấn công.
+- Remote HTTP server nay không còn nhận tham số query `api_base`/`app_base`/`builder_base` hay bất kỳ header `x-webcake-*-base` nào từ caller, chặn đường cho một caller từ xa chuyển hướng lời gọi backend sang host tuỳ ý họ chọn; và `x-webcake-env: local` nay bị bỏ qua trừ khi chính server đang chạy với `WEBCAKE_ENV=local`.
+- Header `x-webcake-jwt` rỗng nay được coi như thiếu credential khi OAuth đang bắt buộc, thay vì được chấp nhận như một credential đã có.
+
+### Internal
+- Nâng dependency `zod` từ 3 lên 4 để vá GHSA-mrhx-c7xc-m3w5, và chuyển phần sinh schema của tool storefront sang dùng `z.toJSONSchema` có sẵn của zod 4, bỏ dependency `zod-to-json-schema`.
+
 ## [1.17.0] - 2026-11-28
 
 ### Fixed
