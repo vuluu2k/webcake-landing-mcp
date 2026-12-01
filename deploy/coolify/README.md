@@ -122,6 +122,7 @@ always matches it.
 | `RENDER_SCREENSHOT_PRIMARY` | `microlink` | `microlink` (Microlink first) or `proxy` (Playwright first) |
 | `MICROLINK_API_KEY` | optional | raises the Microlink per-IP free quota |
 | `RENDER_ALLOW_PRIVATE` | unset | allow screenshotting private/loopback targets (off by default; SSRF guard) |
+| `CHROMIUM_NO_SANDBOX` | unset | `1` launches Chromium without its sandbox (logs a warning). Only for a host whose kernel refuses unprivileged user namespaces; by default the compose file's `security_opt: seccomp=./deploy/vps/chrome-seccomp.json` lets the sandbox run (see [deploy/vps/README.md](../vps/README.md#1-prepare-the-private-vps)). |
 | `RENDER_SCREENSHOT_FORMAT` | `jpeg` | `jpeg` (default, ~5–10× smaller) or `png` — the Playwright engine's output the model receives |
 | `RENDER_SCREENSHOT_QUALITY` | `72` | JPEG quality 1–100 |
 | `RENDER_SCREENSHOT_SCALE` | `1` | deviceScaleFactor (0<s≤2); `<1` renders fewer pixels for a smaller image |

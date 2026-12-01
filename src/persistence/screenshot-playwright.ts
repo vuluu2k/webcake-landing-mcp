@@ -19,6 +19,12 @@
 
 let pwModule: any = null;
 let triedLoad = false;
+
+// Chromium renders caller-chosen URLs, so its sandbox stays ON (needs unprivileged user namespaces,
+// or seccomp=deploy/vps/chrome-seccomp.json in Docker). CHROMIUM_NO_SANDBOX=1 is the opt-out for a
+// host that can't provide one.
+const NO_SANDBOX = process.env.CHROMIUM_NO_SANDBOX === "1";
+if (NO_SANDBOX) console.error("[render] WARNING: CHROMIUM_NO_SANDBOX=1 — Chromium runs WITHOUT its sandbox; a renderer exploit reaches this process's user.");
 let browserPromise: Promise<any> | null = null;
 
 /** Lazy-load `playwright` (then `playwright-core`); cache the result (incl. the not-installed case). */
@@ -48,14 +54,19 @@ async function getBrowser(): Promise<any | null> {
   const pw = await loadPlaywright();
   if (!pw) return null;
   if (!browserPromise) {
-    const launchOpts: any = { headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] };
+    // Playwright adds --no-sandbox itself unless chromiumSandbox is true.
+    const launchOpts: any = { headless: true, chromiumSandbox: !NO_SANDBOX, args: ["--disable-dev-shm-usage"] };
     const exe = process.env.PLAYWRIGHT_CHROMIUM_PATH || process.env.CHROME_BIN;
     if (exe) launchOpts.executablePath = exe;
     // No bundled Chromium and no CHROME_BIN (a dev machine): fall back to the installed Chrome.
-    browserPromise = pw.chromium.launch(launchOpts).catch((e: any) =>
-      exe ? Promise.reject(e) : pw.chromium.launch({ ...launchOpts, channel: "chrome" })
-    ).catch((e: any) => {
+    let first: any;
+    browserPromise = pw.chromium.launch(launchOpts).catch((e: any) => {
+      first = e;
+      return exe ? Promise.reject(e) : pw.chromium.launch({ ...launchOpts, channel: "chrome" });
+    }).catch((e: any) => {
       browserPromise = null; // allow a later retry
+      // The route only says "failed to launch"; the real cause (e.g. "No usable sandbox!") goes to the log.
+      console.error("[render] chromium launch failed:", String(first?.message ?? e).split("\n").slice(0, 4).join(" | "));
       throw e;
     });
   }

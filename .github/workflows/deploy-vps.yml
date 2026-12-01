@@ -61,6 +61,8 @@ jobs:
           WEBCAKE_TOKEN_KEY: ${{ secrets.WEBCAKE_TOKEN_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           MICROLINK_API_KEY: ${{ secrets.MICROLINK_API_KEY }}
+          # Repo variable: set to 1 only if the VPS kernel can't sandbox Chromium (see deploy/vps/README.md).
+          CHROMIUM_NO_SANDBOX: ${{ vars.CHROMIUM_NO_SANDBOX }}
         run: |
           : "${BIND_IP:?set repo variable BIND_IP}" "${PG_PASSWORD:?set secret PG_PASSWORD}"
           umask 077
@@ -72,6 +74,7 @@ jobs:
           WEBCAKE_TOKEN_KEY=$WEBCAKE_TOKEN_KEY
           PEXELS_API_KEY=$PEXELS_API_KEY
           MICROLINK_API_KEY=$MICROLINK_API_KEY
+          CHROMIUM_NO_SANDBOX=$CHROMIUM_NO_SANDBOX
           EOF
 
       - name: Build & restart
@@ -86,6 +89,17 @@ jobs:
           docker compose ps
           docker compose logs --tail 100 webcake-mcp
           exit 1
+
+      # /health doesn't launch Chromium: prove the (sandboxed) browser actually starts.
+      - name: Screenshot check
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 "http://${{ vars.BIND_IP }}:${{ vars.HOST_PORT || '8787' }}/api/render/screenshot?url=https://example.com")
+          echo "screenshot: $code"
+          if [ "$code" != "200" ]; then
+            docker compose logs --tail 60 webcake-mcp
+            echo "::error::Chromium failed to launch — check user namespaces on the VPS, or set repo variable CHROMIUM_NO_SANDBOX=1 and redeploy"
+            exit 1
+          fi
 
       - name: Prune old images
         if: always()

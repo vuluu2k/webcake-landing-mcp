@@ -20,6 +20,11 @@ services:
     # RAM ceiling for Node + headless Chromium: a runaway capture kills (and
     # restarts) only this container, never Postgres or the host. Sized for an 8 GB box.
     mem_limit: ${MCP_MEM_LIMIT:-3g}
+    # Chromium's sandbox needs user namespaces, which Docker's default seccomp blocks. This is
+    # Playwright's profile (utils/docker/seccomp_profile.json @ v1.49.1): the default plus
+    # clone/unshare/setns. No SYS_ADMIN, no privileged. Without it screenshots fail to launch.
+    security_opt:
+      - seccomp=./chrome-seccomp.json
     depends_on:
       redis:
         condition: service_healthy
@@ -36,6 +41,8 @@ services:
       DATABASE_URL: postgres://mcp:${PG_PASSWORD:?set PG_PASSWORD in .env}@postgres:5432/webcake_mcp
       # AES-256-GCM key for the Webcake credentials in Postgres (unset = plaintext + a startup warning).
       WEBCAKE_TOKEN_KEY: ${WEBCAKE_TOKEN_KEY:-}
+      # 1 = run Chromium without its sandbox (only if the kernel can't do user namespaces).
+      CHROMIUM_NO_SANDBOX: ${CHROMIUM_NO_SANDBOX:-}
       # render_preview: this container's own Playwright route first, Microlink as fallback.
       RENDER_SCREENSHOT_BASE: http://127.0.0.1:8787
       RENDER_SCREENSHOT_PRIMARY: proxy
