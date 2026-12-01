@@ -113,10 +113,13 @@ function rpcError(res: ServerResponse, status: number, message: string) {
   sendJson(res, status, { jsonrpc: "2.0", error: { code: -32000, message }, id: null });
 }
 
+// Bodies are buffered whole, so cap them: create_page payloads are big (nginx allows 20m), OAuth forms tiny.
+const MCP_BODY_MAX = 20 * 1024 * 1024;
+const OAUTH_BODY_MAX = 64 * 1024;
+class BodyTooLarge extends Error {}
+
 async function readBody(req: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const c of req) chunks.push(c as Buffer);
-  const raw = Buffer.concat(chunks).toString("utf8").trim();
+  const raw = await readRawBody(req, MCP_BODY_MAX);
   return raw ? JSON.parse(raw) : undefined;
 }
 
@@ -202,10 +205,21 @@ function connectPageUrl(): string {
   return `${appBase}/mcp-connect`;
 }
 
-async function readRawBody(req: IncomingMessage): Promise<string> {
+async function readRawBody(req: IncomingMessage, max = OAUTH_BODY_MAX): Promise<string> {
+  if (Number(req.headers["content-length"]) > max) throw new BodyTooLarge();
   const chunks: Buffer[] = [];
-  for await (const c of req) chunks.push(c as Buffer);
+  let total = 0;
+  for await (const c of req) {
+    total += (c as Buffer).length;
+    if (total > max) throw new BodyTooLarge();
+    chunks.push(c as Buffer);
+  }
   return Buffer.concat(chunks).toString("utf8").trim();
+}
+
+function tooLarge(res: ServerResponse) {
+  res.writeHead(413, { "content-type": "application/json", connection: "close" });
+  res.end(JSON.stringify({ error: "payload_too_large" }));
 }
 
 /** Parse a request body that may be JSON or application/x-www-form-urlencoded. */
@@ -542,7 +556,12 @@ export async function startHttpServer(port: number): Promise<void> {
     if (path === RENDER_SCREENSHOT_PATH) return handleRenderScreenshot(req, res);
 
     // OAuth 2.1 endpoints (always served; see handleOAuth). Returns true if handled.
-    if (await handleOAuth(req, res, path)) return;
+    try {
+      if (await handleOAuth(req, res, path)) return;
+    } catch (err) {
+      if (err instanceof BodyTooLarge) return tooLarge(res);
+      throw err;
+    }
 
     if (path !== MCP_PATH) return rpcError(res, 404, `Not found. Send MCP requests to ${MCP_PATH}.`);
 
@@ -620,6 +639,7 @@ export async function startHttpServer(port: number): Promise<void> {
 
       return rpcError(res, 400, "Bad Request: missing or unknown mcp-session-id.");
     } catch (err) {
+      if (err instanceof BodyTooLarge) return tooLarge(res);
       console.error("[webcake-http] request error:", err);
       if (!res.headersSent) rpcError(res, 500, "Internal server error.");
     }
