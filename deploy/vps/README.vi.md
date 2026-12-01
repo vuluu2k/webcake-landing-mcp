@@ -28,6 +28,23 @@ curl -fsSL https://get.docker.com | sh
 ufw allow from <IP-openresty> to any port 8787 proto tcp
 ```
 
+**Sandbox của Chromium.** Chụp ảnh chạy Chromium *có* sandbox, cần kernel cho phép user namespace
+không đặc quyền (`chrome-seccomp.json` trong compose cho container dùng chúng; không `SYS_ADMIN`,
+không `privileged`). Kiểm tra host một lần, từ thư mục repo:
+
+```bash
+sysctl user.max_user_namespaces                     # phải > 0
+sysctl kernel.unprivileged_userns_clone 2>/dev/null  # kernel Debian: phải là 1 nếu có
+sysctl kernel.apparmor_restrict_unprivileged_userns 2>/dev/null  # Ubuntu ≥ 23.10: 0, hoặc xem dưới
+docker run --rm --user 1000 --security-opt seccomp=deploy/vps/chrome-seccomp.json \
+  debian:bookworm-slim unshare -Ur true && echo "sandbox OK"
+```
+
+Dòng cuối lỗi thì bật user namespace (`sysctl -w user.max_user_namespaces=15000`, hoặc trên Ubuntu
+`sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`; lưu vào `/etc/sysctl.d/`). Host không
+cho phép được thì đặt `CHROMIUM_NO_SANDBOX=1` trong environment của service: chụp ảnh chạy lại,
+không sandbox, kèm cảnh báo trong log.
+
 ## 2a. Deploy tự động (GitHub Actions + self-hosted runner) — khuyến nghị
 
 **Cài runner trên VPS** — GitHub repo → *Settings → Actions → Runners → New self-hosted runner → Linux*,
@@ -101,6 +118,8 @@ Ba thứ **bắt buộc** trong config (đừng xoá):
 ```bash
 curl https://mcp.example.com/health
 curl -s https://mcp.example.com/.well-known/oauth-authorization-server | jq .issuer   # phải là "https://mcp.example.com"
+curl -s -o /tmp/s.jpg -w '%{http_code} %{content_type}\n' "https://mcp.example.com/api/render/screenshot?url=https://example.com"   # 200 image/jpeg
+docker compose exec webcake-mcp sh -c "grep -l -e '--no-sand[b]ox' /proc/[0-9]*/cmdline | wc -l"   # ngay sau khi chụp: 0 = sandbox bật
 ```
 
 Thêm vào Claude: *Settings → Connectors → Add custom connector* → `https://mcp.example.com/mcp`.

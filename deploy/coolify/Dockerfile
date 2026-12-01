@@ -71,7 +71,9 @@ RUN if [ "$ENABLE_PLAYWRIGHT" = "1" ]; then \
       echo "ENABLE_PLAYWRIGHT=0 — skipping Playwright; render_preview will use Microlink only." ; \
     fi
 
-# Run as the unprivileged `node` user that ships with the official image.
+# Run as the unprivileged `node` user that ships with the official image. Chromium then keeps its
+# own sandbox (user namespaces; compose adds the seccomp profile that allows them). Runtime writes
+# go to $HOME (/home/node, the auth.json dir) and /tmp (Chromium's temp profile), both writable by `node`.
 USER node
 EXPOSE 8787
 # Default command: the remote Streamable-HTTP transport, listening on $PORT.

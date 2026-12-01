@@ -25,6 +25,11 @@ services:
     # tini as PID 1: proper signal forwarding + zombie reaping for `node`.
     init: true
     restart: unless-stopped
+    # Chromium runs with its sandbox, which needs user namespaces; Docker's default seccomp blocks
+    # them, so use Playwright's profile (repo-root relative, like `context` above). If the host
+    # can't sandbox, set CHROMIUM_NO_SANDBOX=1 instead (logs a warning).
+    security_opt:
+      - seccomp=./deploy/vps/chrome-seccomp.json
     # Wait for the cache + OAuth store to be reachable before starting.
     depends_on:
       redis:

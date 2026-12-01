@@ -20,6 +20,11 @@ services:
     # RAM ceiling for Node + headless Chromium: a runaway capture kills (and
     # restarts) only this container, never Postgres or the host. Sized for an 8 GB box.
     mem_limit: ${MCP_MEM_LIMIT:-3g}
+    # Chromium's sandbox needs user namespaces, which Docker's default seccomp blocks. This is
+    # Playwright's profile (utils/docker/seccomp_profile.json @ v1.49.1): the default plus
+    # clone/unshare/setns. No SYS_ADMIN, no privileged. Without it screenshots fail to launch.
+    security_opt:
+      - seccomp=./chrome-seccomp.json
     depends_on:
       redis:
         condition: service_healthy

@@ -16,6 +16,7 @@ Files in this folder:
 | `Makefile` | `make deploy` / `update` / `logs`… (manual deploy shortcuts) |
 | `.env.example` | `.env` template (private IP, Postgres password, optional keys) |
 | `nginx.conf` | Site config for the public OpenResty/nginx box |
+| `chrome-seccomp.json` | Seccomp profile that lets Chromium keep its sandbox (Playwright's, used by `docker-compose.yml`) |
 | `../../.github/workflows/deploy-vps.yml` | Auto-deploy via a self-hosted runner on the VPS |
 
 ## 1. Prepare the private VPS
@@ -27,6 +28,23 @@ curl -fsSL https://get.docker.com | sh
 # Only the proxy may reach port 8787
 ufw allow from <openresty-ip> to any port 8787 proto tcp
 ```
+
+**Chromium sandbox.** Screenshots run Chromium *with* its sandbox, which needs unprivileged user
+namespaces from the kernel (the compose file's `chrome-seccomp.json` lets the container use them;
+no `SYS_ADMIN`, no `privileged`). Check the host once, from the repo checkout:
+
+```bash
+sysctl user.max_user_namespaces                     # must be > 0
+sysctl kernel.unprivileged_userns_clone 2>/dev/null  # Debian kernels: must be 1 if present
+sysctl kernel.apparmor_restrict_unprivileged_userns 2>/dev/null  # Ubuntu ≥ 23.10: 0, or see below
+docker run --rm --user 1000 --security-opt seccomp=deploy/vps/chrome-seccomp.json \
+  debian:bookworm-slim unshare -Ur true && echo "sandbox OK"
+```
+
+If the last line fails, enable user namespaces (`sysctl -w user.max_user_namespaces=15000`, or on
+Ubuntu `sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`; persist it in
+`/etc/sysctl.d/`). If the host can't allow them at all, set `CHROMIUM_NO_SANDBOX=1` in the
+service environment: screenshots work again, unsandboxed, with a warning in the logs.
 
 ## 2a. Automatic deploy (GitHub Actions + self-hosted runner) — recommended
 
@@ -101,6 +119,8 @@ Three things in the config are **required** (don't remove them):
 ```bash
 curl https://mcp.example.com/health
 curl -s https://mcp.example.com/.well-known/oauth-authorization-server | jq .issuer   # must be "https://mcp.example.com"
+curl -s -o /tmp/s.jpg -w '%{http_code} %{content_type}\n' "https://mcp.example.com/api/render/screenshot?url=https://example.com"   # 200 image/jpeg
+docker compose exec webcake-mcp sh -c "grep -l -e '--no-sand[b]ox' /proc/[0-9]*/cmdline | wc -l"   # right after a shot: 0 = sandbox on
 ```
 
 To add it in Claude, go to *Settings → Connectors → Add custom connector* and enter `https://mcp.example.com/mcp`.
