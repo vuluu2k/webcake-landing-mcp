@@ -58,6 +58,7 @@ jobs:
           HOST_PORT: ${{ vars.HOST_PORT || '8787' }}
           WEBCAKE_ENV: ${{ vars.WEBCAKE_ENV || 'prod' }}
           PG_PASSWORD: ${{ secrets.PG_PASSWORD }}
+          WEBCAKE_TOKEN_KEY: ${{ secrets.WEBCAKE_TOKEN_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           MICROLINK_API_KEY: ${{ secrets.MICROLINK_API_KEY }}
         run: |
@@ -68,6 +69,7 @@ jobs:
           HOST_PORT=$HOST_PORT
           WEBCAKE_ENV=$WEBCAKE_ENV
           PG_PASSWORD=$PG_PASSWORD
+          WEBCAKE_TOKEN_KEY=$WEBCAKE_TOKEN_KEY
           PEXELS_API_KEY=$PEXELS_API_KEY
           MICROLINK_API_KEY=$MICROLINK_API_KEY
           EOF

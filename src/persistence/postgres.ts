@@ -15,6 +15,7 @@
  * e.g. postgres://user:pw@host:5432/webcake_mcp
  */
 import { createRequire } from "node:module";
+import { ENC_PREFIX, hasTokenKey, sealCred } from "../auth/token-crypto.js";
 
 const require = createRequire(import.meta.url);
 
@@ -118,7 +119,18 @@ export function ensureOAuthSchema(pool: PgPool): Promise<boolean> {
         ALTER TABLE oauth_codes ADD COLUMN IF NOT EXISTS wsid text;
         ALTER TABLE oauth_access_tokens ADD COLUMN IF NOT EXISTS wsid text;
         ALTER TABLE oauth_refresh_tokens ADD COLUMN IF NOT EXISTS wsid text;
+        ALTER TABLE oauth_access_tokens ADD COLUMN IF NOT EXISTS ljwt_sha text;
+        ALTER TABLE oauth_refresh_tokens ADD COLUMN IF NOT EXISTS ljwt_sha text;
+        -- At-rest migration (idempotent): raw tokens are base64url, never 64-hex, so these rows
+        -- are legacy keys; rewriting them to their sha256 keeps issued tokens working.
+        UPDATE oauth_codes SET code = encode(sha256(convert_to(code, 'UTF8')), 'hex') WHERE code !~ '^[0-9a-f]{64}$';
+        UPDATE oauth_access_tokens SET token = encode(sha256(convert_to(token, 'UTF8')), 'hex') WHERE token !~ '^[0-9a-f]{64}$';
+        UPDATE oauth_refresh_tokens SET token = encode(sha256(convert_to(token, 'UTF8')), 'hex') WHERE token !~ '^[0-9a-f]{64}$';
+        -- revokeJwt matches ljwt_sha once ljwt is encrypted; fill it while ljwt is still plaintext.
+        UPDATE oauth_access_tokens SET ljwt_sha = encode(sha256(convert_to(ljwt, 'UTF8')), 'hex') WHERE ljwt_sha IS NULL AND ljwt NOT LIKE '${ENC_PREFIX}%';
+        UPDATE oauth_refresh_tokens SET ljwt_sha = encode(sha256(convert_to(ljwt, 'UTF8')), 'hex') WHERE ljwt_sha IS NULL AND ljwt NOT LIKE '${ENC_PREFIX}%';
       `);
+      if (hasTokenKey()) await encryptLegacyCreds(pool);
       return true;
     } catch (e: any) {
       console.error("[pg] OAuth schema init failed, using in-memory:", e?.message ?? e);
@@ -126,4 +138,31 @@ export function ensureOAuthSchema(pool: PgPool): Promise<boolean> {
     }
   })();
   return schemaReady;
+}
+
+/**
+ * Encrypt the plaintext ljwt/wsid rows left from before WEBCAKE_TOKEN_KEY, in batches. Idempotent
+ * (only unprefixed values match). A failure is logged, not fatal: openCred still reads plaintext.
+ */
+async function encryptLegacyCreds(pool: PgPool): Promise<void> {
+  const seal = (v: string | null) => (!v || v.startsWith(ENC_PREFIX) ? v : sealCred(v));
+  let n = 0;
+  try {
+    for (const [table, col] of [["oauth_codes", "code"], ["oauth_access_tokens", "token"], ["oauth_refresh_tokens", "token"]]) {
+      for (;;) {
+        const { rows } = await pool.query(
+          `SELECT ${col} AS k, ljwt, wsid FROM ${table}
+           WHERE ljwt NOT LIKE '${ENC_PREFIX}%' OR (wsid <> '' AND wsid NOT LIKE '${ENC_PREFIX}%') LIMIT 500`
+        );
+        for (const r of rows) {
+          await pool.query(`UPDATE ${table} SET ljwt=$2, wsid=$3 WHERE ${col}=$1`, [r.k, seal(r.ljwt), seal(r.wsid)]);
+        }
+        n += rows.length;
+        if (rows.length < 500) break;
+      }
+    }
+    if (n) console.error(`[pg] encrypted ${n} legacy OAuth credential row(s)`);
+  } catch (e: any) {
+    console.error("[pg] encrypting legacy OAuth credentials failed (plaintext rows still readable):", e?.message ?? e);
+  }
 }

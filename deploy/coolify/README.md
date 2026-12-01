@@ -82,6 +82,7 @@ Set values in Coolify's **Environment Variables** UI (never commit secrets):
 | `WEBCAKE_APP_BASE` | optional | overrides the `WEBCAKE_ENV` app base (editor/preview links) |
 | `WEBCAKE_ORG_ID` | optional | default organization for `create_page` |
 | `WEBCAKE_JWT` | optional | **single-tenant only** — a shared server secret; omit for multi-user |
+| `WEBCAKE_TOKEN_KEY` | recommended | base64 of 32 bytes (`openssl rand -base64 32`): AES-256-GCM key for the Webcake credentials in the Postgres OAuth store. Unset = plaintext + a startup warning; malformed = the server refuses to start. Existing rows are encrypted on the next start. **Keep it** — a lost or changed key means every user must reconnect. |
 
 ## Screenshot engine (`render_preview`)
 

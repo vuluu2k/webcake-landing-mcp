@@ -34,6 +34,7 @@ import {
   isDeadJwt,
   markJwtDead,
   revokeToken,
+  initOAuthStore,
   pendingCookieName,
   authServerMetadata,
   protectedResourceMetadata,
@@ -520,6 +521,7 @@ type Session = { transport: StreamableHTTPServerTransport; seen: number; cred: s
 
 export async function startHttpServer(port: number): Promise<void> {
   setSsrfGuard(true); // hosted: caller-chosen URLs must not reach this host's private network
+  await initOAuthStore(); // a malformed WEBCAKE_TOKEN_KEY fails here; runs the at-rest migration
   // mcp-session-id -> live session (each bound to its own McpServer instance), in least-recently-used
   // order: a request re-inserts its session at the end, so the oldest idle ones sit first. `busy`
   // counts open responses (incl. SSE streams); a busy session is never evicted.

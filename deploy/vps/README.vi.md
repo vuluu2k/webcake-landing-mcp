@@ -51,6 +51,7 @@ Runner chỉ kết nối **ra ngoài** tới GitHub — VPS không cần IP publ
 | Variable | `HOST_PORT` | (tuỳ chọn) mặc định `8787` |
 | Variable | `WEBCAKE_ENV` | (tuỳ chọn) `prod` / `staging` |
 | Secret | `PG_PASSWORD` | `openssl rand -hex 16` — **đặt 1 lần, đừng đổi** (Postgres chỉ nhận mật khẩu lúc khởi tạo volume) |
+| Secret | `WEBCAKE_TOKEN_KEY` | `openssl rand -base64 32 \| gh secret set WEBCAKE_TOKEN_KEY --env production` (không in ra). Mã hoá credential Webcake lưu trong Postgres. **Giữ nguyên**: mất/đổi key thì mọi user phải kết nối lại. Không đặt = lưu plaintext + cảnh báo lúc khởi động. |
 | Secret | `PEXELS_API_KEY`, `MICROLINK_API_KEY` | (tuỳ chọn) |
 
 Workflow dùng environment `production` — tạo nó ở *Settings → Environments* (có thể bật *Required reviewers* để duyệt tay trước mỗi deploy).

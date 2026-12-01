@@ -34,6 +34,8 @@ services:
       WEBCAKE_ENV: ${WEBCAKE_ENV:-prod}
       REDIS_URL: redis://redis:6379
       DATABASE_URL: postgres://mcp:${PG_PASSWORD:?set PG_PASSWORD in .env}@postgres:5432/webcake_mcp
+      # AES-256-GCM key for the Webcake credentials in Postgres (unset = plaintext + a startup warning).
+      WEBCAKE_TOKEN_KEY: ${WEBCAKE_TOKEN_KEY:-}
       # render_preview: this container's own Playwright route first, Microlink as fallback.
       RENDER_SCREENSHOT_BASE: http://127.0.0.1:8787
       RENDER_SCREENSHOT_PRIMARY: proxy

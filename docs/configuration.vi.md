@@ -73,6 +73,7 @@ SPA cũng được, khỏi cần route backend.)
 | `WEBCAKE_BUILDER_BASE` | Không | Host builder tuỳ chọn cho link editor/preview trong kết quả. Mặc định lấy theo preset môi trường, nếu không thì suy ra từ host API (`api.x`→`builder.x`). |
 | `WEBCAKE_PREVIEW_BASE` | Không | Host preview public tuỳ chọn cho link `/preview/<id>` — KHÔNG phải subdomain builder. Mặc định theo preset (`preview.localhost:5800` local / `staging.webcake.me` staging / `www.webcake.me` prod). |
 | `WEBCAKE_CONFIG_DIR` | Không | Thư mục chứa `auth.json` do `login` ghi (mặc định `~/.webcake-landing-mcp`). |
+| `WEBCAKE_TOKEN_KEY` | Không (`serve` + Postgres: nên đặt) | Key AES-256-GCM, base64 của 32 byte (`openssl rand -base64 32`), mã hoá credential Webcake (`ljwt`, `wsid`) mà mỗi OAuth token bọc trong Postgres. Access/refresh token và authorization code OAuth luôn chỉ lưu sha256. Không đặt = credential lưu plaintext, kèm một cảnh báo lúc khởi động; sai định dạng = `serve` từ chối khởi động. Dữ liệu cũ được migrate khi khởi động (đổi khoá token, mã hoá credential), user không phải kết nối lại. Giữ nguyên key: mất hoặc đổi key thì mọi user phải kết nối lại. |
 
 > \* `WEBCAKE_API_BASE` và `WEBCAKE_JWT` chỉ cần cho các tool lưu trữ. Các tool tham chiếu và kiểm tra
 > (`get_generation_guide`, `list_elements`, `get_element`, `validate_page`, …) chạy không cần chúng.
