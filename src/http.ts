@@ -11,7 +11,7 @@
  *
  * All logging stays on stderr (console.error), same as stdio mode.
  */
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -248,6 +248,12 @@ function htmlError(res: ServerResponse, status: number, message: string) {
   res.end(`<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;padding:40px;max-width:520px;margin:auto"><h2>Webcake connector</h2><p>${message}</p></body>`);
 }
 
+// Moves token/wsid/state from the #fragment (query as fallback) into a same-origin POST form, so
+// the SameSite=Lax pending cookie rides along, and wipes them from the address bar first.
+const CALLBACK_SCRIPT = `var h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),f=document.forms[0];["token","wsid","state"].forEach(function(k){f.elements[k].value=h.get(k)||q.get(k)||""});history.replaceState(null,"",location.pathname);f.submit();`;
+const CALLBACK_CSP = `default-src 'none'; script-src 'sha256-${createHash("sha256").update(CALLBACK_SCRIPT).digest("base64")}'; base-uri 'none'; frame-ancestors 'none'`;
+const CALLBACK_PAGE = `<!doctype html><meta charset="utf-8"><title>Webcake connector</title><form method="post" action="${OAUTH_CALLBACK}"><input type="hidden" name="token"><input type="hidden" name="wsid"><input type="hidden" name="state"><noscript>Enable JavaScript to finish connecting.</noscript></form><script>${CALLBACK_SCRIPT}</script>`;
+
 /**
  * Handle every OAuth 2.1 endpoint. Returns true when the request was an OAuth
  * route (and a response was sent), false to let the caller continue routing.
@@ -319,15 +325,30 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
     }
     // Send the user to the SPA login; it returns here with ?token=<ljwt>[&wsid=<lwsid>]&state=<internalState>.
     const callback = `${issuer}${OAUTH_CALLBACK}`;
-    const loginUrl = buildConnectUrl(connectPageUrl(), callback, result.internalState);
+    // client_host + client_name let the consent page show who is asking and where the code goes.
+    const loginUrl = buildConnectUrl(connectPageUrl(), callback, result.internalState, {
+      client_host: new URL(sp.get("redirect_uri")!).hostname,
+      client_name: result.clientName ? Array.from(result.clientName).slice(0, 60).join("") : undefined,
+    });
     const c = pendingCookie(issuer, result.internalState);
     res.writeHead(302, { location: loginUrl, "set-cookie": `${c.name}=1; Max-Age=600${c.attrs}` });
     return res.end(), true;
   }
 
   // ---- Login callback: the SPA handed back the user's ljwt → mint a code ----
-  if (req.method === "GET" && path === OAUTH_CALLBACK) {
-    const sp = new URL(req.url ?? "/", "http://x").searchParams;
+  // Legacy: GET ?token=&wsid=&state=. Preferred: the SPA puts them in the #fragment (never sent to a
+  // server or logged); GET then serves CALLBACK_PAGE, which re-POSTs them here from the same origin.
+  if (path === OAUTH_CALLBACK && (req.method === "GET" || req.method === "POST")) {
+    const sp = req.method === "POST" ? new URLSearchParams(await readRawBody(req)) : new URL(req.url ?? "/", "http://x").searchParams;
+    if (req.method === "GET" && !sp.get("token")) {
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "referrer-policy": "no-referrer",
+        "content-security-policy": CALLBACK_CSP,
+      });
+      return res.end(CALLBACK_PAGE), true;
+    }
     // Only the browser that opened /authorize may complete it — otherwise a link carrying
     // someone else's state binds the victim's login to the attacker's client.
     const state = sp.get("state");
@@ -340,7 +361,7 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
     const r = new URL(done.redirectUri);
     r.searchParams.set("code", done.code);
     if (done.state) r.searchParams.set("state", done.state);
-    res.writeHead(302, { location: r.toString(), "set-cookie": `${c.name}=; Max-Age=0${c.attrs}` });
+    res.writeHead(302, { location: r.toString(), "set-cookie": `${c.name}=; Max-Age=0${c.attrs}`, "referrer-policy": "no-referrer" });
     return res.end(), true;
   }
 

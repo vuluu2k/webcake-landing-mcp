@@ -1670,6 +1670,7 @@ console.log("== login: connect URL + loopback callback parsing (offline) ==");
   const url = buildConnectUrl("https://webcake.io/mcp-connect", "http://127.0.0.1:51234/callback", "abc123");
   check("connect url keeps the state param", url.endsWith("&state=abc123"), url);
   check("connect url percent-encodes redirect_uri", url.includes("redirect_uri=http%3A%2F%2F127.0.0.1%3A51234%2Fcallback"), url);
+  check("connect url carries client_host/client_name, encoded", buildConnectUrl("https://x.test/c", "https://m/cb", "s", { client_host: "claude.ai", client_name: "A&B", x: undefined }).endsWith("&state=s&client_host=claude.ai&client_name=A%26B"));
   check("connect url joins with & when a query already exists", buildConnectUrl("https://x.test/c?a=1", "http://127.0.0.1:1/callback", "s").includes("?a=1&redirect_uri="));
 
   const okCb = parseCallback("/callback?token=tok&state=abc", "abc");

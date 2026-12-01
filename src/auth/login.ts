@@ -159,9 +159,11 @@ function resolveConnectUrl(opts: LoginOpts, appBase: string): string {
  * openBrowser's Windows note) the state is what goes missing, and parseCallback
  * rejects the round-trip. Pure + exported so smoke can pin the contract.
  */
-export function buildConnectUrl(connectUrl: string, redirectUri: string, state: string): string {
+export function buildConnectUrl(connectUrl: string, redirectUri: string, state: string, extra: Record<string, string | undefined> = {}): string {
   const sep = connectUrl.includes("?") ? "&" : "?";
-  return `${connectUrl}${sep}redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+  let url = `${connectUrl}${sep}redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}`;
+  for (const [k, v] of Object.entries(extra)) if (v) url += `&${k}=${encodeURIComponent(v)}`;
+  return url;
 }
 
 export type CallbackResult =

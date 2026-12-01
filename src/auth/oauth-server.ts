@@ -488,7 +488,7 @@ export function redirectMatches(registered: string, requested: string): boolean 
 }
 
 export type StartAuthorizeResult =
-  | { ok: true; internalState: string }
+  | { ok: true; internalState: string; clientName?: string }
   | { ok: false; error: string; error_description: string; redirectable: boolean };
 
 /**
@@ -522,7 +522,7 @@ export async function startAuthorize(p: StartAuthorizeParams): Promise<StartAuth
     scope: p.scope ?? undefined,
     expiresAt: now() + PENDING_TTL,
   });
-  return { ok: true, internalState };
+  return { ok: true, internalState, clientName: client.client_name };
 }
 
 export type CompleteAuthorizeResult =
