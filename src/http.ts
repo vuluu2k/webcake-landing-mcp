@@ -22,7 +22,8 @@ import { guideHtml, ogImageSvg, normalizeLang } from "./web-guide.js";
 import { privacyHtml, termsHtml } from "./legal.js";
 import { searchPexels, resolvePexelsKey, type PexelsSearchParams } from "./persistence/pexels-client.js";
 import { captureWithPlaywright, captureTilesWithPlaywright, assertPublicUrl, setSsrfGuard } from "./persistence/screenshot-playwright.js";
-import { resolveEnv, ENVIRONMENTS, stripTrailingSlash } from "./persistence/config.js";
+import { resolveEnv, ENVIRONMENTS, stripTrailingSlash, readConfig, configFromHeaders } from "./persistence/config.js";
+import { listOrganizations } from "./persistence/webcake-client.js";
 import { buildConnectUrl } from "./auth/login.js";
 import {
   registerClient,
@@ -31,6 +32,7 @@ import {
   exchangeToken,
   resolveAccessToken,
   isDeadJwt,
+  markJwtDead,
   revokeToken,
   pendingCookieName,
   authServerMetadata,
@@ -509,24 +511,32 @@ async function handleRenderScreenshot(req: IncomingMessage, res: ServerResponse)
   return res.end(r.data);
 }
 
-// Each session holds a whole McpServer in memory: close idle ones and cap the total.
+// Each session holds a whole McpServer in memory: close idle ones, cap the total, and cap each
+// credential so one caller can't evict everyone else's sessions.
 const SESSION_IDLE_MS = 30 * 60_000;
 const MAX_SESSIONS = 500;
+const MAX_SESSIONS_PER_CRED = 20;
+type Session = { transport: StreamableHTTPServerTransport; seen: number; cred: string; busy: number };
 
 export async function startHttpServer(port: number): Promise<void> {
   setSsrfGuard(true); // hosted: caller-chosen URLs must not reach this host's private network
-  // mcp-session-id -> live transport (each bound to its own McpServer instance), in least-recently-used
-  // order: a request re-inserts its session at the end, so the oldest idle ones sit first.
-  const transports = new Map<string, { transport: StreamableHTTPServerTransport; seen: number }>();
+  // mcp-session-id -> live session (each bound to its own McpServer instance), in least-recently-used
+  // order: a request re-inserts its session at the end, so the oldest idle ones sit first. `busy`
+  // counts open responses (incl. SSE streams); a busy session is never evicted.
+  const transports = new Map<string, Session>();
   const evict = (id: string) => {
     const s = transports.get(id);
     transports.delete(id);
     s?.transport.close().catch(() => {});
   };
+  /** Oldest session that is not mid-request (of `cred` when given); undefined when all are busy. */
+  const oldestIdle = (cred?: string) => {
+    for (const [id, s] of transports) if (!s.busy && (cred === undefined || s.cred === cred)) return id;
+  };
   setInterval(() => {
     for (const [id, s] of transports) {
       if (Date.now() - s.seen < SESSION_IDLE_MS) break;
-      evict(id);
+      if (!s.busy) evict(id);
     }
   }, 60_000).unref();
 
@@ -635,16 +645,20 @@ export async function startHttpServer(port: number): Promise<void> {
     // WWW-Authenticate so Claude/ChatGPT (re)open the Connect page by themselves. In
     // enforced mode a raw JWT must use x-webcake-jwt / ?jwt=, since Bearer is reserved
     // for OAuth access tokens.
-    const given = req.headers["x-webcake-jwt"];
-    const dead = await isDeadJwt(Array.isArray(given) ? given[0] : given);
-    if (OAUTH_ENFORCED && (!given || dead)) {
+    const givenRaw = req.headers["x-webcake-jwt"];
+    const given = Array.isArray(givenRaw) ? givenRaw[0] : givenRaw;
+    const unauthorized = (why: string) => {
       res.writeHead(401, {
         "www-authenticate": `Bearer error="invalid_token", resource_metadata="${publicBase(req)}${WELL_KNOWN_PR}"`,
         "content-type": "application/json",
       });
-      const why = dead ? "Webcake session expired — reconnect (Connect) to renew it." : "Authentication required — connect via OAuth.";
-      return res.end(JSON.stringify({ error: "invalid_token", error_description: why }));
+      res.end(JSON.stringify({ error: "invalid_token", error_description: why }));
+    };
+    const dead = await isDeadJwt(given);
+    if (OAUTH_ENFORCED && (!given || dead)) {
+      return unauthorized(dead ? "Webcake session expired — reconnect (Connect) to renew it." : "Authentication required — connect via OAuth.");
     }
+    const cred = createHash("sha256").update(given ?? "").digest("hex");
 
     const sidHeader = req.headers["mcp-session-id"];
     const sessionId = Array.isArray(sidHeader) ? sidHeader[0] : sidHeader;
@@ -652,11 +666,16 @@ export async function startHttpServer(port: number): Promise<void> {
     try {
       // Existing session: delegate any method (POST/GET/DELETE) to its transport.
       if (sessionId && transports.has(sessionId)) {
-        const { transport } = transports.get(sessionId)!;
+        const s = transports.get(sessionId)!;
         transports.delete(sessionId);
-        transports.set(sessionId, { transport, seen: Date.now() });
+        transports.set(sessionId, s);
+        s.busy++;
+        res.on("close", () => {
+          s.busy--;
+          s.seen = Date.now();
+        });
         const body = req.method === "POST" ? await readBody(req) : undefined;
-        await transport.handleRequest(req, res, body);
+        await s.transport.handleRequest(req, res, body);
         return;
       }
 
@@ -669,11 +688,25 @@ export async function startHttpServer(port: number): Promise<void> {
       if (req.method === "POST") {
         const body = await readBody(req);
         if (!sessionId && isInitializeRequest(body)) {
+          // Presence is not proof: a made-up JWT must not open sessions (and evict real ones). Ask the
+          // backend once per credential — a live session of the same credential already proved it.
+          // Only a 401 refuses; a timeout / 5xx lets it through as before.
+          if (OAUTH_ENFORCED && ![...transports.values()].some((t) => t.cred === cred)) {
+            const { config } = readConfig(configFromHeaders(req.headers));
+            if (config && (await listOrganizations(config)).status === 401) {
+              await markJwtDead(given);
+              return unauthorized("Webcake rejected this token — reconnect (Connect) to renew it.");
+            }
+          }
+          let mine = 0;
+          for (const t of transports.values()) if (t.cred === cred) mine++;
+          const victim = mine >= MAX_SESSIONS_PER_CRED ? oldestIdle(cred) : transports.size >= MAX_SESSIONS ? oldestIdle() : null;
+          if (victim === undefined) return rpcError(res, 429, "Too many open sessions — close one and retry.");
+          if (victim) evict(victim);
           const transport: StreamableHTTPServerTransport = new StreamableHTTPServerTransport({
             sessionIdGenerator: () => randomUUID(),
             onsessioninitialized: (id: string) => {
-              if (transports.size >= MAX_SESSIONS) evict(transports.keys().next().value!);
-              transports.set(id, { transport, seen: Date.now() });
+              transports.set(id, { transport, seen: Date.now(), cred, busy: 0 });
             },
           });
           transport.onclose = () => {
