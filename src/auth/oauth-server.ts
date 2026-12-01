@@ -20,6 +20,8 @@
  * layer resolves a Bearer access token to its ljwt and injects it as the normal
  * `x-webcake-jwt` header, so the rest of the server (persistence/config.ts) is
  * UNCHANGED and the legacy `?jwt=` / `x-webcake-jwt` paths keep working untouched.
+ * At rest, codes/access/refresh tokens are keyed by their sha256 and Postgres keeps the
+ * ljwt/wsid AES-GCM encrypted when WEBCAKE_TOKEN_KEY is set (see ./token-crypto.ts).
  *
  * STORE: Postgres when DATABASE_URL is set (tokens survive a `serve` restart and
  * are shared across instances behind a load balancer), else in-memory maps
@@ -31,6 +33,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { getPg, ensureOAuthSchema, type PgPool } from "../persistence/postgres.js";
 import { jwtExpired } from "../persistence/config.js";
 import { getRedis } from "../persistence/redis.js";
+import { sha256hex, sealCred, openCred, hasTokenKey } from "./token-crypto.js";
 
 // ---- Dead Webcake sessions -------------------------------------------------
 // The OAuth tokens outlive the Webcake JWT they wrap. Once that JWT is expired (or the
@@ -42,8 +45,6 @@ import { getRedis } from "../persistence/redis.js";
 const DEAD_PREFIX = "wc:lp:deadjwt:";
 const DEAD_MAX_TTL = 30 * 24 * 60 * 60 * 1000;
 const deadLocal = new Map<string, number>(); // hash → expiresAt (ms)
-
-const jwtHash = (jwt: string) => createHash("sha256").update(jwt).digest("hex");
 
 function deadTtl(jwt: string): number {
   try {
@@ -62,14 +63,14 @@ function rememberDeadLocally(hash: string, ttl: number): void {
 /** Expired, or already marked dead here — no I/O. */
 function isDeadLocally(jwt: string): boolean {
   if (jwtExpired(jwt)) return true;
-  const exp = deadLocal.get(jwtHash(jwt));
+  const exp = deadLocal.get(sha256hex(jwt));
   return exp !== undefined && exp >= Date.now();
 }
 
 /** The backend rejected this JWT: make every instance treat it as dead. Never throws. */
 export async function markJwtDead(jwt: string | undefined | null): Promise<void> {
   if (!jwt) return;
-  const hash = jwtHash(jwt);
+  const hash = sha256hex(jwt);
   const ttl = deadTtl(jwt);
   rememberDeadLocally(hash, ttl);
   try {
@@ -86,7 +87,7 @@ export async function isDeadJwt(jwt: string | undefined | null): Promise<boolean
   if (isDeadLocally(jwt)) return true;
   const redis = getRedis();
   if (!redis) return false;
-  const hash = jwtHash(jwt);
+  const hash = sha256hex(jwt);
   const hit = await redis.get(DEAD_PREFIX + hash).catch(() => null);
   if (hit) rememberDeadLocally(hash, deadTtl(jwt));
   return !!hit;
@@ -289,7 +290,7 @@ class PgStore implements OAuthStore {
     await this.pool.query(
       `INSERT INTO oauth_codes (code, client_id, redirect_uri, code_challenge, scope, ljwt, wsid, expires_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-      [code, c.client_id, c.redirect_uri, c.code_challenge, c.scope ?? null, c.ljwt, c.wsid, c.expiresAt]
+      [code, c.client_id, c.redirect_uri, c.code_challenge, c.scope ?? null, sealCred(c.ljwt), sealCred(c.wsid), c.expiresAt]
     );
   }
   async takeCode(code: string) {
@@ -304,15 +305,15 @@ class PgStore implements OAuthStore {
       redirect_uri: r.redirect_uri,
       code_challenge: r.code_challenge,
       scope: r.scope ?? undefined,
-      ljwt: r.ljwt,
-      wsid: r.wsid ?? "",
+      ljwt: openCred(r.ljwt),
+      wsid: openCred(r.wsid ?? ""),
       expiresAt: Number(r.expires_at),
     } as AuthCode;
   }
   async putAccess(t: string, a: AccessToken) {
     await this.pool.query(
-      `INSERT INTO oauth_access_tokens (token, ljwt, wsid, scope, expires_at) VALUES ($1,$2,$3,$4,$5)`,
-      [t, a.ljwt, a.wsid, a.scope ?? null, a.expiresAt]
+      `INSERT INTO oauth_access_tokens (token, ljwt, wsid, scope, expires_at, ljwt_sha) VALUES ($1,$2,$3,$4,$5,$6)`,
+      [t, sealCred(a.ljwt), sealCred(a.wsid), a.scope ?? null, a.expiresAt, sha256hex(a.ljwt)]
     );
   }
   async getAccess(t: string) {
@@ -326,12 +327,12 @@ class PgStore implements OAuthStore {
       await this.pool.query(`DELETE FROM oauth_access_tokens WHERE token=$1`, [t]);
       return undefined;
     }
-    return { ljwt: r.ljwt, wsid: r.wsid ?? "", scope: r.scope ?? undefined, expiresAt: Number(r.expires_at) } as AccessToken;
+    return { ljwt: openCred(r.ljwt), wsid: openCred(r.wsid ?? ""), scope: r.scope ?? undefined, expiresAt: Number(r.expires_at) } as AccessToken;
   }
   async putRefresh(t: string, r: RefreshToken) {
     await this.pool.query(
-      `INSERT INTO oauth_refresh_tokens (token, ljwt, wsid, client_id, scope, expires_at) VALUES ($1,$2,$3,$4,$5,$6)`,
-      [t, r.ljwt, r.wsid, r.client_id, r.scope ?? null, r.expiresAt]
+      `INSERT INTO oauth_refresh_tokens (token, ljwt, wsid, client_id, scope, expires_at, ljwt_sha) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [t, sealCred(r.ljwt), sealCred(r.wsid), r.client_id, r.scope ?? null, r.expiresAt, sha256hex(r.ljwt)]
     );
   }
   async takeRefresh(t: string, clientId?: string | null) {
@@ -342,8 +343,8 @@ class PgStore implements OAuthStore {
     const r = rows[0];
     if (!r || Number(r.expires_at) < now()) return undefined;
     return {
-      ljwt: r.ljwt,
-      wsid: r.wsid ?? "",
+      ljwt: openCred(r.ljwt),
+      wsid: openCred(r.wsid ?? ""),
       client_id: r.client_id,
       scope: r.scope ?? undefined,
       expiresAt: Number(r.expires_at),
@@ -353,10 +354,12 @@ class PgStore implements OAuthStore {
     await this.pool.query(`DELETE FROM oauth_access_tokens WHERE token=$1`, [t]);
     await this.pool.query(`DELETE FROM oauth_refresh_tokens WHERE token=$1`, [t]);
   }
-  // ponytail: no index on ljwt — a seq scan, but this only runs when a JWT dies.
+  // ljwt is encrypted with a random IV, so match its sha256; `ljwt=$2` catches a row an older
+  // instance wrote in plaintext. ponytail: no index — a seq scan, but this only runs when a JWT dies.
   async revokeJwt(ljwt: string) {
-    await this.pool.query(`DELETE FROM oauth_access_tokens WHERE ljwt=$1`, [ljwt]);
-    await this.pool.query(`DELETE FROM oauth_refresh_tokens WHERE ljwt=$1`, [ljwt]);
+    const args = [sha256hex(ljwt), ljwt];
+    await this.pool.query(`DELETE FROM oauth_access_tokens WHERE ljwt_sha=$1 OR ljwt=$2`, args);
+    await this.pool.query(`DELETE FROM oauth_refresh_tokens WHERE ljwt_sha=$1 OR ljwt=$2`, args);
   }
 }
 
@@ -376,6 +379,17 @@ function getStore(): Promise<OAuthStore> {
     return memoryStore;
   });
   return storePromise;
+}
+
+/**
+ * `serve` startup: fail on a malformed WEBCAKE_TOKEN_KEY, warn once when Postgres holds
+ * credentials without one, and run the schema + at-rest migration before the first request.
+ */
+export async function initOAuthStore(): Promise<void> {
+  if (!hasTokenKey() && getPg()) {
+    console.error("[oauth] WARNING: WEBCAKE_TOKEN_KEY is not set — Webcake credentials are stored UNENCRYPTED in Postgres.");
+  }
+  await getStore();
 }
 
 // ---- PKCE -----------------------------------------------------------------
@@ -551,7 +565,8 @@ export async function completeAuthorize(
     return { ok: false, error: "access_denied", error_description: "No Webcake token returned from login." };
   }
   const code = token(32);
-  await store.putCode(code, {
+  // Bearer secrets are stored by sha256 only (both stores); the raw value goes to the client alone.
+  await store.putCode(sha256hex(code), {
     client_id: p.client_id,
     redirect_uri: p.redirect_uri,
     code_challenge: p.code_challenge,
@@ -591,15 +606,15 @@ async function issueTokens(
 ): Promise<TokenSuccess> {
   const access = token(32);
   const refresh = token(32);
-  await store.putAccess(access, { ljwt, wsid, scope, expiresAt: now() + ACCESS_TTL });
-  await store.putRefresh(refresh, { ljwt, wsid, client_id, scope, expiresAt: now() + REFRESH_TTL });
+  await store.putAccess(sha256hex(access), { ljwt, wsid, scope, expiresAt: now() + ACCESS_TTL });
+  await store.putRefresh(sha256hex(refresh), { ljwt, wsid, client_id, scope, expiresAt: now() + REFRESH_TTL });
   return { access_token: access, token_type: "Bearer", expires_in: Math.floor(ACCESS_TTL / 1000), refresh_token: refresh, scope };
 }
 
 export async function exchangeToken(p: TokenParams): Promise<TokenResult> {
   const store = await getStore();
   if (p.grant_type === "authorization_code") {
-    const c = p.code ? await store.takeCode(p.code) : undefined; // one-time use
+    const c = p.code ? await store.takeCode(sha256hex(p.code)) : undefined; // one-time use
     if (!c) {
       return { ok: false, status: 400, error: "invalid_grant", error_description: "Unknown or expired authorization code." };
     }
@@ -617,7 +632,7 @@ export async function exchangeToken(p: TokenParams): Promise<TokenResult> {
   if (p.grant_type === "refresh_token") {
     // Rotate — but only for the client the token was issued to: another client_id finds nothing (and
     // burns nothing); a request without client_id keeps the binding it already has.
-    const r = p.refresh_token ? await store.takeRefresh(p.refresh_token, p.client_id) : undefined;
+    const r = p.refresh_token ? await store.takeRefresh(sha256hex(p.refresh_token), p.client_id) : undefined;
     if (!r) {
       return { ok: false, status: 400, error: "invalid_grant", error_description: "Unknown or expired refresh token, or not issued to this client_id." };
     }
@@ -633,14 +648,14 @@ export async function exchangeToken(p: TokenParams): Promise<TokenResult> {
 /** Returns the user's { ljwt, wsid } for a valid, unexpired access token, else undefined. */
 export async function resolveAccessToken(accessToken: string | undefined | null): Promise<{ ljwt: string; wsid: string } | undefined> {
   if (!accessToken) return undefined;
-  const a = await (await getStore()).getAccess(accessToken);
+  const a = await (await getStore()).getAccess(sha256hex(accessToken));
   return a && !isDeadLocally(a.ljwt) ? { ljwt: a.ljwt, wsid: a.wsid } : undefined;
 }
 
 /** Revoke an access or refresh token (best-effort; for /revoke). */
 export async function revokeToken(t: string | undefined | null): Promise<void> {
   if (!t) return;
-  await (await getStore()).revoke(t);
+  await (await getStore()).revoke(sha256hex(t));
 }
 
 // ---- Metadata documents (RFC 8414 / RFC 9728) -----------------------------

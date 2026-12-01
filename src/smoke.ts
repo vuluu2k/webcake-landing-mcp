@@ -27,6 +27,8 @@ import { normalizePhoto, resolvePexelsKey, pexelsKeyFromHeaders, resolvePexelsPr
 import { putDraft, getDraft, updateDraft, deleteDraft } from "./persistence/draft-cache.js";
 import { buildConnectUrl, parseCallback } from "./auth/login.js";
 import { redirectMatches, isDeadJwt, markJwtDead, isAllowedRedirect } from "./auth/oauth-server.js";
+import { sha256hex, sealCred, openCred, parseTokenKey, ENC_PREFIX } from "./auth/token-crypto.js";
+import { createHash, randomBytes } from "node:crypto";
 import { isUnauthorized, renewAuthOnExpiry } from "./auth/renew.js";
 import { jwtExpired } from "./persistence/config.js";
 import { isLocalPath, resolveLocalPath, localContentType } from "./tools/media.js";
@@ -164,6 +166,22 @@ check("oauth redirect: loopback any port (Claude Code)", redirectMatches("http:/
 check("oauth redirect: rejects other path/host/https port drift", !redirectMatches("http://localhost/callback", "http://localhost:3118/evil") && !redirectMatches("http://localhost/callback", "http://127.0.0.1:3118/callback") && !redirectMatches("https://claude.ai/api/mcp/auth_callback", "https://claude.ai:8443/api/mcp/auth_callback") && !redirectMatches("http://evil.com/callback", "http://evil.com:1/callback"));
 check("oauth DCR: allows known clients + loopback", isAllowedRedirect("https://claude.ai/api/mcp/auth_callback") && isAllowedRedirect("https://chatgpt.com/connector_platform_oauth_redirect") && isAllowedRedirect("http://localhost:3118/callback") && isAllowedRedirect("http://[::1]/cb"));
 check("oauth DCR: rejects foreign hosts / http non-loopback / other schemes", !isAllowedRedirect("https://evil.tld/cb") && !isAllowedRedirect("https://claude.ai.evil.tld/cb") && !isAllowedRedirect("http://claude.ai/cb") && !isAllowedRedirect("javascript:alert(1)") && !isAllowedRedirect("nope"));
+{
+  // At-rest: tokens keyed by sha256 hex, ljwt/wsid sealed with AES-256-GCM, legacy plaintext passes through.
+  const k = parseTokenKey(randomBytes(32).toString("base64"))!;
+  const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.sig";
+  const sealed = sealCred(jwt, k);
+  check("token-at-rest: encrypt/decrypt round trip", sealed.startsWith(ENC_PREFIX) && !sealed.includes(jwt) && openCred(sealed, k) === jwt && sealCred(jwt, k) !== sealed, sealed);
+  check("token-at-rest: legacy plaintext + no key pass through", openCred(jwt, k) === jwt && openCred(jwt, null) === jwt && sealCred(jwt, null) === jwt && sealCred("", k) === "");
+  let tampered = false;
+  try { openCred(sealed.slice(0, -4) + (sealed.endsWith("AAAA") ? "BBBB" : "AAAA"), k); } catch { tampered = true; }
+  check("token-at-rest: tampered ciphertext is rejected", tampered);
+  const tok = "q2Xv_8kA-Zr0bTn3yLmP4wEuH6sD1fGcJ9oKiV5aQxs";
+  check("token-at-rest: sha256 key is 64-hex and matches node createHash", sha256hex(tok) === createHash("sha256").update(tok).digest("hex") && /^[0-9a-f]{64}$/.test(sha256hex(tok)) && !/^[0-9a-f]{64}$/.test(tok));
+  let bad = 0;
+  for (const raw of ["short", randomBytes(16).toString("base64"), randomBytes(32).toString("hex")]) { try { parseTokenKey(raw); } catch { bad++; } }
+  check("token-at-rest: malformed WEBCAKE_TOKEN_KEY throws, unset is null", bad === 3 && parseTokenKey(undefined) === null && parseTokenKey("") === null);
+}
 check("good page has no dangling-target warnings", r1.warnings.length === 0, r1.warnings);
 check("good page stats", r1.stats.sections === 2 && r1.stats.ids === 3, r1.stats);
 

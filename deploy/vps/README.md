@@ -51,6 +51,7 @@ The runner only makes **outbound** connections to GitHub, so the VPS needs no pu
 | Variable | `HOST_PORT` | (optional) defaults to `8787` |
 | Variable | `WEBCAKE_ENV` | (optional) `prod` / `staging` |
 | Secret | `PG_PASSWORD` | `openssl rand -hex 16`. **Set it once and never change it**: Postgres only applies the password when the volume is first initialized. |
+| Secret | `WEBCAKE_TOKEN_KEY` | `openssl rand -base64 32 \| gh secret set WEBCAKE_TOKEN_KEY --env production` (never printed). Encrypts the Webcake credentials stored in Postgres. **Keep it**: a lost or changed key means every user must reconnect. Unset = plaintext + a startup warning. |
 | Secret | `PEXELS_API_KEY`, `MICROLINK_API_KEY` | (optional) |
 
 The workflow uses the `production` environment. Create it under *Settings → Environments*; you can enable *Required reviewers* to approve each deploy by hand.

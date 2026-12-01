@@ -74,6 +74,7 @@ flow can also be done entirely in the SPA, no backend route needed.)
 | `WEBCAKE_BUILDER_BASE` | No | Optional builder host for the editor links in the result. Defaults to the env preset, else derived from the API host (`api.x`→`builder.x`). |
 | `WEBCAKE_PREVIEW_BASE` | No | Optional public preview host for the `/preview/<id>` links — NOT the builder subdomain. Defaults to the env preset (`preview.localhost:5800` local / `staging.webcake.me` staging / `www.webcake.me` prod). |
 | `WEBCAKE_CONFIG_DIR` | No | Dir for the saved `auth.json` written by `login` (default `~/.webcake-landing-mcp`). |
+| `WEBCAKE_TOKEN_KEY` | No (`serve` + Postgres: recommended) | AES-256-GCM key, base64 of 32 bytes (`openssl rand -base64 32`), for the Webcake credential (`ljwt`, `wsid`) each OAuth token wraps in the Postgres store. OAuth access/refresh tokens and codes are always stored as their sha256 only. Unset = credentials stored in plaintext, with one startup warning; malformed = `serve` refuses to start. Old rows are migrated on start (tokens re-keyed, credentials encrypted) with no reconnect. Keep it: a lost or changed key means every user must reconnect. |
 
 > \* `WEBCAKE_API_BASE` and `WEBCAKE_JWT` are only needed for the persistence tools. The reference and
 > validation tools (`get_generation_guide`, `list_elements`, `get_element`, `validate_page`, …) work without them.
