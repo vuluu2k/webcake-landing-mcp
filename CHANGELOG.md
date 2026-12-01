@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.3] - 2026-12-01
+
+### Fixed
+- The OAuth `/authorize` consent page no longer trusts the `client_host`/`client_name` query parameters on its own login link to decide which app it displays, since those parameters are attacker-forgeable and could make the page show the wrong requesting app; it now calls a new `GET /oauth/client-info?state=…` endpoint that looks up the pending `/authorize` request's client by its server-held `state` and returns only that client's real host and name, without consuming the pending request.
+
 ## [1.18.2] - 2026-12-01
 
 ### Fixed
