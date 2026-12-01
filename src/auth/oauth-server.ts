@@ -617,6 +617,10 @@ export async function exchangeToken(p: TokenParams): Promise<TokenResult> {
     if (!r) {
       return { ok: false, status: 400, error: "invalid_grant", error_description: "Unknown or expired refresh token." };
     }
+    // A refresh token is bound to the client it was issued to (already rotated out, so a mismatch burns it).
+    if (r.client_id !== p.client_id) {
+      return { ok: false, status: 400, error: "invalid_grant", error_description: "client_id does not match the refresh token." };
+    }
     if (await isDeadJwt(r.ljwt)) {
       return { ok: false, status: 400, error: "invalid_grant", error_description: "Webcake session expired — sign in again (Connect)." };
     }

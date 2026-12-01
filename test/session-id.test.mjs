@@ -76,8 +76,11 @@ async function oauthRoundTrip(wsid) {
   assert.ok(done.ok);
   const tok = await exchangeToken({ grant_type: "authorization_code", code: done.code, redirect_uri: redirect, client_id, code_verifier: verifier });
   assert.ok(tok.ok);
-  const refreshed = await exchangeToken({ grant_type: "refresh_token", refresh_token: tok.body.refresh_token });
+  const refreshed = await exchangeToken({ grant_type: "refresh_token", refresh_token: tok.body.refresh_token, client_id });
   assert.ok(refreshed.ok);
+  // a refresh token only works for the client it was issued to
+  const stolen = await exchangeToken({ grant_type: "refresh_token", refresh_token: refreshed.body.refresh_token, client_id: "other" });
+  assert.equal(stolen.error, "invalid_grant");
   return [await resolveAccessToken(tok.body.access_token), await resolveAccessToken(refreshed.body.access_token)];
 }
 
