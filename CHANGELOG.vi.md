@@ -6,6 +6,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.0] - 2026-12-01
+
+### Fixed
+- Remote HTTP server (`serve`) nay chặn `render_preview`, `ingest_url`, `clone_page`, và việc re-host ảnh/font (`upload_images` cùng lượt re-host tự động khi `create_page`/`update_page`/`add_section`) truy cập tới địa chỉ loopback, private, link-local, CGNAT, multicast và metadata cloud — kể cả qua một chuỗi redirect hoặc địa chỉ IPv6 dạng mapped/translated — thay vì chỉ kiểm bước đầu tiên; server stdio vẫn cho phép trang `localhost` mà người dùng tự đưa vào, nhưng chặn LAN đối với redirect và tài nguyên con của một trang PUBLIC.
+- Endpoint `/mcp` nay từ chối body request vượt 20 MB và các route OAuth token/registration vượt 64 KB bằng HTTP 413, và một body quá khổ nay thực sự tới được client dưới dạng 413 thay vì làm reset kết nối (`EPIPE`/`ECONNRESET`).
+- Đổi `refresh_token` nay yêu cầu đi kèm đúng `client_id` đã được cấp token đó; `client_id` không khớp nhận `invalid_grant` và token vẫn còn hiệu lực (trước đây bất kỳ `client_id` nào cũng đổi được — và âm thầm làm mất hiệu lực — refresh token của client khác), còn thiếu `client_id` vẫn đổi được như cũ mà không làm yếu ràng buộc ban đầu.
+- Callback đăng nhập OAuth nay mang token, session id và state qua `#fragment` của URL thay vì `?query`, phục vụ một trang nhỏ cùng origin đọc chúng rồi tự POST lại — giữ credential không lọt vào access log server, lịch sử trình duyệt hay header `Referer`; dạng `?token=&wsid=&state=` cũ vẫn được chấp nhận để tương thích ngược, và trang consent `/authorize` nay hiển thị host và tên của app đang xin quyền.
+- Một phiên MCP qua HTTP nhàn rỗi quá lâu (30+ phút) nay tự đóng, server tự giới hạn tối đa 500 phiên đồng thời và 20 phiên cho mỗi credential, và một lượt `initialize` mới được kiểm một lần với backend Webcake (đóng phiên với 401 nếu JWT bị từ chối) trước khi tạo phiên — nên một đợt gọi `initialize` giả không còn đẩy được phiên thật ra ngoài hay làm cạn tài nguyên tiến trình.
+- `upload_images` và lượt re-host ảnh/font tự động khi lưu nay nhận response không có `content-type` hoặc `application/octet-stream` bằng cách nhận diện magic bytes của file, thay vì bỏ qua nó; loại file không còn bị đoán theo URL hay `#hash` nữa.
+- Tham số `width` và `band_height` của `render_preview` nay bị kẹp trong khoảng 320–1920 và 200–4000, thay vì nhận mọi giá trị.
+
 ## [1.17.1] - 2026-12-01
 
 ### Fixed

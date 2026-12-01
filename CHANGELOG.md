@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.0] - 2026-12-01
+
+### Fixed
+- The remote HTTP server (`serve`) now blocks `render_preview`, `ingest_url`, `clone_page`, and image/font re-hosting (`upload_images` and the automatic re-host on `create_page`/`update_page`/`add_section`) from reaching loopback, private, link-local, CGNAT, multicast, and cloud-metadata addresses — including through a redirect chain or an IPv6-mapped/translated address — instead of only checking the first hop; the stdio server still allows a `localhost` page the user explicitly passed in, but blocks the LAN for a public page's own redirects and subresources.
+- The `/mcp` endpoint now rejects request bodies over 20 MB and the OAuth token/registration endpoints over 64 KB with an HTTP 413, and an oversized body now actually reaches the client as a 413 instead of resetting the connection (`EPIPE`/`ECONNRESET`).
+- Redeeming a `refresh_token` now requires that it be presented with the same `client_id` it was issued to; a mismatched `client_id` gets `invalid_grant` and leaves the token valid (previously any `client_id` could redeem — and silently invalidate — another client's refresh token), and omitting `client_id` still works without weakening the original binding.
+- The OAuth login callback now carries the token, session id and state through the URL `#fragment` instead of a `?query`, serving a small same-origin page that reads them and re-submits as a POST — keeping the credential out of server access logs, browser history and the `Referer` header; the previous `?token=&wsid=&state=` form is still accepted for compatibility, and the `/authorize` consent screen now shows the requesting app's host and name.
+- A long-idle HTTP MCP session (30+ minutes) is now closed automatically, the server caps itself at 500 concurrent sessions and each credential at 20, and a new `initialize` call is checked once against the Webcake backend (closing the session with 401 if the JWT is rejected) before a session is created — so a flood of fake `initialize` calls can no longer evict real sessions or exhaust the process.
+- `upload_images` and the automatic image/font re-hosting on save now accept a response with no `content-type` or `application/octet-stream` by sniffing the file's magic bytes, instead of skipping it; the file type is never guessed from the URL or `#hash` anymore.
+- `render_preview`'s `width` and `band_height` parameters are now clamped to 320–1920 and 200–4000 respectively, instead of accepting any value.
+
 ## [1.17.1] - 2026-12-01
 
 ### Fixed
