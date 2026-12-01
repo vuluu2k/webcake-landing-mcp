@@ -499,10 +499,26 @@ async function handleRenderScreenshot(req: IncomingMessage, res: ServerResponse)
   return res.end(r.data);
 }
 
+// Each session holds a whole McpServer in memory: close idle ones and cap the total.
+const SESSION_IDLE_MS = 30 * 60_000;
+const MAX_SESSIONS = 500;
+
 export async function startHttpServer(port: number): Promise<void> {
   setSsrfGuard(true); // hosted: caller-chosen URLs must not reach this host's private network
-  // mcp-session-id -> live transport (each bound to its own McpServer instance).
-  const transports = new Map<string, StreamableHTTPServerTransport>();
+  // mcp-session-id -> live transport (each bound to its own McpServer instance), in least-recently-used
+  // order: a request re-inserts its session at the end, so the oldest idle ones sit first.
+  const transports = new Map<string, { transport: StreamableHTTPServerTransport; seen: number }>();
+  const evict = (id: string) => {
+    const s = transports.get(id);
+    transports.delete(id);
+    s?.transport.close().catch(() => {});
+  };
+  setInterval(() => {
+    for (const [id, s] of transports) {
+      if (Date.now() - s.seen < SESSION_IDLE_MS) break;
+      evict(id);
+    }
+  }, 60_000).unref();
 
   const httpServer = createHttpServer(async (req, res) => {
     const path = (req.url ?? "").split("?")[0];
@@ -626,7 +642,9 @@ export async function startHttpServer(port: number): Promise<void> {
     try {
       // Existing session: delegate any method (POST/GET/DELETE) to its transport.
       if (sessionId && transports.has(sessionId)) {
-        const transport = transports.get(sessionId)!;
+        const { transport } = transports.get(sessionId)!;
+        transports.delete(sessionId);
+        transports.set(sessionId, { transport, seen: Date.now() });
         const body = req.method === "POST" ? await readBody(req) : undefined;
         await transport.handleRequest(req, res, body);
         return;
@@ -644,7 +662,8 @@ export async function startHttpServer(port: number): Promise<void> {
           const transport: StreamableHTTPServerTransport = new StreamableHTTPServerTransport({
             sessionIdGenerator: () => randomUUID(),
             onsessioninitialized: (id: string) => {
-              transports.set(id, transport);
+              if (transports.size >= MAX_SESSIONS) evict(transports.keys().next().value!);
+              transports.set(id, { transport, seen: Date.now() });
             },
           });
           transport.onclose = () => {
