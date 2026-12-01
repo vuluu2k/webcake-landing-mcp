@@ -34,6 +34,7 @@ import {
   isDeadJwt,
   markJwtDead,
   revokeToken,
+  pendingClientInfo,
   initOAuthStore,
   pendingCookieName,
   authServerMetadata,
@@ -51,6 +52,7 @@ const WELL_KNOWN_AS = "/.well-known/oauth-authorization-server";
 const OAUTH_REGISTER = "/register";
 const OAUTH_AUTHORIZE = "/authorize";
 const OAUTH_CALLBACK = "/oauth/callback"; // where /mcp-connect bounces the user's ljwt back
+const OAUTH_CLIENT_INFO = "/oauth/client-info"; // consent page: who is asking, by state
 const OAUTH_TOKEN = "/token";
 const OAUTH_REVOKE = "/revoke";
 
@@ -338,11 +340,8 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
     }
     // Send the user to the SPA login; it returns here with ?token=<ljwt>[&wsid=<lwsid>]&state=<internalState>.
     const callback = `${issuer}${OAUTH_CALLBACK}`;
-    // client_host + client_name let the consent page show who is asking and where the code goes.
-    const loginUrl = buildConnectUrl(connectPageUrl(), callback, result.internalState, {
-      client_host: new URL(sp.get("redirect_uri")!).hostname,
-      client_name: result.clientName ? Array.from(result.clientName).slice(0, 60).join("") : undefined,
-    });
+    // The consent page asks OAUTH_CLIENT_INFO who is connecting (by state), never trusting its own URL.
+    const loginUrl = buildConnectUrl(connectPageUrl(), callback, result.internalState);
     const c = pendingCookie(issuer, result.internalState);
     res.writeHead(302, { location: loginUrl, "set-cookie": `${c.name}=1; Max-Age=600${c.attrs}` });
     return res.end(), true;
@@ -351,6 +350,16 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
   // ---- Login callback: the SPA handed back the user's ljwt → mint a code ----
   // Legacy: GET ?token=&wsid=&state=. Preferred: the SPA puts them in the #fragment (never sent to a
   // server or logged); GET then serves CALLBACK_PAGE, which re-POSTs them here from the same origin.
+  // ---- Consent page: which client is this pending request for (looked up by state) ----
+  if (path === OAUTH_CLIENT_INFO) {
+    const cors = { "access-control-allow-origin": "*", "cache-control": "no-store" };
+    if (req.method === "OPTIONS") return res.writeHead(204, { ...cors, "access-control-allow-methods": "GET" }), res.end(), true;
+    if (req.method !== "GET") return oauthError(res, 405, "invalid_request", "Use GET."), true;
+    const info = await pendingClientInfo(new URL(req.url ?? "/", "http://x").searchParams.get("state"));
+    res.writeHead(info ? 200 : 404, { "content-type": "application/json", ...cors });
+    return res.end(JSON.stringify(info ?? { error: "unknown_state" })), true;
+  }
+
   if (path === OAUTH_CALLBACK && (req.method === "GET" || req.method === "POST")) {
     const sp = req.method === "POST" ? new URLSearchParams(await readRawBody(req)) : new URL(req.url ?? "/", "http://x").searchParams;
     if (req.method === "GET" && !sp.get("token")) {
