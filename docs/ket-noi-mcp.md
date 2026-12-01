@@ -158,7 +158,6 @@ Gắn vào URL (`&khoá=giá-trị`) hoặc đặt làm env / header:
 | `?jwt=` | `x-webcake-jwt` | Token tài khoản (bắt buộc cho tool lưu trang) |
 | `&env=` | `x-webcake-env` | Môi trường: `prod` (mặc định) · `staging` · `local` |
 | `&org_id=` | `x-webcake-org-id` | Tổ chức mặc định khi tạo trang |
-| `&api_base=` | `x-webcake-api-base` | Ghi đè API base |
 
 > Các tool **tham chiếu** (`list_elements`, `get_generation_guide`, `validate_page`…) chạy **không cần token**. Chỉ tool **lưu trang** (`create_page`, `update_page`…) mới cần.
 

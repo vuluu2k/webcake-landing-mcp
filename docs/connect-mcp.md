@@ -158,7 +158,6 @@ Append to the URL (`&key=value`) or set as env / header:
 | `?jwt=` | `x-webcake-jwt` | Account token (required for page-saving tools) |
 | `&env=` | `x-webcake-env` | Environment: `prod` (default) · `staging` · `local` |
 | `&org_id=` | `x-webcake-org-id` | Default organization for new pages |
-| `&api_base=` | `x-webcake-api-base` | Override the API base |
 
 > **Reference** tools (`list_elements`, `get_generation_guide`, `validate_page`…) work with **no token**. Only the **page-saving** tools (`create_page`, `update_page`…) need one.
 
