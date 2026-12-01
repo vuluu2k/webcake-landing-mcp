@@ -76,11 +76,14 @@ async function oauthRoundTrip(wsid) {
   assert.ok(done.ok);
   const tok = await exchangeToken({ grant_type: "authorization_code", code: done.code, redirect_uri: redirect, client_id, code_verifier: verifier });
   assert.ok(tok.ok);
+  // a refresh token only works for the client it was issued to — and a wrong client_id burns nothing
+  const stolen = await exchangeToken({ grant_type: "refresh_token", refresh_token: tok.body.refresh_token, client_id: "other" });
+  assert.equal(stolen.error, "invalid_grant");
   const refreshed = await exchangeToken({ grant_type: "refresh_token", refresh_token: tok.body.refresh_token, client_id });
   assert.ok(refreshed.ok);
-  // a refresh token only works for the client it was issued to
-  const stolen = await exchangeToken({ grant_type: "refresh_token", refresh_token: refreshed.body.refresh_token, client_id: "other" });
-  assert.equal(stolen.error, "invalid_grant");
+  // a client that omits client_id still refreshes (the token stays bound to its own client)
+  const bare = await exchangeToken({ grant_type: "refresh_token", refresh_token: refreshed.body.refresh_token });
+  assert.ok(bare.ok);
   return [await resolveAccessToken(tok.body.access_token), await resolveAccessToken(refreshed.body.access_token)];
 }
 

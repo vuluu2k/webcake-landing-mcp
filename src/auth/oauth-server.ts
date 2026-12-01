@@ -156,7 +156,8 @@ interface OAuthStore {
   getAccess(t: string): Promise<AccessToken | undefined>;
 
   putRefresh(t: string, r: RefreshToken): Promise<void>;
-  takeRefresh(t: string): Promise<RefreshToken | undefined>; // get + delete (rotated)
+  // get + delete (rotated); with `clientId`, a token of another client is left untouched
+  takeRefresh(t: string, clientId?: string | null): Promise<RefreshToken | undefined>;
 
   revoke(t: string): Promise<void>; // best-effort: drop an access AND/OR refresh token
   revokeJwt(ljwt: string): Promise<void>; // drop every token wrapping this JWT
@@ -218,9 +219,10 @@ class MemoryStore implements OAuthStore {
   async putRefresh(t: string, r: RefreshToken) {
     this.refresh.set(t, r);
   }
-  async takeRefresh(t: string) {
+  async takeRefresh(t: string, clientId?: string | null) {
     this.sweep();
     const r = this.refresh.get(t);
+    if (r && clientId && r.client_id !== clientId) return undefined;
     this.refresh.delete(t);
     return r && r.expiresAt >= now() ? r : undefined;
   }
@@ -332,10 +334,10 @@ class PgStore implements OAuthStore {
       [t, r.ljwt, r.wsid, r.client_id, r.scope ?? null, r.expiresAt]
     );
   }
-  async takeRefresh(t: string) {
+  async takeRefresh(t: string, clientId?: string | null) {
     const { rows } = await this.pool.query(
-      `DELETE FROM oauth_refresh_tokens WHERE token=$1 RETURNING ljwt, wsid, client_id, scope, expires_at`,
-      [t]
+      `DELETE FROM oauth_refresh_tokens WHERE token=$1 AND ($2::text IS NULL OR client_id=$2) RETURNING ljwt, wsid, client_id, scope, expires_at`,
+      [t, clientId || null]
     );
     const r = rows[0];
     if (!r || Number(r.expires_at) < now()) return undefined;
@@ -613,13 +615,11 @@ export async function exchangeToken(p: TokenParams): Promise<TokenResult> {
     return { ok: true, body: await issueTokens(store, c.ljwt, c.wsid, c.client_id, c.scope) };
   }
   if (p.grant_type === "refresh_token") {
-    const r = p.refresh_token ? await store.takeRefresh(p.refresh_token) : undefined; // rotate
+    // Rotate — but only for the client the token was issued to: another client_id finds nothing (and
+    // burns nothing); a request without client_id keeps the binding it already has.
+    const r = p.refresh_token ? await store.takeRefresh(p.refresh_token, p.client_id) : undefined;
     if (!r) {
-      return { ok: false, status: 400, error: "invalid_grant", error_description: "Unknown or expired refresh token." };
-    }
-    // A refresh token is bound to the client it was issued to (already rotated out, so a mismatch burns it).
-    if (r.client_id !== p.client_id) {
-      return { ok: false, status: 400, error: "invalid_grant", error_description: "client_id does not match the refresh token." };
+      return { ok: false, status: 400, error: "invalid_grant", error_description: "Unknown or expired refresh token, or not issued to this client_id." };
     }
     if (await isDeadJwt(r.ljwt)) {
       return { ok: false, status: 400, error: "invalid_grant", error_description: "Webcake session expired — sign in again (Connect)." };
