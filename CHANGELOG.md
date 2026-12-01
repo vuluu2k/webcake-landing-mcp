@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.1] - 2026-12-01
+
+### Fixed
+- OAuth authorization codes and access/refresh tokens issued by the remote HTTP server (`serve`) are now looked up by their sha256 hash in both the in-memory and Postgres stores, instead of the raw value, so a leaked database row can no longer be replayed as a live bearer token; the raw token itself is still returned to the client only once, at issuance.
+- The wrapped Webcake credential (`ljwt`/`wsid`) behind each OAuth token is now AES-256-GCM encrypted at rest in Postgres when the new `WEBCAKE_TOKEN_KEY` environment variable (base64 of 32 bytes) is set; without it, credentials are still stored as plaintext and `serve` logs a one-time startup warning, existing plaintext rows are migrated to the encrypted format automatically in batches of 500 without invalidating sessions already in use, and `serve` now refuses to start if `WEBCAKE_TOKEN_KEY` is set but malformed.
+- Revoking a dead Webcake JWT now also matches stored OAuth tokens by the credential's sha256 hash, since the stored `ljwt` is encrypted with a random IV per row and can no longer be compared directly.
+
 ## [1.18.0] - 2026-12-01
 
 ### Fixed

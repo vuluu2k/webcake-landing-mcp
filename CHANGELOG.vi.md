@@ -6,6 +6,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.1] - 2026-12-01
+
+### Fixed
+- Authorization code và access/refresh token OAuth do remote HTTP server (`serve`) cấp nay được tra cứu bằng sha256 hash của chúng ở cả in-memory store và Postgres store, thay vì bằng giá trị gốc, nên một dòng dữ liệu bị lộ không còn bị replay thành bearer token còn sống được; giá trị token gốc chỉ được trả về cho client đúng một lần, lúc cấp.
+- Credential Webcake được bọc trong mỗi OAuth token (`ljwt`/`wsid`) nay được mã hoá AES-256-GCM tại rest trong Postgres khi biến môi trường mới `WEBCAKE_TOKEN_KEY` (base64 của 32 byte) được thiết lập; nếu chưa thiết lập, credential vẫn được lưu dạng plaintext và `serve` ghi cảnh báo một lần lúc khởi động, các dòng plaintext cũ được tự động migrate sang dạng mã hoá theo lô 500 dòng mà không làm mất hiệu lực các phiên đang dùng, và `serve` nay dừng ngay khi khởi động nếu `WEBCAKE_TOKEN_KEY` được thiết lập nhưng sai định dạng.
+- Thu hồi một JWT Webcake đã chết nay cũng khớp các OAuth token đã lưu theo sha256 hash của credential, vì `ljwt` lưu trữ được mã hoá với IV ngẫu nhiên theo từng dòng và không còn so sánh trực tiếp được nữa.
+
 ## [1.18.0] - 2026-12-01
 
 ### Fixed
