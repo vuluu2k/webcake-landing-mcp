@@ -53,6 +53,7 @@ import {
   listOrganizations,
 } from "../persistence/webcake-client.js";
 import { resolveIconSvg } from "../persistence/icon-client.js";
+import { fetchPublic } from "../persistence/screenshot-playwright.js";
 import { configFromHeaders, ENVIRONMENTS, readConfig, stripTrailingSlash } from "../persistence/config.js";
 
 /**
@@ -128,18 +129,6 @@ function extFromContentType(ct: string): string {
     "image/tiff": "tiff",
   };
   return map[sub] ?? (sub.replace("image/", "") || "jpg");
-}
-
-/** Derive file extension from a URL path when content-type is unavailable. */
-function extFromUrl(url: string): string {
-  try {
-    const pathname = new URL(url).pathname;
-    const dot = pathname.lastIndexOf(".");
-    if (dot >= 0) return pathname.slice(dot + 1).split("?")[0].toLowerCase();
-  } catch {
-    /* ignore */
-  }
-  return "jpg";
 }
 
 // ---------------------------------------------------------------------------
@@ -575,7 +564,7 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
               // --- REMOTE HTTP(S) URL ---
               let res: Response;
               try {
-                res = await fetch(originalEntry, {
+                res = await fetchPublic(originalEntry, {
                   signal: AbortSignal.timeout(UPLOAD_FETCH_TIMEOUT_MS),
                   headers: {
                     "User-Agent": "Mozilla/5.0 (compatible; webcake-landing-mcp/1.0; +https://webcake.io)",
@@ -594,9 +583,8 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
                 return [originalEntry, { ok: false, error: `Image exceeds the 200 MB backend limit (Content-Length: ${cl})` }];
               }
 
-              // Determine content-type; reject non-images (also catches html error pages).
-              const rawCt = res.headers.get("content-type") ?? "";
-              contentType = rawCt.split(";")[0].trim().toLowerCase() || `image/${extFromUrl(originalEntry)}`;
+              // Trust only the server's content-type (never the URL's extension); reject non-images.
+              contentType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
               if (!contentType.startsWith("image/")) {
                 return [originalEntry, { ok: false, error: `Not an image — content-type: ${contentType || "(empty)"}` }];
               }

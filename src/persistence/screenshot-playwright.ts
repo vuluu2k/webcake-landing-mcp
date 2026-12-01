@@ -206,6 +206,7 @@ async function withContextUnlimited<T>(
 
 /** Load a page in `ctx`, wait for it to settle, return the page handle. */
 async function openSettledPage(ctx: any, url: string): Promise<any> {
+  await guardContext(ctx); // redirects + subresources must not reach the private network either
   const page = await ctx.newPage();
   await page.goto(url, { waitUntil: "load", timeout: 30_000 });
   await page.waitForTimeout(1200); // let webfonts/lazy images settle
@@ -296,7 +297,7 @@ export function isPrivateHost(hostname: string): boolean {
   // IPv4-mapped / -compatible IPv6 (::ffff:127.0.0.1, ::ffff:7f00:1) → the IPv4 it carries
   const mapped = /^(?:0*:)*(?:ffff:)?(\d+\.\d+\.\d+\.\d+)$/.exec(h);
   if (mapped && h.includes(":")) h = mapped[1];
-  const hex = /^(?:0*:)*ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
+  const hex = /^(?:0*:)*(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
   if (hex) h = [parseInt(hex[1], 16) >> 8, parseInt(hex[1], 16) & 255, parseInt(hex[2], 16) >> 8, parseInt(hex[2], 16) & 255].join(".");
   if (h === "localhost" || h.endsWith(".localhost") || h === "::1" || h === "::" || /^[0:]+$/.test(h) || h === "0.0.0.0") return true;
   if (/^127\./.test(h)) return true; // loopback
@@ -307,24 +308,75 @@ export function isPrivateHost(hostname: string): boolean {
   if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h)) return true; // CGNAT 100.64/10 (Alibaba metadata 100.100.100.200)
   if (/^0\./.test(h)) return true; // "this" network
   if (/^(fc|fd)[0-9a-f]{0,2}:/.test(h)) return true; // IPv6 ULA
-  if (h.startsWith("fe80")) return true; // IPv6 link-local
+  if (/^fe[89ab][0-9a-f]:/.test(h)) return true; // IPv6 link-local fe80::/10
+  if (/^2(2[4-9]|[3-5]\d)\./.test(h)) return true; // multicast 224/4, reserved 240/4, broadcast
+  if (/^ff[0-9a-f]{0,2}:/.test(h)) return true; // IPv6 multicast
+  if (h === "168.63.129.16" || h === "192.0.0.192") return true; // Azure wireserver / Oracle metadata
   return false;
 }
 
 /** Like isAllowedScreenshotUrl, plus DNS: rejects a public-looking name that resolves to a private
- *  address (localtest.me → 127.0.0.1). Results cached per host for the process. */
-const resolvedPrivate = new Map<string, boolean>();
+ *  address (localtest.me → 127.0.0.1), or that does not resolve at all. */
+// ponytail: 30 s per-host cache, so one page's subresources don't each re-resolve. The fetcher
+// (Chromium / undici) resolves again after this check — a DNS-rebinding TOCTOU; pin the resolved
+// IP via an undici Agent `lookup` if that window ever matters.
+const DNS_TTL_MS = 30_000;
+const resolvedPrivate = new Map<string, { priv: boolean; at: number }>();
 export async function isPublicUrl(raw: string): Promise<boolean> {
   if (!isAllowedScreenshotUrl(raw).ok) return false;
   if (process.env.RENDER_ALLOW_PRIVATE) return true;
   const host = new URL(raw).hostname.replace(/^\[|\]$/g, "");
   if (/^[\d.]+$/.test(host) || host.includes(":")) return true; // an IP literal: already checked above
-  if (!resolvedPrivate.has(host)) {
-    const { lookup } = await import("node:dns/promises");
-    const addrs = await lookup(host, { all: true }).catch(() => []);
-    resolvedPrivate.set(host, addrs.some((a: any) => isPrivateHost(a.address)));
+  const hit = resolvedPrivate.get(host);
+  if (hit && Date.now() - hit.at < DNS_TTL_MS) return !hit.priv;
+  const { lookup } = await import("node:dns/promises");
+  const addrs = await lookup(host, { all: true }).catch(() => []);
+  const priv = addrs.length === 0 || addrs.some((a: any) => isPrivateHost(a.address));
+  if (resolvedPrivate.size > 1000) resolvedPrivate.clear();
+  resolvedPrivate.set(host, { priv, at: Date.now() });
+  return !priv;
+}
+
+// Caller-chosen URLs are only a risk on the hosted server (it sits next to a private network);
+// stdio runs on the user's own machine and must still ingest localhost dev pages. serve flips it on.
+let ssrfGuard = false;
+export function setSsrfGuard(on: boolean): void {
+  ssrfGuard = on;
+}
+
+/** Throw unless `raw` is http(s) and — on the hosted server — resolves to public addresses only. */
+export async function assertPublicUrl(raw: string): Promise<void> {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    throw new Error("URL not allowed: invalid url");
   }
-  return !resolvedPrivate.get(host);
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("URL not allowed: only http(s) urls are allowed");
+  if (ssrfGuard && !(await isPublicUrl(raw))) throw new Error("URL not allowed: private, loopback or link-local address");
+}
+
+/** Playwright `ctx.route` guard: every request the page makes (subresources, redirects) passes assertPublicUrl. */
+export async function guardContext(ctx: any): Promise<void> {
+  await ctx.route("**/*", async (route: any) => {
+    const u = route.request().url();
+    const ok = /^(data|blob|about):/.test(u) || (await assertPublicUrl(u).then(() => true, () => false));
+    return ok ? route.continue() : route.abort();
+  });
+}
+
+/** fetch() with redirects followed by hand (max 5), each hop re-checked by assertPublicUrl. */
+export async function fetchPublic(url: string, init: RequestInit = {}): Promise<Response> {
+  let target = url;
+  for (let hop = 0; hop <= 5; hop++) {
+    await assertPublicUrl(target);
+    const res = await fetch(target, { ...init, redirect: "manual" });
+    const loc = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (!loc) return res;
+    await res.body?.cancel().catch(() => {});
+    target = new URL(loc, target).href;
+  }
+  throw new Error("Too many redirects (> 5)");
 }
 
 /** Validate a screenshot target URL: http(s) only, no private host (unless RENDER_ALLOW_PRIVATE). */

@@ -7,7 +7,7 @@
  * config.hide on mobile. The result is the IngestedCanvas IR canvasToPageSource already converts.
  */
 import type { IngestedCanvas, CanvasElement, CanvasSection } from "./types.js";
-import { withContext, isAllowedScreenshotUrl, isPublicUrl } from "../screenshot-playwright.js";
+import { withContext, assertPublicUrl, guardContext } from "../screenshot-playwright.js";
 
 // captureInPage runs in the browser; the project has no DOM lib, so its globals are loosely typed here.
 declare const document: any, window: any, getComputedStyle: any;
@@ -1008,10 +1008,7 @@ async function captureAt(target: { url?: string; html?: string; baseUrl?: string
   const r = await withContext(width, 1, async (ctx: any) => {
     // Every request the page makes (subresources, redirects, html-embedded urls) passes the same
     // public-host guard as the url itself: no SSRF into the host's private network.
-    await ctx.route("**/*", async (route: any) => {
-      const u = route.request().url();
-      return /^(data|blob|about):/.test(u) || (await isPublicUrl(u)) ? route.continue() : route.abort();
-    });
+    await guardContext(ctx);
     // WebSockets bypass ctx.route: refuse them outright (a measurement needs none)
     await ctx.routeWebSocket?.("**/*", (ws: any) => ws.close()).catch?.(() => undefined);
     const page = await ctx.newPage();
@@ -1269,11 +1266,7 @@ export function mergeCaptures(desk: RawCapture, mob: RawCapture | null): Ingeste
 
 /** Load the page in Chrome at DESKTOP_VIEWPORT and at the mobile canvas width; measure; merge. */
 export async function captureLayout(target: { url?: string; html?: string; baseUrl?: string }) {
-  if (target.url) {
-    const ok = isAllowedScreenshotUrl(target.url);
-    if (!ok.ok) throw new Error(ok.error);
-    if (!(await isPublicUrl(target.url))) throw new Error("the url resolves to a private / loopback address");
-  }
+  if (target.url) await assertPublicUrl(target.url);
   const desk = await captureAt(target, DESKTOP_VIEWPORT);
   const mob = await captureAt(target, MOBILE_CANVAS).catch(() => null);
   return mergeCaptures(desk, mob);

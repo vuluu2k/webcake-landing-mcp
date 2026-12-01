@@ -31,10 +31,10 @@ import { isUnauthorized, renewAuthOnExpiry } from "./auth/renew.js";
 import { jwtExpired } from "./persistence/config.js";
 import { isLocalPath, resolveLocalPath, sniffMime, localContentType } from "./tools/media.js";
 import { buildMicrolinkUrl } from "./persistence/screenshot-client.js";
-import { isPrivateHost, isAllowedScreenshotUrl, acquireSlot, releaseSlot, slotStats } from "./persistence/screenshot-playwright.js";
+import { isPrivateHost, isAllowedScreenshotUrl, acquireSlot, releaseSlot, slotStats, setSsrfGuard, fetchPublic, assertPublicUrl } from "./persistence/screenshot-playwright.js";
 import { iconifyCandidates } from "./persistence/icon-client.js";
 import { withBase } from "./persistence/ingest/browser-capture.js";
-import { collectExternalImageUrls, rewriteImageUrls, isRehostableImageUrl, isInlineBase64Image, parseInlineBase64Image, healBrokenResizeUrls } from "./persistence/rehost.js";
+import { collectExternalImageUrls, rewriteImageUrls, isRehostableImageUrl, isInlineBase64Image, parseInlineBase64Image, healBrokenResizeUrls, fontExtFromBytes } from "./persistence/rehost.js";
 import { key as rehostCacheKey } from "./persistence/rehost-cache.js";
 import {
   sourceFingerprint,
@@ -858,11 +858,13 @@ console.log("== fonts: review hardening (cascade order, media, rem root, UA, Tai
   resolveCssVars([{ selector: ":root", decls: "--a:1px", media: "all" }, { selector: "h1", decls: "font-size:var(--x," + "a ".repeat(9_000), media: "all" }]);
   check("perf: unclosed var() fallback resolves fast", Date.now() - t0 < 500, Date.now() - t0);
 
-  // SSRF: stylesheet hrefs chosen by the crawled page never reach private hosts.
+  // SSRF: stylesheet hrefs chosen by the crawled page never reach private hosts (hosted guard on).
+  setSsrfGuard(true);
   const priv = await fetchStylesheets(`<link rel="stylesheet" href="http://169.254.169.254/latest/meta-data"><link rel="stylesheet" href="http://127.0.0.1:1/a.css"><style>@import url(http://10.0.0.1/x.css);</style>`, "https://example.com/");
   check("ssrf: private/link-local stylesheet + @import targets are not fetched", priv.length === 0, priv);
   const privPage = await Promise.all(["http://169.254.169.254/latest/meta-data", "http://127.0.0.1:1/", "http://10.0.0.1/"].map((u) => fetchHtml(u)));
   check("ingest_url SSRF: private/loopback/link-local page fetch blocked before any request", privPage.every((r) => !r.ok && /not allowed/.test(r.error ?? "")), privPage);
+  setSsrfGuard(false);
 }
 
 console.log("== settings: width_section defaulted (build host crashes without it) ==");
@@ -2757,6 +2759,28 @@ console.log("== upload_images: localContentType (ext + magic, pure offline) ==")
   check("isAllowedScreenshotUrl: ftp rejected", !isAllowedScreenshotUrl("ftp://x.test/a").ok);
   check("isAllowedScreenshotUrl: localhost rejected", !isAllowedScreenshotUrl("http://localhost:5800/preview/1").ok);
   check("isAllowedScreenshotUrl: garbage rejected", !isAllowedScreenshotUrl("not a url").ok);
+  check("isPrivateHost: CGNAT / 0.0.0.0/8 / multicast / broadcast", ["100.64.0.1", "100.100.100.200", "0.1.2.3", "224.0.0.1", "239.255.255.250", "255.255.255.255"].every(isPrivateHost));
+  check("isPrivateHost: metadata IPs", ["169.254.169.254", "168.63.129.16", "192.0.0.192", "fd00:ec2::254"].every(isPrivateHost));
+  check("isPrivateHost: IPv6 link-local / multicast / unspecified", ["fe80::1", "febf::1", "ff02::1", "::", "fc00::1"].every(isPrivateHost));
+  check("isPrivateHost: IPv4-mapped / -compatible IPv6", ["::ffff:127.0.0.1", "::ffff:7f00:1", "::ffff:a9fe:a9fe", "::ffff:10.0.0.5", "::7f00:1", "[::ffff:c0a8:1]"].every(isPrivateHost));
+  check("isPrivateHost: public v4/v6 stay public", !["1.1.1.1", "100.63.255.255", "100.128.0.1", "223.255.255.255", "2606:4700::1111", "::ffff:8.8.8.8", "::ffff:808:808"].some(isPrivateHost));
+  // fetchPublic: every redirect hop is re-checked, and hops are capped (fetch stubbed — offline).
+  const realFetch = globalThis.fetch;
+  const hops: string[] = [];
+  const redirectTo = (loc: string) => (async (u: any) => (hops.push(String(u)), new Response(null, { status: 302, headers: { location: loc } }))) as typeof fetch;
+  setSsrfGuard(true);
+  globalThis.fetch = redirectTo("http://127.0.0.1:8788/health");
+  const hopErr = await fetchPublic("http://93.184.216.34/").then(() => "", (e) => String(e.message));
+  check("fetchPublic: a 302 to loopback is refused before the second request", /not allowed/.test(hopErr) && hops.length === 1, { hopErr, hops });
+  hops.length = 0;
+  globalThis.fetch = redirectTo("http://93.184.216.34/next");
+  const loopErr = await fetchPublic("http://93.184.216.34/").then(() => "", (e) => String(e.message));
+  check("fetchPublic: at most 5 redirects followed", /Too many redirects/.test(loopErr) && hops.length === 6, { loopErr, n: hops.length });
+  check("assertPublicUrl: guard on blocks localhost + non-http", !(await assertPublicUrl("http://localhost:3000/").then(() => true, () => false)) && !(await assertPublicUrl("file:///etc/passwd").then(() => true, () => false)));
+  setSsrfGuard(false);
+  check("assertPublicUrl: guard off (stdio) allows a localhost dev page", await assertPublicUrl("http://localhost:3000/").then(() => true, () => false));
+  globalThis.fetch = realFetch;
+  check("fontExtFromBytes: magic bytes, not the url", fontExtFromBytes(Buffer.from("wOF2xxxx")) === "woff2" && fontExtFromBytes(Buffer.from([0, 1, 0, 0, 9])) === "ttf" && fontExtFromBytes(Buffer.from("ami-id\n")) === undefined);
 }
 
 console.log("== autofix-layout: clamps off-canvas + reflows wrapped-text overlap (reported, idempotent) ==");

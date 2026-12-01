@@ -21,7 +21,7 @@ import { ICON_SVG, ICON_MIME } from "./branding.js";
 import { guideHtml, ogImageSvg, normalizeLang } from "./web-guide.js";
 import { privacyHtml, termsHtml } from "./legal.js";
 import { searchPexels, resolvePexelsKey, type PexelsSearchParams } from "./persistence/pexels-client.js";
-import { captureWithPlaywright, captureTilesWithPlaywright, isAllowedScreenshotUrl } from "./persistence/screenshot-playwright.js";
+import { captureWithPlaywright, captureTilesWithPlaywright, assertPublicUrl, setSsrfGuard } from "./persistence/screenshot-playwright.js";
 import { resolveEnv, ENVIRONMENTS, stripTrailingSlash } from "./persistence/config.js";
 import { buildConnectUrl } from "./auth/login.js";
 import {
@@ -425,16 +425,21 @@ async function handleRenderScreenshot(req: IncomingMessage, res: ServerResponse)
   const sp = new URL(req.url ?? "/", "http://x").searchParams;
   const target = sp.get("url")?.trim();
   if (!target) return sendErr(400, { ok: false, error: "Pass ?url=<public http(s) URL>." });
-  const allow = isAllowedScreenshotUrl(target);
-  if (!allow.ok) return sendErr(400, { ok: false, error: allow.error });
+  try {
+    await assertPublicUrl(target);
+  } catch (e: any) {
+    return sendErr(400, { ok: false, error: e.message });
+  }
 
   const fullPage = sp.get("full_page") !== "false";
-  const width = sp.get("width") ? Number(sp.get("width")) : undefined;
+  // Clamped: a huge viewport / band is a cheap way to exhaust the host's memory.
+  const clamp = (v: string | null, lo: number, hi: number) => (v && Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : undefined);
+  const width = clamp(sp.get("width"), 320, 1920);
 
   // Tiles mode: split a tall page into horizontal bands, returned as a JSON array
   // of base64 images (top→bottom) so the model reads each slice at a readable size.
   if (sp.get("tiles") === "1" || sp.get("tiles") === "true") {
-    const bandHeight = sp.get("band_height") ? Number(sp.get("band_height")) : undefined;
+    const bandHeight = clamp(sp.get("band_height"), 200, 4000);
     const t = await captureTilesWithPlaywright(target, { width, bandHeight });
     if (!t.ok) return sendErr(t.reason === "not_installed" ? 503 : 502, { ok: false, error: t.error });
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store", ...cors });
@@ -460,6 +465,7 @@ async function handleRenderScreenshot(req: IncomingMessage, res: ServerResponse)
 }
 
 export async function startHttpServer(port: number): Promise<void> {
+  setSsrfGuard(true); // hosted: caller-chosen URLs must not reach this host's private network
   // mcp-session-id -> live transport (each bound to its own McpServer instance).
   const transports = new Map<string, StreamableHTTPServerTransport>();
 

@@ -38,6 +38,16 @@ const SKIP_HOSTS = [
 const IMAGE_EXT_RE = /\.(jpe?g|png|gif|webp|svg|bmp|avif|ico|tiff?)(?:[?#]|$)/i;
 /** Self-hosted font files (a clone's settings.fontGroups[].fonts[].url) ride the same re-host pass. */
 export const FONT_EXT_RE = /\.(woff2?|ttf|otf)(?:[?#]|$)/i;
+
+/** A font file's extension from its magic bytes, else undefined — the bytes decide, never the URL. */
+export function fontExtFromBytes(b: Uint8Array): "woff2" | "woff" | "otf" | "ttf" | undefined {
+  const sig = Buffer.from(b.subarray(0, 4)).toString("latin1");
+  if (sig === "wOF2") return "woff2";
+  if (sig === "wOFF") return "woff";
+  if (sig === "OTTO") return "otf";
+  if (sig === "\x00\x01\x00\x00" || sig === "true") return "ttf";
+  return undefined;
+}
 /** All `url( … )` tokens in a CSS value (handles optional quotes; stops at `)`). */
 const CSS_URL_RE = /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi;
 
