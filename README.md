@@ -149,7 +149,7 @@ Two ways to get the link:
 - **Easiest** — open **<https://webcake.io/mcp-remote>** in your Webcake dashboard → it builds & copies the link for you.
 - **By hand** — see the step-by-step guide: **[docs/connect-mcp.md](docs/connect-mcp.md)**.
 
-Optional extras: `&env=prod`, `&org_id=…`, `&api_base=…`. Hand each teammate a link with their own `jwt` →
+Optional extras: `&env=prod`, `&org_id=…`. Hand each teammate a link with their own `jwt` →
 per-user, no OAuth. Clients that support headers should send the token as **`x-webcake-jwt`** instead of
 putting it in the URL — the full header ↔ env mapping is in **[docs/configuration.md](docs/configuration.md#per-request-headers-hosted--remote-server)**.
 

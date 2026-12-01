@@ -148,7 +148,7 @@ Hai cách lấy link:
 - **Dễ nhất** — mở **<https://webcake.io/mcp-remote>** trong dashboard Webcake → nó tự tạo & copy link cho bạn.
 - **Thủ công** — xem hướng dẫn từng bước: **[docs/ket-noi-mcp.md](docs/ket-noi-mcp.md)**.
 
-Tham số thêm: `&env=prod`, `&org_id=…`, `&api_base=…`. Mỗi đồng đội một link với `jwt` riêng → mỗi người một
+Tham số thêm: `&env=prod`, `&org_id=…`. Mỗi đồng đội một link với `jwt` riêng → mỗi người một
 tài khoản, không cần OAuth. Client nào set được header thì nên gửi token qua header **`x-webcake-jwt`** thay vì
 nhét vào URL — bảng header ↔ env đầy đủ ở **[docs/configuration.vi.md](docs/configuration.vi.md#header-mỗi-request-server-hosted--remote)**.
 

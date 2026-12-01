@@ -32,6 +32,7 @@ import {
   resolveAccessToken,
   isDeadJwt,
   revokeToken,
+  pendingCookieName,
   authServerMetadata,
   protectedResourceMetadata,
   type TokenParams,
@@ -130,11 +131,22 @@ const QUERY_AUTH: Record<string, string> = {
   wsid: "x-webcake-session-id",
   session_id: "x-webcake-session-id",
   env: "x-webcake-env",
-  api_base: "x-webcake-api-base",
   org_id: "x-webcake-org-id",
-  app_base: "x-webcake-app-base",
-  builder_base: "x-webcake-builder-base",
 };
+
+// The backend host receives the caller's JWT, so a remote caller must not pick it: drop
+// every x-webcake-*-base header and keep the env presets / server env. Both views of the
+// headers are cleaned because the transport rebuilds its Request from rawHeaders.
+const BASE_HEADER = /^x-webcake-[a-z]+-base$/i;
+export function stripBaseOverrides(req: IncomingMessage) {
+  for (const h of Object.keys(req.headers)) if (BASE_HEADER.test(h)) delete req.headers[h];
+  const raw = req.rawHeaders;
+  for (let i = raw.length - 2; i >= 0; i -= 2) if (BASE_HEADER.test(raw[i])) raw.splice(i, 2);
+}
+
+function hasCookie(req: IncomingMessage, name: string): boolean {
+  return String(req.headers.cookie ?? "").split(/;\s*/).includes(`${name}=1`);
+}
 
 export function applyQueryAuth(req: IncomingMessage) {
   const q = (req.url ?? "").indexOf("?");
@@ -280,13 +292,23 @@ async function handleOAuth(req: IncomingMessage, res: ServerResponse, path: stri
     // Send the user to the SPA login; it returns here with ?token=<ljwt>[&wsid=<lwsid>]&state=<internalState>.
     const callback = `${issuer}${OAUTH_CALLBACK}`;
     const loginUrl = buildConnectUrl(connectPageUrl(), callback, result.internalState);
-    res.writeHead(302, { location: loginUrl });
+    const secure = issuer.startsWith("https:") ? "; Secure" : "";
+    res.writeHead(302, {
+      location: loginUrl,
+      "set-cookie": `${pendingCookieName(result.internalState)}=1; HttpOnly; SameSite=Lax; Path=${OAUTH_CALLBACK}; Max-Age=600${secure}`,
+    });
     return res.end(), true;
   }
 
   // ---- Login callback: the SPA handed back the user's ljwt → mint a code ----
   if (req.method === "GET" && path === OAUTH_CALLBACK) {
     const sp = new URL(req.url ?? "/", "http://x").searchParams;
+    // Only the browser that opened /authorize may complete it — otherwise a link carrying
+    // someone else's state binds the victim's login to the attacker's client.
+    const state = sp.get("state");
+    if (!state || !hasCookie(req, pendingCookieName(state))) {
+      return htmlError(res, 400, "This connection was not started in this browser — restart it from your AI app."), true;
+    }
     const done = await completeAuthorize(sp.get("state"), sp.get("token"), sp.get("wsid") || sp.get("session_id"));
     if (!done.ok) return htmlError(res, 400, done.error_description), true;
     const r = new URL(done.redirectUri);
@@ -506,8 +528,9 @@ export async function startHttpServer(port: number): Promise<void> {
 
     if (path !== MCP_PATH) return rpcError(res, 404, `Not found. Send MCP requests to ${MCP_PATH}.`);
 
-    // Accept credentials via ?jwt=/?api_base=/... (for clients that can't set headers).
+    // Accept credentials via ?jwt=/?env=/... (for clients that can't set headers).
     applyQueryAuth(req);
+    stripBaseOverrides(req);
 
     // OAuth access token → resolve to the user's landing JWT and inject it as the
     // normal x-webcake-jwt header, so persistence/config.ts is unchanged. It WINS over a
@@ -530,7 +553,7 @@ export async function startHttpServer(port: number): Promise<void> {
     // for OAuth access tokens.
     const given = req.headers["x-webcake-jwt"];
     const dead = await isDeadJwt(Array.isArray(given) ? given[0] : given);
-    if (OAUTH_ENFORCED && (given == null || dead)) {
+    if (OAUTH_ENFORCED && (!given || dead)) {
       res.writeHead(401, {
         "www-authenticate": `Bearer error="invalid_token", resource_metadata="${publicBase(req)}${WELL_KNOWN_PR}"`,
         "content-type": "application/json",
