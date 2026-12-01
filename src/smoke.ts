@@ -2777,10 +2777,18 @@ console.log("== upload_images: localContentType (ext + magic, pure offline) ==")
   globalThis.fetch = redirectTo("http://93.184.216.34/next");
   const loopErr = await fetchPublic("http://93.184.216.34/").then(() => "", (e) => String(e.message));
   check("fetchPublic: at most 5 redirects followed", /Too many redirects/.test(loopErr) && hops.length === 6, { loopErr, n: hops.length });
-  check("assertPublicUrl: guard on blocks localhost + non-http", !(await assertPublicUrl("http://localhost:3000/").then(() => true, () => false)) && !(await assertPublicUrl("file:///etc/passwd").then(() => true, () => false)));
+  check("assertPublicUrl: serve blocks localhost (even as the given url) + non-http", !(await assertPublicUrl("http://localhost:3000/", "http://localhost:3000/").then(() => true, () => false)) && !(await assertPublicUrl("http://localhost:3000/").then(() => true, () => false)) && !(await assertPublicUrl("file:///etc/passwd").then(() => true, () => false)));
   setSsrfGuard(false);
-  check("assertPublicUrl: guard off (stdio) allows a localhost dev page", await assertPublicUrl("http://localhost:3000/").then(() => true, () => false));
+  const allowed = (u: string, trust?: string) => assertPublicUrl(u, trust).then(() => true, () => false);
+  check("assertPublicUrl: stdio exempts only the user's own url host", (await allowed("http://localhost:3000/", "http://localhost:3000/")) && (await allowed("http://localhost:5173/api", "http://localhost:3000/")));
+  check("assertPublicUrl: stdio still blocks private hosts a PUBLIC page points at", !(await allowed("http://127.0.0.1:3000/", "https://example.com/")) && !(await allowed("http://localhost:3000/")) && !(await allowed("http://10.0.0.5/", "http://localhost:3000/")));
+  hops.length = 0;
+  globalThis.fetch = redirectTo("http://127.0.0.1:8788/health");
+  const stdioHop = await fetchPublic("http://93.184.216.34/", {}, "http://93.184.216.34/").then(() => "", (e) => String(e.message));
+  check("fetchPublic (stdio): a public page's 302 to loopback is refused", /not allowed/.test(stdioHop) && hops.length === 1, { stdioHop, hops });
   globalThis.fetch = realFetch;
+  check("isPrivateHost: NAT64 / IPv4-translated / 6to4 carrying private IPv4s, site-local", ["64:ff9b::7f00:1", "64:ff9b::10.0.0.1", "::ffff:0:7f00:1", "::ffff:0:169.254.169.254", "2002:7f00:1::", "2002:a9fe:a9fe::1", "fec0::1"].every(isPrivateHost));
+  check("isPrivateHost: NAT64 / 6to4 of a public IPv4 stay public", !["64:ff9b::808:808", "2002:808:808::1"].some(isPrivateHost));
   check("fontExtFromBytes: magic bytes, not the url", fontExtFromBytes(Buffer.from("wOF2xxxx")) === "woff2" && fontExtFromBytes(Buffer.from([0, 1, 0, 0, 9])) === "ttf" && fontExtFromBytes(Buffer.from("ami-id\n")) === undefined);
 }
 

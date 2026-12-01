@@ -210,15 +210,15 @@ export async function fetchHtml(
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? FETCH_TIMEOUT_MS);
   try {
-    // On the hosted server the URL is caller-chosen: fetchPublic blocks private/loopback/link-local
-    // targets and re-checks every redirect hop.
+    // fetchPublic blocks private/loopback/link-local targets and re-checks every redirect hop; in
+    // stdio the user's own URL host is exempt (a localhost dev page), never in serve.
     const res = await fetchPublic(url, {
       headers: {
         "User-Agent": opts.userAgent ?? "Mozilla/5.0 (compatible; webcake-landing-mcp/ingest_url)",
         Accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
       },
       signal: ctrl.signal,
-    });
+    }, url);
     if (!res.ok) return { ok: false, status: res.status, error: `Server returned ${res.status}` };
     const ctype = res.headers.get("content-type") ?? "";
     if (!/html|xml|text/i.test(ctype)) {
@@ -299,13 +299,13 @@ function cssImports(css: string): string[] {
  * followed MANUALLY so each hop is re-checked, CSS/text content-type only, and the
  * body streamed with a byte cap.
  */
-async function fetchCss(url: string): Promise<string | null> {
+async function fetchCss(url: string, pageUrl: string): Promise<string | null> {
   let res: Response;
   try {
     res = await fetchPublic(url, {
       signal: AbortSignal.timeout(8_000),
       headers: { "User-Agent": "Mozilla/5.0 (compatible; webcake-landing-mcp/ingest_url)", Accept: "text/css,*/*;q=0.1" },
-    });
+    }, pageUrl);
   } catch {
     return null;
   }
@@ -343,7 +343,7 @@ export async function fetchStylesheets(html: string, pageUrl: string): Promise<F
   };
   // One sheet → [its imports' sheets (recursively, in order)…, itself].
   const load = async (abs: string, owner: string, depth: number): Promise<FetchedSheet[]> => {
-    const css = await fetchCss(abs);
+    const css = await fetchCss(abs, pageUrl);
     if (css === null) return [];
     const imports = depth < 2 ? cssImports(css).map((h) => claim(h, abs)).filter((h): h is string => !!h) : [];
     const nested = await Promise.all(imports.map((h) => load(h, owner, depth + 1)));

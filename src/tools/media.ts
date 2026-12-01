@@ -569,7 +569,7 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
                   headers: {
                     "User-Agent": "Mozilla/5.0 (compatible; webcake-landing-mcp/1.0; +https://webcake.io)",
                   },
-                });
+                }, originalEntry); // stdio: the given url's own host may be private (localhost); no other private host
               } catch (e: any) {
                 return [originalEntry, { ok: false, error: `Fetch failed: ${e?.message ?? e}` }];
               }
