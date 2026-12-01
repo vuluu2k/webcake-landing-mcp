@@ -13,8 +13,9 @@
 import { createHash } from "node:crypto";
 import type { WebcakeConfig, Organization, CreateOutcome, PageSummary, RehostReport, FontSyncReport } from "./types.js";
 import { withGoogleWeightLinks, googleWeightLinks } from "./ingest/fonts.js";
-import { collectExternalImageUrls, rewriteImageUrls, parseInlineBase64Image, MAX_REHOST_PER_SAVE, FONT_EXT_RE } from "./rehost.js";
+import { collectExternalImageUrls, rewriteImageUrls, parseInlineBase64Image, MAX_REHOST_PER_SAVE, fontExtFromBytes, sniffMime } from "./rehost.js";
 import { rehostGet, rehostSet } from "./rehost-cache.js";
+import { fetchPublic } from "./screenshot-playwright.js";
 
 /** Default fetch timeout in ms. Override via WEBCAKE_HTTP_TIMEOUT_MS env. */
 const HTTP_TIMEOUT_MS = (() => {
@@ -1258,7 +1259,7 @@ async function fetchAndHostOne(config: WebcakeConfig, src: string): Promise<stri
 
   let res: Response;
   try {
-    res = await fetch(src, {
+    res = await fetchPublic(src, {
       signal: timeoutSignal(REHOST_FETCH_TIMEOUT_MS),
       headers: { "User-Agent": "Mozilla/5.0 (compatible; webcake-landing-mcp/1.0; +https://webcake.io)" },
     });
@@ -1268,26 +1269,21 @@ async function fetchAndHostOne(config: WebcakeConfig, src: string): Promise<stri
   if (!res.ok) return null;
   const cl = res.headers.get("content-length");
   if (cl && parseInt(cl, 10) > REHOST_MAX_BYTES) return null;
-  let contentType = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  // Font file (clone fontGroups): servers send font/*, application/font-*, or octet-stream —
-  // name it by its URL extension so the backend files it as a font asset (type 4).
-  const fontExt = (() => { try { const u = new URL(src); return (FONT_EXT_RE.exec(u.pathname) ?? FONT_EXT_RE.exec(u.hash))?.[1].toLowerCase(); } catch { return undefined; } })();
-  if (fontExt) {
-    if (/html|json|xml/.test(contentType)) return null; // an error/login page served at a .woff2 URL
-    contentType = `font/${fontExt}`;
-  }
-  else if (!contentType.startsWith("image/")) {
-    // Some CDNs send octet-stream for images — trust the URL extension instead of rejecting.
-    const extGuess = (() => { try { const p = new URL(src).pathname; const d = p.lastIndexOf("."); return d >= 0 ? p.slice(d + 1).split(/[?#]/)[0].toLowerCase() : ""; } catch { return ""; } })();
-    if (!extGuess) return null;
-    contentType = `image/${extGuess === "jpg" ? "jpeg" : extGuess}`;
-  }
+  // Label by what the server sent, never by the URL: a `#.woff2` or `.png` suffix must not turn an
+  // arbitrary response into an upload. A definite non-image/font type is refused unread; fonts and
+  // octet-stream / untyped bodies are decided by their magic bytes.
+  const ct = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (ct && !/^image\/|font|octet-stream$/.test(ct)) return null;
   let buf: ArrayBuffer;
   try {
     buf = await res.arrayBuffer();
   } catch {
     return null;
   }
+  const bytes = new Uint8Array(buf);
+  const fontExt = fontExtFromBytes(bytes);
+  const contentType = fontExt ? `font/${fontExt}` : ct.startsWith("image/") ? ct : sniffMime(bytes);
+  if (!contentType) return null;
   if (buf.byteLength > REHOST_MAX_BYTES) return null;
   const ext = rehostExtFromContentType(contentType);
   // Name the asset from the source URL so the collection shows something

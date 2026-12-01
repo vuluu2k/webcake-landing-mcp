@@ -21,7 +21,7 @@ import { extractTailwindConfig } from "./ingest/tailwind.js";
 import { findSections, classifySection, computeSizeHint, detectWidgets, detectHoverEffects, brandHints, pickHeading } from "./ingest/semantic.js";
 import { parseAbsoluteCanvas, canvasRoleSections, stripCdnSizePrefix } from "./ingest/canvas.js";
 import { extractFontFaces, toFontGroups, extractTypography, parseCssRules, makeTypeResolver, resolveCssVars, rootFontPx, stripComments } from "./ingest/fonts.js";
-import { isAllowedScreenshotUrl } from "./screenshot-playwright.js";
+import { fetchPublic } from "./screenshot-playwright.js";
 
 // Re-export the public surface so existing imports of "./persistence/html-ingest.js"
 // (parseHtml, fetchHtml, and the IngestedAst/IngestedCanvas/CanvasElement/CanvasSection
@@ -210,29 +210,15 @@ export async function fetchHtml(
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? FETCH_TIMEOUT_MS);
   try {
-    // Same SSRF policy as fetchCss: on the remote transport the URL is caller-chosen,
-    // so no private/loopback/link-local hosts, and redirects are followed MANUALLY so
-    // every hop is re-checked (RENDER_ALLOW_PRIVATE=1 opts out, e.g. a local dev page).
-    let target = url;
-    let res: Response | undefined;
-    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const allowed = isAllowedScreenshotUrl(target);
-      if (!allowed.ok) return { ok: false, error: `URL not allowed: ${allowed.error ?? "private or non-public host"}` };
-      res = await fetch(target, {
-        headers: {
-          "User-Agent": opts.userAgent ?? "Mozilla/5.0 (compatible; webcake-landing-mcp/ingest_url)",
-          Accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
-        },
-        signal: ctrl.signal,
-        redirect: "manual",
-      });
-      if (res.status < 300 || res.status >= 400) break;
-      const loc = res.headers.get("location");
-      if (!loc) return { ok: false, status: res.status, error: `Redirect ${res.status} without a Location header` };
-      target = new URL(loc, target).href;
-      res = undefined;
-    }
-    if (!res) return { ok: false, error: `Too many redirects (> ${MAX_REDIRECTS})` };
+    // fetchPublic blocks private/loopback/link-local targets and re-checks every redirect hop; in
+    // stdio the user's own URL host is exempt (a localhost dev page), never in serve.
+    const res = await fetchPublic(url, {
+      headers: {
+        "User-Agent": opts.userAgent ?? "Mozilla/5.0 (compatible; webcake-landing-mcp/ingest_url)",
+        Accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
+      },
+      signal: ctrl.signal,
+    }, url);
     if (!res.ok) return { ok: false, status: res.status, error: `Server returned ${res.status}` };
     const ctype = res.headers.get("content-type") ?? "";
     if (!/html|xml|text/i.test(ctype)) {
@@ -271,7 +257,6 @@ async function readCapped(res: Response, max: number): Promise<Buffer | "too-lar
 
 const MAX_STYLESHEETS = 12;
 const MAX_CSS_BYTES = 1_000_000;
-const MAX_REDIRECTS = 3;
 
 /** One attribute of a raw tag (quoted or bare); `data-href` never matches `href`. */
 function tagAttr(tag: string, name: string): string | undefined {
@@ -314,36 +299,24 @@ function cssImports(css: string): string[] {
  * followed MANUALLY so each hop is re-checked, CSS/text content-type only, and the
  * body streamed with a byte cap.
  */
-async function fetchCss(url: string): Promise<string | null> {
-  let target = url;
-  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (!isAllowedScreenshotUrl(target).ok) return null;
-    let res: Response;
-    try {
-      res = await fetch(target, {
-        redirect: "manual",
-        signal: AbortSignal.timeout(8_000),
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; webcake-landing-mcp/ingest_url)", Accept: "text/css,*/*;q=0.1" },
-      });
-    } catch {
-      return null;
-    }
-    if (res.status >= 300 && res.status < 400) {
-      const loc = res.headers.get("location");
-      if (!loc) return null;
-      try { target = new URL(loc, target).href; } catch { return null; }
-      continue;
-    }
-    const ctype = (res.headers.get("content-type") ?? "").toLowerCase();
-    if (!res.ok || (ctype && !/css|text\/plain|octet-stream/.test(ctype))) return null;
-    try {
-      const buf = await readCapped(res, MAX_CSS_BYTES);
-      return buf && buf !== "too-large" ? buf.toString("utf-8") : null;
-    } catch {
-      return null;
-    }
+async function fetchCss(url: string, pageUrl: string): Promise<string | null> {
+  let res: Response;
+  try {
+    res = await fetchPublic(url, {
+      signal: AbortSignal.timeout(8_000),
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; webcake-landing-mcp/ingest_url)", Accept: "text/css,*/*;q=0.1" },
+    }, pageUrl);
+  } catch {
+    return null;
   }
-  return null;
+  const ctype = (res.headers.get("content-type") ?? "").toLowerCase();
+  if (!res.ok || (ctype && !/css|text\/plain|octet-stream/.test(ctype))) return null;
+  try {
+    const buf = await readCapped(res, MAX_CSS_BYTES);
+    return buf && buf !== "too-large" ? buf.toString("utf-8") : null;
+  } catch {
+    return null;
+  }
 }
 
 /** A fetched sheet; `owner` = the absolute <link> href, or "style:<n>" for an inline <style>'s imports. */
@@ -370,7 +343,7 @@ export async function fetchStylesheets(html: string, pageUrl: string): Promise<F
   };
   // One sheet → [its imports' sheets (recursively, in order)…, itself].
   const load = async (abs: string, owner: string, depth: number): Promise<FetchedSheet[]> => {
-    const css = await fetchCss(abs);
+    const css = await fetchCss(abs, pageUrl);
     if (css === null) return [];
     const imports = depth < 2 ? cssImports(css).map((h) => claim(h, abs)).filter((h): h is string => !!h) : [];
     const nested = await Promise.all(imports.map((h) => load(h, owner, depth + 1)));

@@ -38,6 +38,40 @@ const SKIP_HOSTS = [
 const IMAGE_EXT_RE = /\.(jpe?g|png|gif|webp|svg|bmp|avif|ico|tiff?)(?:[?#]|$)/i;
 /** Self-hosted font files (a clone's settings.fontGroups[].fonts[].url) ride the same re-host pass. */
 export const FONT_EXT_RE = /\.(woff2?|ttf|otf)(?:[?#]|$)/i;
+
+/**
+ * Sniff the MIME type of a Buffer from its magic bytes.
+ * Returns undefined when the signature isn't recognised.
+ * Exported for smoke-test coverage.
+ */
+export function sniffMime(buf: Uint8Array): string | undefined {
+  if (buf.length < 4) return undefined;
+  // JPEG: FF D8 FF
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  // PNG: 89 50 4E 47
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "image/png";
+  // GIF: 47 49 46 38 (GIF87a / GIF89a)
+  if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x38) return "image/gif";
+  // BMP: 42 4D
+  if (buf[0] === 0x42 && buf[1] === 0x4d) return "image/bmp";
+  // WEBP: RIFF????WEBP  (bytes 0-3 = RIFF, bytes 8-11 = WEBP)
+  if (buf.length >= 12 &&
+      buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
+      buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50) {
+    return "image/webp";
+  }
+  return undefined;
+}
+
+/** A font file's extension from its magic bytes, else undefined — the bytes decide, never the URL. */
+export function fontExtFromBytes(b: Uint8Array): "woff2" | "woff" | "otf" | "ttf" | undefined {
+  const sig = Buffer.from(b.subarray(0, 4)).toString("latin1");
+  if (sig === "wOF2") return "woff2";
+  if (sig === "wOFF") return "woff";
+  if (sig === "OTTO") return "otf";
+  if (sig === "\x00\x01\x00\x00" || sig === "true") return "ttf";
+  return undefined;
+}
 /** All `url( … )` tokens in a CSS value (handles optional quotes; stops at `)`). */
 const CSS_URL_RE = /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi;
 

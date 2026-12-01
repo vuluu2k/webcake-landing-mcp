@@ -186,7 +186,7 @@ async function withContextUnlimited<T>(
     }
     let ctx: any;
     try {
-      ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale });
+      ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: scale, serviceWorkers: "block" });
       const value = await fn(ctx);
       return { ok: true, value };
     } catch (e: any) {
@@ -206,6 +206,7 @@ async function withContextUnlimited<T>(
 
 /** Load a page in `ctx`, wait for it to settle, return the page handle. */
 async function openSettledPage(ctx: any, url: string): Promise<any> {
+  await guardContext(ctx); // redirects + subresources must not reach the private network either
   const page = await ctx.newPage();
   await page.goto(url, { waitUntil: "load", timeout: 30_000 });
   await page.waitForTimeout(1200); // let webfonts/lazy images settle
@@ -290,15 +291,41 @@ export async function captureTilesWithPlaywright(
 // for smoke coverage. Opt out with RENDER_ALLOW_PRIVATE=1 (e.g. local dev).
 // ---------------------------------------------------------------------------
 
+/** The eight 16-bit groups of an IPv6 literal (a trailing dotted quad allowed), else undefined. */
+function v6Groups(h: string): number[] | undefined {
+  if (!h.includes(":")) return undefined;
+  const quad = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h);
+  if (quad) h = `${h.slice(0, quad.index)}${((+quad[1] << 8) | +quad[2]).toString(16)}:${((+quad[3] << 8) | +quad[4]).toString(16)}`;
+  const [head, tail, extra] = h.split("::");
+  if (extra !== undefined) return undefined;
+  const a = head ? head.split(":") : [];
+  const b = tail ? tail.split(":") : [];
+  const g = [...a, ...Array(tail === undefined ? 0 : Math.max(0, 8 - a.length - b.length)).fill("0"), ...b].map((x) => parseInt(x, 16));
+  return g.length === 8 && g.every((x) => x >= 0 && x <= 0xffff) ? g : undefined;
+}
+
 /** True when `hostname` resolves to a loopback / link-local / RFC-1918 private host. */
 export function isPrivateHost(hostname: string): boolean {
   let h = hostname.toLowerCase().replace(/^\[|\]$/g, ""); // strip IPv6 brackets
-  // IPv4-mapped / -compatible IPv6 (::ffff:127.0.0.1, ::ffff:7f00:1) → the IPv4 it carries
-  const mapped = /^(?:0*:)*(?:ffff:)?(\d+\.\d+\.\d+\.\d+)$/.exec(h);
-  if (mapped && h.includes(":")) h = mapped[1];
-  const hex = /^(?:0*:)*ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
-  if (hex) h = [parseInt(hex[1], 16) >> 8, parseInt(hex[1], 16) & 255, parseInt(hex[2], 16) >> 8, parseInt(hex[2], 16) & 255].join(".");
-  if (h === "localhost" || h.endsWith(".localhost") || h === "::1" || h === "::" || /^[0:]+$/.test(h) || h === "0.0.0.0") return true;
+  const g = v6Groups(h);
+  if (g) {
+    // IPv6 forms that carry an IPv4 are judged by that IPv4 (else ::ffff:127.0.0.1 walks past).
+    const zero = (from: number, to: number) => g.slice(from, to).every((x) => x === 0);
+    const v4 = (hi: number, lo: number) => [hi >> 8, hi & 255, lo >> 8, lo & 255].join(".");
+    if (zero(0, 5) && (g[5] === 0 || g[5] === 0xffff)) h = v4(g[6], g[7]); // ::/96 (incl. :: and ::1), ::ffff:0:0/96
+    else if (zero(0, 4) && g[4] === 0xffff && g[5] === 0) h = v4(g[6], g[7]); // ::ffff:0:a.b.c.d (translated)
+    else if (g[0] === 0x64 && g[1] === 0xff9b && zero(2, 6)) h = v4(g[6], g[7]); // NAT64 64:ff9b::/96
+    else if (g[0] === 0x2002) h = v4(g[1], g[2]); // 6to4 2002::/16
+    else {
+      return (
+        (g[0] & 0xfe00) === 0xfc00 || // ULA fc00::/7
+        (g[0] & 0xffc0) === 0xfe80 || // link-local fe80::/10
+        (g[0] & 0xffc0) === 0xfec0 || // site-local fec0::/10
+        (g[0] & 0xff00) === 0xff00 // multicast
+      );
+    }
+  }
+  if (h === "localhost" || h.endsWith(".localhost")) return true;
   if (/^127\./.test(h)) return true; // loopback
   if (/^10\./.test(h)) return true; // private A
   if (/^192\.168\./.test(h)) return true; // private C
@@ -306,25 +333,92 @@ export function isPrivateHost(hostname: string): boolean {
   if (/^169\.254\./.test(h)) return true; // link-local / cloud metadata
   if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h)) return true; // CGNAT 100.64/10 (Alibaba metadata 100.100.100.200)
   if (/^0\./.test(h)) return true; // "this" network
-  if (/^(fc|fd)[0-9a-f]{0,2}:/.test(h)) return true; // IPv6 ULA
-  if (h.startsWith("fe80")) return true; // IPv6 link-local
+  if (/^2(2[4-9]|[3-5]\d)\./.test(h)) return true; // multicast 224/4, reserved 240/4, broadcast
+  if (h === "168.63.129.16" || h === "192.0.0.192") return true; // Azure wireserver / Oracle metadata
   return false;
 }
 
 /** Like isAllowedScreenshotUrl, plus DNS: rejects a public-looking name that resolves to a private
- *  address (localtest.me → 127.0.0.1). Results cached per host for the process. */
-const resolvedPrivate = new Map<string, boolean>();
+ *  address (localtest.me → 127.0.0.1), or that does not resolve at all. */
+// ponytail: 30 s per-host cache, so one page's subresources don't each re-resolve. The fetcher
+// (Chromium / undici) resolves again after this check — a DNS-rebinding TOCTOU; pin the resolved
+// IP via an undici Agent `lookup` if that window ever matters.
+const DNS_TTL_MS = 30_000;
+const resolvedPrivate = new Map<string, { priv: boolean; at: number }>();
 export async function isPublicUrl(raw: string): Promise<boolean> {
   if (!isAllowedScreenshotUrl(raw).ok) return false;
   if (process.env.RENDER_ALLOW_PRIVATE) return true;
   const host = new URL(raw).hostname.replace(/^\[|\]$/g, "");
   if (/^[\d.]+$/.test(host) || host.includes(":")) return true; // an IP literal: already checked above
-  if (!resolvedPrivate.has(host)) {
-    const { lookup } = await import("node:dns/promises");
-    const addrs = await lookup(host, { all: true }).catch(() => []);
-    resolvedPrivate.set(host, addrs.some((a: any) => isPrivateHost(a.address)));
+  const hit = resolvedPrivate.get(host);
+  if (hit && Date.now() - hit.at < DNS_TTL_MS) return !hit.priv;
+  const { lookup } = await import("node:dns/promises");
+  const addrs = await lookup(host, { all: true }).catch(() => []);
+  const priv = addrs.length === 0 || addrs.some((a: any) => isPrivateHost(a.address));
+  if (resolvedPrivate.size > 1000) resolvedPrivate.clear();
+  resolvedPrivate.set(host, { priv, at: Date.now() });
+  return !priv;
+}
+
+// serve (hosted, next to a private network): every URL must be public. stdio (the user's own
+// machine): the same, except the host of the URL the user handed in (`trust`) — so a localhost dev
+// page still ingests, while a PUBLIC page can't steer this machine into its LAN.
+let ssrfGuard = false;
+export function setSsrfGuard(on: boolean): void {
+  ssrfGuard = on;
+}
+
+/** Throw unless `raw` is http(s) and public — or, in stdio only, on the same host as `trust`. */
+export async function assertPublicUrl(raw: string, trust?: string): Promise<void> {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    throw new Error("URL not allowed: invalid url");
   }
-  return !resolvedPrivate.get(host);
+  if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("URL not allowed: only http(s) urls are allowed");
+  if (!ssrfGuard && trust && (() => { try { return new URL(trust).hostname; } catch { return ""; } })() === u.hostname) return;
+  if (!(await isPublicUrl(raw))) throw new Error("URL not allowed: private, loopback or link-local address");
+}
+
+/**
+ * Guard a Playwright context: WebSockets are refused, and every request is fetched here with
+ * its redirect chain walked by hand (Chromium follows a redirect without routing the next hop),
+ * each hop checked by assertPublicUrl, at most 5; the final answer is served under the first URL.
+ * ponytail: a redirected document keeps its first URL as base (relative links resolve there).
+ */
+export async function guardContext(ctx: any, trust?: string): Promise<void> {
+  if (ctx.routeWebSocket) await ctx.routeWebSocket("**/*", (ws: any) => ws.close()).catch(() => {});
+  await ctx.route("**/*", async (route: any) => {
+    let u = route.request().url();
+    if (/^(data|blob|about):/.test(u)) return route.continue();
+    try {
+      for (let hop = 0; ; hop++) {
+        await assertPublicUrl(u, trust);
+        const res = await route.fetch({ url: u, maxRedirects: 0 });
+        const loc = res.headers()["location"];
+        if (res.status() < 300 || res.status() > 399 || !loc) return await route.fulfill({ response: res });
+        if (hop >= 5) throw new Error("Too many redirects");
+        u = new URL(loc, u).href;
+      }
+    } catch {
+      await route.abort("blockedbyclient").catch(() => {});
+    }
+  });
+}
+
+/** fetch() with redirects followed by hand (max 5), each hop re-checked by assertPublicUrl. */
+export async function fetchPublic(url: string, init: RequestInit = {}, trust?: string): Promise<Response> {
+  let target = url;
+  for (let hop = 0; hop <= 5; hop++) {
+    await assertPublicUrl(target, trust);
+    const res = await fetch(target, { ...init, redirect: "manual" });
+    const loc = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (!loc) return res;
+    await res.body?.cancel().catch(() => {});
+    target = new URL(loc, target).href;
+  }
+  throw new Error("Too many redirects (> 5)");
 }
 
 /** Validate a screenshot target URL: http(s) only, no private host (unless RENDER_ALLOW_PRIVATE). */
