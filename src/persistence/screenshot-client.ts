@@ -61,13 +61,6 @@ export function resolveScreenshotProxyBase(override?: string): string | undefine
   return base && base.trim() !== "" ? base.replace(/\/+$/, "") : undefined;
 }
 
-/** Pull the per-request proxy base header (remote mode), if present. */
-export function screenshotProxyBaseFromHeaders(headers: HeaderBag): string | undefined {
-  const v = headers?.["x-render-screenshot-base"];
-  const raw = Array.isArray(v) ? v[0] : v;
-  return raw && raw.trim() !== "" ? raw.trim() : undefined;
-}
-
 /** Which engine to try FIRST: "microlink" (free, default) or "proxy" (the keyed/self-hosted route). */
 export function resolveScreenshotPrimary(override?: string): "microlink" | "proxy" {
   const v = (override ?? process.env.RENDER_SCREENSHOT_PRIMARY ?? "").toLowerCase();

@@ -99,7 +99,7 @@ function activateApp(name: string | undefined) {
   // name differs from the process, e.g. iTerm/Terminal/Warp/VS Code).
   execFile(
     "osascript",
-    ["-e", `tell application "System Events" to set frontmost of (first application process whose name is "${name.replace(/"/g, '\\"')}") to true`],
+    ["-e", `tell application "System Events" to set frontmost of (first application process whose name is "${name.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}") to true`],
     () => {},
   );
 }
