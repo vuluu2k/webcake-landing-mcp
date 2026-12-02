@@ -41,6 +41,8 @@ services:
       DATABASE_URL: postgres://mcp:${PG_PASSWORD:?set PG_PASSWORD in .env}@postgres:5432/webcake_mcp
       # AES-256-GCM key for the Webcake credentials in Postgres (unset = plaintext + a startup warning).
       WEBCAKE_TOKEN_KEY: ${WEBCAKE_TOKEN_KEY:-}
+      # Extra https hosts /register and /authorize accept as redirect_uri (besides claude.ai, chatgpt.com, …).
+      WEBCAKE_OAUTH_REDIRECT_HOSTS: ${WEBCAKE_OAUTH_REDIRECT_HOSTS:-design.toolvn.io.vn}
       # 1 = run Chromium without its sandbox (only if the kernel can't do user namespaces).
       CHROMIUM_NO_SANDBOX: ${CHROMIUM_NO_SANDBOX:-}
       # render_preview: this container's own Playwright route first, Microlink as fallback.
