@@ -144,7 +144,7 @@ The **`render_preview`** tool screenshots a page's `/preview/<id>` (or any URL) 
 the first fails — so the free **Microlink** tier (`api.microlink.io`, no key, rate-limited ~50/day **per IP**;
 optional `MICROLINK_API_KEY` / `x-microlink-key` for more) is used up first, then traffic auto-switches to the
 **self-hosted Playwright** route. That route is `GET /api/render/screenshot?url=…&full_page=…&width=…` served by
-this server in `serve` mode (point `RENDER_SCREENSHOT_BASE` / `x-render-screenshot-base` at the host;
+this server in `serve` mode (point `RENDER_SCREENSHOT_BASE` at the host — env only, no per-request header;
 [src/http.ts](src/http.ts) → [src/persistence/screenshot-playwright.ts](src/persistence/screenshot-playwright.ts)).
 **Playwright is NOT a package dependency** (keeps `npx` light — no Chromium download); it's lazy-imported, so the
 route replies 503 unless the VPS installs it: `npm i playwright && npx playwright install --with-deps chromium`

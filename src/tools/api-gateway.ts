@@ -210,6 +210,9 @@ export function registerApiGatewayTools(server: McpServer) {
     if (params.org_id == null && orgId && pathParams(o.path).includes("org_id")) params.org_id = orgId;
     const missingPath = pathParams(o.path).filter((p) => params[p] == null || params[p] === "");
     if (missingPath.length) return { ok: false, error: `Missing path_params: ${missingPath.join(", ")}. Call sheet: api_find({ id: "${o.id}" }).` };
+    // encodeURIComponent keeps "." / "..", and the URL parser would resolve them onto another (refused) route.
+    const dotted = pathParams(o.path).filter((p) => /^\.{1,2}$/.test(String(params[p])));
+    if (dotted.length) return { ok: false, error: `Invalid path_params: ${dotted.join(", ")} cannot be "." or "..".` };
     const path = o.path.replace(/:(\w+)/g, (_, p) => encodeURIComponent(String(params[p])));
 
     const input = o.method === "GET" ? args.query || {} : args.body || {};

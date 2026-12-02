@@ -42,7 +42,6 @@ import {
   captureScreenshot,
   captureScreenshotTiles,
   resolveScreenshotProxyBase,
-  screenshotProxyBaseFromHeaders,
   resolveMicrolinkKey,
   microlinkKeyFromHeaders,
 } from "../persistence/screenshot-client.js";
@@ -308,7 +307,7 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
   // 13c) Render a page/URL to a screenshot the model can SEE --------------------
   server.tool(
     "render_preview",
-    "Renders a public URL to a PNG screenshot and returns it as an image. `page_id` targets a created page's preview URL (/preview/<id>); `url` targets any public page and takes precedence. full_page (default true) captures the whole scrollable page and `width` sets the viewport; `tiles:true` returns a tall page as several top-to-bottom band images (requires a self-hosted Playwright host via RENDER_SCREENSHOT_BASE, otherwise a single image is returned). Engine: Microlink's free tier by default (API: https://microlink.io/docs/api/getting-started/overview; about 50 requests/day per IP — when rate-limited the result is ok:false with HTTP 429), or a self-hosted screenshot proxy set by RENDER_SCREENSHOT_BASE / x-render-screenshot-base; MICROLINK_API_KEY / x-microlink-key raises the quota. A page published without a custom domain serves its preview for about 10 minutes after the last publish; after that the preview shows 'Preview page is expired'. Docs: https://github.com/vuluu2k/webcake-landing-mcp/blob/main/docs/tools.md",
+    "Renders a public URL to a PNG screenshot and returns it as an image. `page_id` targets a created page's preview URL (/preview/<id>); `url` targets any public page and takes precedence. full_page (default true) captures the whole scrollable page and `width` sets the viewport; `tiles:true` returns a tall page as several top-to-bottom band images (requires a self-hosted Playwright host via RENDER_SCREENSHOT_BASE, otherwise a single image is returned). Engine: Microlink's free tier by default (API: https://microlink.io/docs/api/getting-started/overview; about 50 requests/day per IP — when rate-limited the result is ok:false with HTTP 429), or a self-hosted screenshot proxy set by RENDER_SCREENSHOT_BASE; MICROLINK_API_KEY / x-microlink-key raises the quota. A page published without a custom domain serves its preview for about 10 minutes after the last publish; after that the preview shows 'Preview page is expired'. Docs: https://github.com/vuluu2k/webcake-landing-mcp/blob/main/docs/tools.md",
     {
       page_id: z.string().optional().describe("A created page's id — screenshots its /preview/<id> URL (built from the preview base). Provide page_id OR url."),
       url: z.string().optional().describe("Any public http(s) URL to screenshot (e.g. the reference page being cloned). Wins over page_id."),
@@ -327,7 +326,8 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
         return text({ ok: false, error: "Pass `page_id` (to shoot its /preview/<id>) or `url`." });
       }
       const resolved = {
-        proxyBase: resolveScreenshotProxyBase(screenshotProxyBaseFromHeaders(headers)),
+        // The proxy host is the operator's (env), never a caller header: a remote caller would pick where this server sends requests.
+        proxyBase: resolveScreenshotProxyBase(),
         microlinkKey: resolveMicrolinkKey(microlinkKeyFromHeaders(headers)),
       };
 
