@@ -6,6 +6,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.4] - 2026-12-02
+
+### Fixed
+- `render_preview` nay không còn nhận header `x-render-screenshot-base` theo từng request để chọn host proxy chụp ảnh mà server này gọi, vì một caller từ xa có thể dùng nó để khiến server gửi request tới host do kẻ tấn công kiểm soát (SSRF); host proxy nay chỉ lấy từ biến môi trường `RENDER_SCREENSHOT_BASE` do operator cấu hình.
+- `api_get`/`api_call` nay từ chối giá trị `path_params` là `"."` hoặc `".."`, vì `encodeURIComponent` giữ nguyên các giá trị này và URL parser sau đó sẽ gộp chúng sang một route khác, vượt qua danh sách allow/deny của gateway.
+- Script AppleScript hỗ trợ `login` dùng để đưa terminal app lên foreground nay escape dấu backslash trước khi escape dấu nháy trong tên app, thay vì chỉ escape dấu nháy, bịt lỗ hổng chèn AppleScript với tên app chứa backslash.
+
 ## [1.18.3] - 2026-12-01
 
 ### Fixed

@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.4] - 2026-12-02
+
+### Fixed
+- `render_preview` no longer accepts a per-request `x-render-screenshot-base` header to choose which screenshot proxy host this server calls, since a remote caller could use it to make the server send requests to an attacker-controlled host (SSRF); the proxy host is now only the operator's own `RENDER_SCREENSHOT_BASE` environment variable.
+- `api_get`/`api_call` now reject a `path_params` value of `"."` or `".."`, since `encodeURIComponent` leaves those unchanged and the URL parser then resolves them onto a different, otherwise-denied route, bypassing the gateway's allow/deny list.
+- `login`'s AppleScript helper that refocuses the terminal app now escapes a literal backslash before escaping quotes in the app name, instead of only escaping quotes, closing an AppleScript-injection gap for app names containing a backslash.
+
 ## [1.18.3] - 2026-12-01
 
 ### Fixed
