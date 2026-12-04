@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.0] - 2026-12-04
+
+### Added
+- OAuth server nay cho phép thêm redirect host `oauth-redirect.googleusercontent.com` (Google Assistant / Actions), và cho phép bất kỳ redirect URI `https://` nào có hostname là `pancake.vn` hoặc một subdomain của nó, nên các yêu cầu `/authorize` từ các client này không còn bị từ chối vì `redirect_uri` lạ.
+
 ## [1.19.0] - 2026-12-04
 
 ### Added
