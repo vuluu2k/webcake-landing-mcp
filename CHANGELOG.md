@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.0] - 2026-12-04
+
+### Added
+- The OAuth server now allow-lists redirect hosts for Gemini web connector, Mistral Le Chat, Perplexity, Microsoft Copilot Studio, Postman, Gemini Enterprise/Agentspace, Microsoft 365 Copilot agents, Manus, Dify, n8n Cloud, Zapier, Make, Smithery, Raycast, and Poe, plus an exact-match allowance for the Cursor `cursor://anysphere.cursor-mcp/oauth/callback` custom-scheme callback and a dedicated TP Solar connector callback URL, so Dynamic Client Registration and `/authorize` requests from these clients are no longer rejected as an unknown `redirect_uri`.
+
+### Fixed
+- `install` now writes the Antigravity MCP server config to both `~/.gemini/config/mcp_config.json` (newer builds) and `~/.gemini/antigravity/mcp_config.json` (older builds), and `uninstall` removes it from both, instead of only the older path which newer Antigravity builds no longer read.
+
 ## [1.18.4] - 2026-12-02
 
 ### Fixed

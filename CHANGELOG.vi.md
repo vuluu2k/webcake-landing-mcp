@@ -6,6 +6,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.0] - 2026-12-04
+
+### Added
+- OAuth server nay cho phép thêm các redirect host: Gemini web connector, Mistral Le Chat, Perplexity, Microsoft Copilot Studio, Postman, Gemini Enterprise/Agentspace, Microsoft 365 Copilot agents, Manus, Dify, n8n Cloud, Zapier, Make, Smithery, Raycast và Poe, cùng với một ngoại lệ khớp chính xác cho callback custom-scheme `cursor://anysphere.cursor-mcp/oauth/callback` của Cursor và một URL callback riêng cho connector TP Solar, nên các yêu cầu Dynamic Client Registration và `/authorize` từ các client này không còn bị từ chối vì `redirect_uri` lạ.
+
+### Fixed
+- `install` nay ghi cấu hình MCP server của Antigravity vào cả `~/.gemini/config/mcp_config.json` (bản build mới) và `~/.gemini/antigravity/mcp_config.json` (bản build cũ), và `uninstall` xoá khỏi cả hai đường dẫn, thay vì chỉ dùng đường dẫn cũ mà các bản Antigravity mới không còn đọc nữa.
+
 ## [1.18.4] - 2026-12-02
 
 ### Fixed
