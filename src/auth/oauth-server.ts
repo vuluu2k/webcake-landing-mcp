@@ -503,6 +503,7 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 //   "oauth.pstmn.io", // Postman
 //   // Google
 //   "vertexaisearch.cloud.google.com", // Gemini Enterprise / Agentspace
+//   "oauth-redirect.googleusercontent.com", // Google (Gemini / Gemini Enterprise OAuth redirect)
 //   // Microsoft
 //   "teams.microsoft.com", // Microsoft 365 Copilot agents
 //   // Manus
