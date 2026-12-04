@@ -482,78 +482,73 @@ export type StartAuthorizeParams = {
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-// Whitelist đã bỏ theo quyết định sản phẩm — mọi https callback đều được; an toàn dựa vào màn hình đồng ý
-// hiển thị tên miền redirect + PKCE; http chỉ cho loopback. startAuthorize vẫn yêu cầu redirect_uri khớp
-// chính xác URI đã đăng ký của client.
-//
-// REDIRECT_HOSTS / ALLOWED_APP_REDIRECTS dưới đây KHÔNG còn dùng để chặn, chỉ để tham khảo / dễ bật lại
-// (đã comment để tránh lỗi unused).
-// const REDIRECT_HOSTS = new Set([
-//   "claude.ai", // Claude
-//   "claude.com", // Claude
-//   "chatgpt.com", // ChatGPT
-//   "platform.openai.com", // OpenAI Platform
-//   "vscode.dev", // VS Code web
-//   "insiders.vscode.dev", // VS Code Insiders web
-//   "gemini.google.com", // Gemini web connector
-//   "chat.mistral.ai", // Mistral Le Chat
-//   "www.perplexity.ai", // Perplexity
-//   "perplexity.ai", // Perplexity
-//   "global.consent.azure-apim.net", // Microsoft Copilot Studio
-//   "oauth.pstmn.io", // Postman
-//   // Google
-//   "vertexaisearch.cloud.google.com", // Gemini Enterprise / Agentspace
-//   "oauth-redirect.googleusercontent.com", // Google (Gemini / Gemini Enterprise OAuth redirect)
-//   // Microsoft
-//   "teams.microsoft.com", // Microsoft 365 Copilot agents
-//   // Manus
-//   "manus.im", // Manus
-//   // Dify
-//   "cloud.dify.ai", // Dify
-//   // n8n
-//   "oauth.n8n.cloud", // n8n Cloud
-//   // Zapier
-//   "zapier.com", // Zapier
-//   // Make
-//   "www.make.com", // Make
-//   // Smithery
-//   "smithery.ai", // Smithery
-//   // Raycast
-//   "raycast.com", // Raycast
-//   // Poe
-//   "poe.com", // Poe
-//   ...(process.env.WEBCAKE_OAUTH_REDIRECT_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
-// ]);
-//
-// // Custom-scheme redirects allowed by EXACT string match only (never the whole scheme).
-// const ALLOWED_APP_REDIRECTS = new Set([
-//   "cursor://anysphere.cursor-mcp/oauth/callback", // Cursor
-//   // TP Solar (tpsolar.vn) — connector riêng trên Cloudflare Workers; chỉ cho đúng URI này, không mở cả host *.workers.dev
-//   "https://tp-solar-connect.tpsolar-mcp.workers.dev/auth/external/callback",
-// ]);
+// An open redirect target would let anyone register a client and phish a code for a victim's
+// account, so DCR only accepts known MCP clients + loopback. Add hosts via WEBCAKE_OAUTH_REDIRECT_HOSTS.
+// Agents running on the user's machine (Claude Code, Codex CLI, Gemini CLI, Windsurf, Cline, Kiro, Zed, Goose,
+// OpenCode, MCP Inspector, VS Code desktop) use http loopback redirects, already allowed via LOOPBACK_HOSTS.
+const REDIRECT_HOSTS = new Set([
+  "claude.ai", // Claude
+  "claude.com", // Claude
+  "chatgpt.com", // ChatGPT
+  "platform.openai.com", // OpenAI Platform
+  "vscode.dev", // VS Code web
+  "insiders.vscode.dev", // VS Code Insiders web
+  "gemini.google.com", // Gemini web connector
+  "chat.mistral.ai", // Mistral Le Chat
+  "www.perplexity.ai", // Perplexity
+  "perplexity.ai", // Perplexity
+  "global.consent.azure-apim.net", // Microsoft Copilot Studio
+  "oauth.pstmn.io", // Postman
+  // Google
+  "vertexaisearch.cloud.google.com", // Gemini Enterprise / Agentspace
+  "oauth-redirect.googleusercontent.com", // Google (Gemini / Gemini Enterprise OAuth redirect)
+  // Microsoft
+  "teams.microsoft.com", // Microsoft 365 Copilot agents
+  // Manus
+  "manus.im", // Manus
+  // Dify
+  "cloud.dify.ai", // Dify
+  // n8n
+  "oauth.n8n.cloud", // n8n Cloud
+  // Zapier
+  "zapier.com", // Zapier
+  // Make
+  "www.make.com", // Make
+  // Smithery
+  "smithery.ai", // Smithery
+  // Raycast
+  "raycast.com", // Raycast
+  // Poe
+  "poe.com", // Poe
+  ...(process.env.WEBCAKE_OAUTH_REDIRECT_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
+]);
+
+// Custom-scheme redirects allowed by EXACT string match only (never the whole scheme).
+const ALLOWED_APP_REDIRECTS = new Set([
+  "cursor://anysphere.cursor-mcp/oauth/callback", // Cursor
+  // TP Solar (tpsolar.vn) — connector riêng trên Cloudflare Workers; chỉ cho đúng URI này, không mở cả host *.workers.dev
+  "https://tp-solar-connect.tpsolar-mcp.workers.dev/auth/external/callback",
+]);
 
 // Tên miền công ty Pancake: cho phép cả tên miền gốc và mọi subdomain (vd agentia.pancake.vn).
 // So khớp theo hậu tố có dấu chấm nên "evilpancake.vn" KHÔNG được phép.
 const TRUSTED_REDIRECT_DOMAINS = ["pancake.vn"];
 
-const BLOCKED_SCHEMES = new Set(["javascript:", "data:", "vbscript:", "file:", "blob:", "about:"]);
-
 export function isAllowedRedirect(uri: string): boolean {
+  if (ALLOWED_APP_REDIRECTS.has(uri)) return true;
   let u: URL;
   try {
     u = new URL(uri);
   } catch {
     return false;
   }
-  if (u.hash) return false;
-  if (BLOCKED_SCHEMES.has(u.protocol)) return false;
+  if (u.protocol === "http:") return LOOPBACK_HOSTS.has(u.hostname);
   if (u.protocol === "https:") {
     const host = u.hostname.toLowerCase();
-    if (TRUSTED_REDIRECT_DOMAINS.some((d) => host === d || host.endsWith("." + d))) return true;
-    return true; // nhánh cũ: mọi https callback đều được (xem ghi chú phía trên)
+    if (REDIRECT_HOSTS.has(host)) return true;
+    return TRUSTED_REDIRECT_DOMAINS.some((d) => host === d || host.endsWith("." + d));
   }
-  if (u.protocol === "http:") return LOOPBACK_HOSTS.has(u.hostname);
-  return true; // custom scheme của app native (vd cursor://...)
+  return false;
 }
 
 /** Cookie set at /authorize and required at the callback: ties a pending request to the browser that started it. */
