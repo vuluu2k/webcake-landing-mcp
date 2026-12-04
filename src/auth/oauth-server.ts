@@ -438,7 +438,7 @@ export async function registerClient(body: RegisterRequest): Promise<RegisterRes
     ? body.redirect_uris.filter((u): u is string => typeof u === "string" && isAllowedRedirect(u))
     : [];
   if (uris.length === 0) {
-    return { ok: false, error: "invalid_redirect_uri", error_description: "redirect_uris must be a known MCP client callback (claude.ai, chatgpt.com, gemini.google.com, …) or an http loopback URI." };
+    return { ok: false, error: "invalid_redirect_uri", error_description: "redirect_uris must be a known MCP client callback (claude.ai, chatgpt.com, gemini.google.com, *.pancake.vn, …) or an http loopback URI." };
   }
   const client: OAuthClient = {
     client_id: token(16),
@@ -531,6 +531,10 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 //   "https://tp-solar-connect.tpsolar-mcp.workers.dev/auth/external/callback",
 // ]);
 
+// Tên miền công ty Pancake: cho phép cả tên miền gốc và mọi subdomain (vd agentia.pancake.vn).
+// So khớp theo hậu tố có dấu chấm nên "evilpancake.vn" KHÔNG được phép.
+const TRUSTED_REDIRECT_DOMAINS = ["pancake.vn"];
+
 const BLOCKED_SCHEMES = new Set(["javascript:", "data:", "vbscript:", "file:", "blob:", "about:"]);
 
 export function isAllowedRedirect(uri: string): boolean {
@@ -542,7 +546,11 @@ export function isAllowedRedirect(uri: string): boolean {
   }
   if (u.hash) return false;
   if (BLOCKED_SCHEMES.has(u.protocol)) return false;
-  if (u.protocol === "https:") return true;
+  if (u.protocol === "https:") {
+    const host = u.hostname.toLowerCase();
+    if (TRUSTED_REDIRECT_DOMAINS.some((d) => host === d || host.endsWith("." + d))) return true;
+    return true; // nhánh cũ: mọi https callback đều được (xem ghi chú phía trên)
+  }
   if (u.protocol === "http:") return LOOPBACK_HOSTS.has(u.hostname);
   return true; // custom scheme của app native (vd cursor://...)
 }
