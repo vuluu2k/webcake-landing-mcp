@@ -523,7 +523,11 @@ const REDIRECT_HOSTS = new Set([
 ]);
 
 // Custom-scheme redirects allowed by EXACT string match only (never the whole scheme).
-const ALLOWED_APP_REDIRECTS = new Set(["cursor://anysphere.cursor-mcp/oauth/callback"]); // Cursor
+const ALLOWED_APP_REDIRECTS = new Set([
+  "cursor://anysphere.cursor-mcp/oauth/callback", // Cursor
+  // TP Solar (tpsolar.vn) — connector riêng trên Cloudflare Workers; chỉ cho đúng URI này, không mở cả host *.workers.dev
+  "https://tp-solar-connect.tpsolar-mcp.workers.dev/auth/external/callback",
+]);
 
 export function isAllowedRedirect(uri: string): boolean {
   if (ALLOWED_APP_REDIRECTS.has(uri)) return true;
