@@ -484,6 +484,8 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 // An open redirect target would let anyone register a client and phish a code for a victim's
 // account, so DCR only accepts known MCP clients + loopback. Add hosts via WEBCAKE_OAUTH_REDIRECT_HOSTS.
+// Agents running on the user's machine (Claude Code, Codex CLI, Gemini CLI, Windsurf, Cline, Kiro, Zed, Goose,
+// OpenCode, MCP Inspector, VS Code desktop) use http loopback redirects, already allowed via LOOPBACK_HOSTS.
 const REDIRECT_HOSTS = new Set([
   "claude.ai", // Claude
   "claude.com", // Claude
@@ -497,6 +499,26 @@ const REDIRECT_HOSTS = new Set([
   "perplexity.ai", // Perplexity
   "global.consent.azure-apim.net", // Microsoft Copilot Studio
   "oauth.pstmn.io", // Postman
+  // Google
+  "vertexaisearch.cloud.google.com", // Gemini Enterprise / Agentspace
+  // Microsoft
+  "teams.microsoft.com", // Microsoft 365 Copilot agents
+  // Manus
+  "manus.im", // Manus
+  // Dify
+  "cloud.dify.ai", // Dify
+  // n8n
+  "oauth.n8n.cloud", // n8n Cloud
+  // Zapier
+  "zapier.com", // Zapier
+  // Make
+  "www.make.com", // Make
+  // Smithery
+  "smithery.ai", // Smithery
+  // Raycast
+  "raycast.com", // Raycast
+  // Poe
+  "poe.com", // Poe
   ...(process.env.WEBCAKE_OAUTH_REDIRECT_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
 ]);
 
