@@ -438,7 +438,7 @@ export async function registerClient(body: RegisterRequest): Promise<RegisterRes
     ? body.redirect_uris.filter((u): u is string => typeof u === "string" && isAllowedRedirect(u))
     : [];
   if (uris.length === 0) {
-    return { ok: false, error: "invalid_redirect_uri", error_description: "redirect_uris must be a known MCP client callback (claude.ai, chatgpt.com, …) or an http loopback URI." };
+    return { ok: false, error: "invalid_redirect_uri", error_description: "redirect_uris must be a known MCP client callback (claude.ai, chatgpt.com, gemini.google.com, …) or an http loopback URI." };
   }
   const client: OAuthClient = {
     client_id: token(16),
@@ -484,17 +484,53 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 // An open redirect target would let anyone register a client and phish a code for a victim's
 // account, so DCR only accepts known MCP clients + loopback. Add hosts via WEBCAKE_OAUTH_REDIRECT_HOSTS.
+// Agents running on the user's machine (Claude Code, Codex CLI, Gemini CLI, Windsurf, Cline, Kiro, Zed, Goose,
+// OpenCode, MCP Inspector, VS Code desktop) use http loopback redirects, already allowed via LOOPBACK_HOSTS.
 const REDIRECT_HOSTS = new Set([
-  "claude.ai",
-  "claude.com",
-  "chatgpt.com",
-  "platform.openai.com",
-  "vscode.dev",
-  "insiders.vscode.dev",
+  "claude.ai", // Claude
+  "claude.com", // Claude
+  "chatgpt.com", // ChatGPT
+  "platform.openai.com", // OpenAI Platform
+  "vscode.dev", // VS Code web
+  "insiders.vscode.dev", // VS Code Insiders web
+  "gemini.google.com", // Gemini web connector
+  "chat.mistral.ai", // Mistral Le Chat
+  "www.perplexity.ai", // Perplexity
+  "perplexity.ai", // Perplexity
+  "global.consent.azure-apim.net", // Microsoft Copilot Studio
+  "oauth.pstmn.io", // Postman
+  // Google
+  "vertexaisearch.cloud.google.com", // Gemini Enterprise / Agentspace
+  // Microsoft
+  "teams.microsoft.com", // Microsoft 365 Copilot agents
+  // Manus
+  "manus.im", // Manus
+  // Dify
+  "cloud.dify.ai", // Dify
+  // n8n
+  "oauth.n8n.cloud", // n8n Cloud
+  // Zapier
+  "zapier.com", // Zapier
+  // Make
+  "www.make.com", // Make
+  // Smithery
+  "smithery.ai", // Smithery
+  // Raycast
+  "raycast.com", // Raycast
+  // Poe
+  "poe.com", // Poe
   ...(process.env.WEBCAKE_OAUTH_REDIRECT_HOSTS ?? "").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean),
 ]);
 
+// Custom-scheme redirects allowed by EXACT string match only (never the whole scheme).
+const ALLOWED_APP_REDIRECTS = new Set([
+  "cursor://anysphere.cursor-mcp/oauth/callback", // Cursor
+  // TP Solar (tpsolar.vn) — connector riêng trên Cloudflare Workers; chỉ cho đúng URI này, không mở cả host *.workers.dev
+  "https://tp-solar-connect.tpsolar-mcp.workers.dev/auth/external/callback",
+]);
+
 export function isAllowedRedirect(uri: string): boolean {
+  if (ALLOWED_APP_REDIRECTS.has(uri)) return true;
   let u: URL;
   try {
     u = new URL(uri);
