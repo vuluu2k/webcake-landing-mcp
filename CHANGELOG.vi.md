@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.1] - 2026-12-05
+
+### Fixed
+- Cookie phiên chờ `/authorize` gắn trình duyệt và phiên chờ tương ứng lưu ở server nay sống 30 phút thay vì 10, vì đăng nhập PancakeID và chọn workspace có thể lâu hơn mốc đó; một request `/oauth/callback` đến mà thiếu cookie này (hết hạn, hoặc mở ở trình duyệt khác) nay redirect về `redirect_uri` của app đang kết nối kèm `error=invalid_request`, thay vì hiện trang cụt "This connection was not started in this browser", để app có thể cho người dùng kết nối lại.
+
 ## [1.20.0] - 2026-12-04
 
 ### Added

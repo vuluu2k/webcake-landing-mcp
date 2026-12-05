@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.1] - 2026-12-05
+
+### Fixed
+- The OAuth pending-authorization cookie set by `/authorize` and its matching server-side pending session now live for 30 minutes instead of 10, since logging into PancakeID and picking a workspace can take longer than that; a `/oauth/callback` request that arrives without that cookie (expired, or opened in a different browser) now redirects back to the connecting app's `redirect_uri` with `error=invalid_request` instead of showing a dead-end "This connection was not started in this browser" page, so the app can offer the user a way to reconnect.
+
 ## [1.20.0] - 2026-12-04
 
 ### Added
