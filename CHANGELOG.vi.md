@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.2] - 2026-12-09
+
+### Internal
+- Đổi tên hằng số nội bộ `OAUTH_CALLBACK` thành `CALLBACK_PATH` trong route callback OAuth để công cụ phân tích tĩnh không còn nhận nhầm giá trị `Path=` của cookie là dữ liệu nhạy cảm; không thay đổi hành vi.
+
 ## [1.20.1] - 2026-12-05
 
 ### Fixed
