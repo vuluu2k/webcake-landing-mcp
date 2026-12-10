@@ -132,6 +132,14 @@ export type IngestedAst = {
    * original URLs) are downloaded + uploaded to the media collection on save.
    */
   font_groups?: import("./fonts.js").FontGroup[];
+  /**
+   * both modes: self-hosted fonts split by `unicode-range` (next/font, Fontsource,
+   * latin/vietnamese subset pairs) — fontGroups can't hold those. For each family the
+   * page uses, append `<style data-wc-fonts>` + its `css` + `</style>` to settings.bhet
+   * (one <style> for all) and set styles.fontFamily to "'<family>', sans-serif"; the
+   * files are re-hosted on save.
+   */
+  font_css?: import("./fonts.js").FontCss[];
   /** both modes: tag-level type scale from base CSS rules (h1…h6, p, body, a, button) — copy font_size (px) / font_weight exactly. */
   typography?: Record<string, import("./fonts.js").TypeSpec>;
   /**

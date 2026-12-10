@@ -93,8 +93,8 @@ function summarizeCanvas(canvas: IngestedCanvas) {
 function withCloneSource(domain: Domain, parsed: IngestedAst): Record<string, unknown> {
   if (!parsed.canvas || !domain.canvasToSource) return parsed as unknown as Record<string, unknown>;
   const { source, notes } = domain.canvasToSource(parsed.canvas, { title: parsed.title });
-  const fonts = applyCloneFonts(source, parsed.font_groups ?? []);
-  if (fonts.length) notes.push(`custom fonts ${fonts.join(", ")} → settings.fontGroups; their files are uploaded to the media collection on save`);
+  const fonts = applyCloneFonts(source, parsed.font_groups ?? [], parsed.font_css ?? []);
+  if (fonts.length) notes.push(`custom fonts ${fonts.join(", ")} → settings.fontGroups / settings.bhet (unicode-range subsets); their files are uploaded to the media collection on save`);
   const { canvas, ...rest } = parsed;
   return {
     ...rest,

@@ -50,7 +50,7 @@ type Raw = {
   animation?: Record<string, string>;
 };
 type RawSection = { key: string; top: number; height: number; background: Record<string, string>; elements: Raw[]; sticky?: boolean; width?: number; style?: Record<string, string> };
-type RawCapture = { title: string; description: string; width: number; sections: RawSection[]; truncated: boolean; headLinks: string[]; popups?: RawSection[] };
+type RawCapture = { title: string; description: string; width: number; sections: RawSection[]; truncated: boolean; headLinks: string[]; fontCss?: { css: string; base: string }[]; popups?: RawSection[] };
 
 /**
  * Runs INSIDE the page (serialized by Playwright): self-contained, no outer references.
@@ -893,6 +893,20 @@ function captureInPage(opt: { max: number; popups: boolean }): RawCapture {
     headLinks: usesIconFont
       ? Array.from<any>(document.querySelectorAll('link[rel="stylesheet"][href]')).map((l: any) => l.href).filter((h: string) => ICON_FONT.test(h)).slice(0, 5)
       : [],
+    // every @font-face the browser actually has (also JS-injected / CSS-in-JS ones the static fetch
+    // never sees), with the sheet url its relative src resolves against; cross-origin sheets throw
+    // here and are read by the static stylesheet fetch instead
+    fontCss: Array.from<any>(document.styleSheets).flatMap((sh: any) => {
+      const fonts: { css: string; base: string }[] = [];
+      const walk = (rules: any) => {
+        for (const r of Array.from<any>(rules ?? [])) {
+          if (r.type === 5) fonts.push({ css: r.cssText, base: sh.href || document.baseURI });
+          else if (r.cssRules) walk(r.cssRules);
+        }
+      };
+      try { walk(sh.cssRules); } catch { /* cross-origin */ }
+      return fonts;
+    }).slice(0, 400),
   };
 }
 
@@ -1257,6 +1271,7 @@ export function mergeCaptures(desk: RawCapture, mob: RawCapture | null): Ingeste
     builder: "browser", width: DESKTOP_CANVAS, sections, element_count: count, measured_mobile: !!mob,
     ...(popups.length ? { popups } : {}),
     ...(desk.headLinks?.length ? { head_links: desk.headLinks } : {}),
+    ...(desk.fontCss?.length ? { font_css: desk.fontCss } : {}),
     title: desk.title, description: desk.description,
     ...(desk.truncated ? { truncated: true, hint: `more than ${MAX_ELEMENTS} elements: the rest of the page was cut — clone it in parts (html of one section at a time).` } : {}),
   } as any;

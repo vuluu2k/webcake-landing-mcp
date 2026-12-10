@@ -20,7 +20,7 @@ import { extractStyleBlocks, extractGoogleFonts, extractGradients, fixMojibake }
 import { extractTailwindConfig } from "./ingest/tailwind.js";
 import { findSections, classifySection, computeSizeHint, detectWidgets, detectHoverEffects, brandHints, pickHeading } from "./ingest/semantic.js";
 import { parseAbsoluteCanvas, canvasRoleSections, stripCdnSizePrefix } from "./ingest/canvas.js";
-import { extractFontFaces, toFontGroups, extractTypography, parseCssRules, makeTypeResolver, resolveCssVars, rootFontPx, stripComments } from "./ingest/fonts.js";
+import { extractFontFaces, extractSubsetFontCss, toFontGroups, extractTypography, parseCssRules, makeTypeResolver, resolveCssVars, rootFontPx, stripComments } from "./ingest/fonts.js";
 import { fetchPublic } from "./screenshot-playwright.js";
 
 // Re-export the public surface so existing imports of "./persistence/html-ingest.js"
@@ -57,10 +57,11 @@ export function parseHtml(html: string, detail: "compact" | "full" = "compact", 
   const tw = extractTailwindConfig(html);
   const cssSources = orderedCss(html, opts.baseUrl, opts.extraCss ?? []);
   const fontGroups = toFontGroups(extractFontFaces(cssSources));
+  const fontCss = extractSubsetFontCss(cssSources);
   const cssRules = resolveCssVars(cssSources.flatMap((c) => parseCssRules(c.css)));
   const remPx = rootFontPx(cssRules);
   const typography = extractTypography(cssRules, remPx);
-  const fontFields = { ...(fontGroups.length ? { font_groups: fontGroups } : {}), ...(typography ? { typography } : {}) };
+  const fontFields = { ...(fontGroups.length ? { font_groups: fontGroups } : {}), ...(fontCss.length ? { font_css: fontCss } : {}), ...(typography ? { typography } : {}) };
 
   const root = parse(html, { lowerCaseTagName: true });
 

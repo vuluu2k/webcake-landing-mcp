@@ -17,7 +17,7 @@ import { pkgVersion } from "./server.js";
 import { validatePage, pageSchema } from "./domains/landing/validate.js";
 import { expandSource } from "./core/expand.js";
 import { compactSource, deepEq, sparseTemplate } from "./core/compact.js";
-import { fetchHtml, parseHtml, extractTailwindConfig, extractFontFaces, applyCloneFonts, googleWeightLinks, withGoogleWeightLinks, toFontGroups, stylesheetTags, fetchStylesheets, parseCssRules, resolveCssVars } from "./persistence/html-ingest.js";
+import { fetchHtml, parseHtml, extractTailwindConfig, extractFontFaces, extractSubsetFontCss, applyCloneFonts, googleWeightLinks, withGoogleWeightLinks, toFontGroups, stylesheetTags, fetchStylesheets, parseCssRules, resolveCssVars } from "./persistence/html-ingest.js";
 import { registerFontGroups } from "./persistence/webcake-client.js";
 import { warningsField } from "./mcp/response.js";
 import { readConfig, resolveEnv, ENV_NAMES, configFromHeaders } from "./persistence/config.js";
@@ -798,6 +798,27 @@ console.log("== ingest: clone fonts (@font-face → fontGroups, typography, Goog
   const poppins600 = '<link data-wc-weights rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap">';
   check("fonts: Google weight 600 link added at save (build only loads 100/300/400/700/900), input untouched", linked.settings.bhet === poppins600 && src.settings.bhet === undefined, linked.settings.bhet);
   check("fonts: weight links idempotent (same object back when nothing changes)", withGoogleWeightLinks(linked) === linked, null);
+
+  // unicode-range subsets (next/font, Fontsource, latin/vietnamese pairs) → bhet <style>, not dropped
+  const subCss = `@font-face{font-family:'__Inter_d65c78';font-style:normal;font-weight:400;src:url(/_next/static/media/a-s.p.woff2) format('woff2');unicode-range:U+0102-0103,U+1EA0-1EF9}
+    @font-face{font-family:'__Inter_d65c78';font-style:normal;font-weight:400;src:url(/_next/static/media/b-s.p.woff2) format('woff2');unicode-range:U+0000-00FF}
+    @font-face{font-family:'__Inter_Fallback_d65c78';src:local("Arial");ascent-override:90%}
+    @font-face{font-family:'Roboto';src:url(https://fonts.gstatic.com/r.woff2) format('woff2');unicode-range:U+0000-00FF}
+    @font-face{font-family:'Unused';src:url(/u.woff2) format('woff2');unicode-range:U+0000-00FF}`;
+  const sub = extractSubsetFontCss([{ css: subCss, base: "https://next.site/_next/static/css/app.css" }]);
+  check("fonts: unicode-range subsets kept per family (local()/gstatic skipped), urls absolute", sub.length === 2 && sub[0].family === "__Inter_d65c78" && (sub[0].css.match(/@font-face/g) ?? []).length === 2 && sub[0].css.includes("url('https://next.site/_next/static/media/a-s.p.woff2') format('woff2')") && sub[0].css.includes("unicode-range:U+0102-0103,U+1EA0-1EF9"), sub);
+  check("fonts: subset faces are NOT fontGroups (build can't express unicode-range)", extractFontFaces([{ css: subCss, base: "https://next.site/" }]).length === 0, null);
+  const nsrc: any = { page: [{ id: "s", type: "section", responsive: {}, children: [el("'__Inter_d65c78', sans-serif", 400)] }], popup: [], settings: { bhet: "<meta name=x>" } };
+  const nreg = applyCloneFonts(nsrc, [], sub);
+  check("fonts: USED subset family → one marked <style> appended to bhet, user bhet kept", nreg.join() === "__Inter_d65c78" && nsrc.settings.bhet.startsWith("<meta name=x><style data-wc-fonts>@font-face{font-family:'__Inter_d65c78'") && !nsrc.settings.bhet.includes("Unused"), nsrc.settings.bhet);
+  applyCloneFonts(nsrc, [], sub);
+  check("fonts: re-apply replaces our <style> (no pile-up)", (nsrc.settings.bhet.match(/data-wc-fonts/g) ?? []).length === 1, nsrc.settings.bhet);
+  check("rehost: subset font urls inside bhet are re-host candidates", collectExternalImageUrls(nsrc).length === 2, collectExternalImageUrls(nsrc));
+  check("fonts: injection-proof — quotes/angle brackets stripped from family/url", !extractSubsetFontCss([{ css: `@font-face{font-family:"x</style><script>";src:url(https://a.b/f.woff2?</style>) format('woff2');unicode-range:U+0-FF}` }])[0].css.includes("<"), null);
+  const nvSrc = JSON.parse(JSON.stringify(good)); nvSrc.settings.bhet = nsrc.settings.bhet;
+  const nv = validatePage(nvSrc);
+  check("fonts: validator accepts the bhet font <style> (no custom-code warning)", !nv.warnings.some((w: string) => /bhet/.test(w)), nv.warnings.filter((w: string) => /bhet/.test(w)));
+  check("fonts: ingest AST exposes font_css", (parseHtml(`<html><head><style>${subCss}</style></head><body><p>Some body copy long enough to count as content here.</p></body></html>`, "compact", { baseUrl: "https://next.site/" }).font_css ?? []).length === 2, null);
   const grown: any = { ...linked, page: [{ ...linked.page[0], children: [...linked.page[0].children, el("'Poppins', sans-serif", 500)] }], settings: { ...linked.settings, bhet: "<script>x</script>" + linked.settings.bhet } };
   const regrown = withGoogleWeightLinks(grown);
   check("fonts: changed weight set REPLACES our old link (no pile-up), user bhet kept", regrown.settings.bhet === '<script>x</script><link data-wc-weights rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap">', regrown.settings.bhet);

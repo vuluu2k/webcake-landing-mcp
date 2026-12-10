@@ -159,6 +159,45 @@ export function extractFontFaces(blocks: { css: string; base?: string }[]): Font
   return [...out.values()];
 }
 
+/** A family's `@font-face` rules kept verbatim (unicode-range subsets) for settings.bhet. */
+export type FontCss = { family: string; css: string };
+
+const cssStr = (v: string) => v.replace(/["'\\<>]/g, "");
+
+/**
+ * The faces `extractFontFaces` must drop — split by `unicode-range` (next/font,
+ * Fontsource, a Vietnamese/latin subset pair…) — as clean `@font-face` rules with
+ * absolute urls, one entry per family. fontGroups can't express unicode-range, so
+ * these go to settings.bhet as a <style> (`applyCloneFonts`); the save re-hosts the
+ * files (rehost scans url() in every string) and the editor never rewrites bhet.
+ */
+export function extractSubsetFontCss(blocks: { css: string; base?: string }[]): FontCss[] {
+  const byFamily = new Map<string, Set<string>>();
+  for (const { css, base } of blocks) {
+    const text = stripComments(css);
+    const re = /@font-face\s*\{/gi;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(text)) !== null) {
+      const end = text.indexOf("}", re.lastIndex);
+      if (end < 0) break;
+      const d = splitDecls(text.slice(re.lastIndex, end));
+      re.lastIndex = end + 1;
+      const family = d.get("font-family") && firstFamily(d.get("font-family")!);
+      const src = d.get("src");
+      const range = d.get("unicode-range");
+      if (!family || !src || !range || ICON_FONT_RE.test(family)) continue;
+      const best = bestSrc(src, base);
+      if (!best || /fonts\.gstatic\.com/i.test(best.url)) continue;
+      const weight = cssStr(d.get("font-weight") ?? "400");
+      const style = /italic|oblique/i.test(d.get("font-style") ?? "") ? "italic" : "normal";
+      const rule = `@font-face{font-family:'${cssStr(family)}';src:url('${cssStr(best.url)}') format('${best.ext === "ttf" ? "truetype" : best.ext === "otf" ? "opentype" : best.ext}');font-weight:${weight};font-style:${style};font-display:swap;unicode-range:${cssStr(range)}}`;
+      const set = byFamily.get(family) ?? new Set<string>();
+      byFamily.set(family, set.add(rule));
+    }
+  }
+  return [...byFamily].map(([family, rules]) => ({ family, css: [...rules].join("") }));
+}
+
 /** File name the build/editor sniff the @font-face `format()` from (must keep the extension). */
 function fileName(url: string, ext = "woff2"): string {
   let base = "";
@@ -619,12 +658,16 @@ export function withGoogleWeightLinks<T>(source: T): T {
   return { ...s, settings: { ...s.settings, bhet: next } };
 }
 
+/** Marker on the subset-font <style> WE put in bhet, so a re-apply replaces it. */
+const FONT_STYLE_RE = /<style data-wc-fonts>[^<]*<\/style>/g;
+
 /**
- * Fold the crawled fonts into a clone `source` in place: `settings.fontGroups` for
- * the self-hosted families the page actually uses (Google weight links are added at
- * save — `withGoogleWeightLinks`). Returns the family names it registered (for the clone notes).
+ * Fold the crawled fonts into a clone `source` in place, for the self-hosted families
+ * the page actually uses: `settings.fontGroups`, and the unicode-range subset faces
+ * as a marked <style> in `settings.bhet` (Google weight links are added at save —
+ * `withGoogleWeightLinks`). Returns the family names it registered (for the clone notes).
  */
-export function applyCloneFonts(source: any, fontGroups: FontGroup[]): string[] {
+export function applyCloneFonts(source: any, fontGroups: FontGroup[], fontCss: FontCss[] = []): string[] {
   if (!source || typeof source !== "object") return [];
   source.settings ??= {};
   const used = new Set<string>();
@@ -643,5 +686,9 @@ export function applyCloneFonts(source: any, fontGroups: FontGroup[]): string[] 
     const have = new Set(prev.map((g: any) => g?.name));
     source.settings.fontGroups = [...prev, ...groups.filter((g) => !have.has(g.name))];
   }
-  return groups.map((g) => g.name);
+  const grouped = new Set(groups.map((g) => g.name.toLowerCase()));
+  const subsets = fontCss.filter((f) => used.has(f.family.toLowerCase()) && !grouped.has(f.family.toLowerCase()));
+  const bhet = typeof source.settings.bhet === "string" ? source.settings.bhet.replace(FONT_STYLE_RE, "") : "";
+  if (subsets.length) source.settings.bhet = `${bhet}<style data-wc-fonts>${subsets.map((f) => f.css).join("")}</style>`;
+  return [...groups.map((g) => g.name), ...subsets.map((f) => f.family)];
 }
