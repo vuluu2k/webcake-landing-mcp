@@ -6,6 +6,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.21.0] - 2026-12-10
+
+### Added
+- `clone_page` và `ingest_url`/`ingest_html` nay giữ lại các font tự host được chia theo `unicode-range` (vd. next/font, Fontsource, và các cặp subset latin+vietnamese), vốn `settings.fontGroups` không thể biểu diễn: các rule `@font-face` của mỗi family đang dùng được giữ nguyên văn và ghi thành một khối `<style data-wc-fonts>` duy nhất trong `settings.bhet`, thay thế khối cũ mỗi khi áp lại; các file font được tham chiếu vẫn được re-host vào media collection khi lưu.
+- `clone_page` nay còn đọc trực tiếp các rule `@font-face` từ chính đối tượng stylesheet của trình duyệt (CSSOM), không chỉ từ CSS tĩnh của trang, nên các font được chèn bởi JavaScript hoặc CSS-in-JS (kể cả next/font) cũng được ghi nhận.
+
 ## [1.20.2] - 2026-12-09
 
 ### Internal

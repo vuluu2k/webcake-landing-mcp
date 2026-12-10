@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.21.0] - 2026-12-10
+
+### Added
+- `clone_page` and `ingest_url`/`ingest_html` now preserve self-hosted fonts split into `unicode-range` subsets (e.g. next/font, Fontsource, and latin+vietnamese subset pairs), which `settings.fontGroups` cannot express: each used family's `@font-face` rules are kept verbatim and written as a single `<style data-wc-fonts>` block in `settings.bhet`, replacing any prior block on re-apply; the referenced font files are still re-hosted to the media collection on save.
+- `clone_page` now also reads `@font-face` rules straight from the browser's own stylesheet objects (CSSOM), not just the page's static CSS, so fonts injected by JavaScript or CSS-in-JS (including next/font) are captured too.
+
 ## [1.20.2] - 2026-12-09
 
 ### Internal
