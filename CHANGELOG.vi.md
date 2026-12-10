@@ -6,6 +6,22 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.0] - 2026-12-10
+
+### Added
+- Tool mới `review_clone` chấm độ giống giữa clone và trang gốc ở 1200px và 420px (coverage chữ, vị trí, xuống dòng, cỡ chữ, font, chiều cao trang, thang 0–100 theo từng breakpoint) và liệt kê các chỗ lệch nặng nhất để sửa bằng `patch_page`.
+
+### Changed
+- `clone_page` nay đo vị trí và số dòng của một đoạn chữ theo line box thực tế được render, thay vì theo box của phần tử, nên nhãn được căn giữa bằng flex hoặc có padding sẽ nằm đúng chỗ nó hiển thị và được cấp đúng khoảng dư cho chữ một dòng.
+- `clone_page` nay nhận diện cỡ chữ, độ đậm và font mà phần lớn ký tự của một phần tử thực sự được render bằng (vd. một heading được dựng từ các `<span>` có cỡ chữ riêng) và dùng đó làm style của cả khối chữ, thay vì dùng computed style của chính phần tử khối.
+- `clone_page` nay giữ lại cỡ chữ riêng (theo `em`) và font riêng của từng đoạn chữ inline, bên cạnh màu, độ đậm, chữ nghiêng và gạch chân, nên các đoạn code inline hoặc span có cỡ khác vẫn giữ đúng hình thức.
+- `clone_page` nay bù trừ việc transform CSS scale khi đo chữ, nên chữ nằm trong một khối bị scale (vd. `transform: scale()`) được ghi nhận theo cỡ hiển thị thực tế thay vì cỡ computed chưa scale.
+- `clone_page` nay bù lại việc renderer làm tròn `font-size` về số nguyên px bằng cách chỉnh `line-height` và chiều rộng khung chữ, để các dòng trong clone xuống dòng đúng vị trí như bản gốc; `letter-spacing` có phần lẻ nay được ghi vào `specials.custom_css` theo đơn vị `em` thay vì bị làm tròn mất về 0.
+- `clone_page` nay giữ `<video>` tắt tiếng, lặp, tự động phát trong trang gốc tiếp tục tự động phát trong clone, thay vì phải bấm mới chạy.
+
+### Fixed
+- Sửa race condition trong bộ tải Playwright (lazy load) của `clone_page`, khi các lệnh gọi đầu tiên chạy đồng thời có thể thấy module cũ chưa tải xong thay vì cùng chờ một lượt import đang chạy.
+
 ## [1.21.0] - 2026-12-10
 
 ### Added

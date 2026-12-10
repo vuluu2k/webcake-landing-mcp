@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.0] - 2026-12-10
+
+### Added
+- New `review_clone` tool scores how closely a clone matches its original source page at 1200px and 420px (text coverage, position, line wrapping, font size, font family, and page height, 0–100 per breakpoint) and lists the worst mismatches so they can be fixed with `patch_page`.
+
+### Changed
+- `clone_page` now measures a text element's position and line count from its actual rendered line boxes instead of its element box, so flex-centered or padded labels land where they visually sit and get the right amount of one-line slack.
+- `clone_page` now detects the font size, weight, and family that most of an element's characters are actually rendered in (e.g. a heading built from sized `<span>`s) and uses that as the text block's own style, instead of the block element's own computed style.
+- `clone_page` now preserves each inline text run's own font size (as `em`) and font family, in addition to color, weight, italic, and underline, so inline code or differently sized spans keep their look.
+- `clone_page` now corrects for CSS transform scaling when measuring text, so text inside a scaled container (e.g. `transform: scale()`) is captured at its visually rendered size instead of its unscaled computed size.
+- `clone_page` now compensates for the renderer's whole-pixel rounding of `font-size` by adjusting `line-height` and the text box width, so cloned lines wrap at the same words as the source; a fractional `letter-spacing` is now written to `specials.custom_css` in `em` units instead of being rounded away to zero.
+- `clone_page` now keeps a muted, looping, autoplaying `<video>` in the source autoplaying in the clone, instead of requiring a click to play.
+
+### Fixed
+- Fixed a race condition in `clone_page`'s lazy Playwright loader where concurrent first calls could see a stale, not-yet-loaded module instead of waiting for the same in-flight import.
+
 ## [1.21.0] - 2026-12-10
 
 ### Added
