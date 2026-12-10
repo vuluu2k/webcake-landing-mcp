@@ -25,6 +25,8 @@ type Raw = {
   /** in-page only: the element, read by push() then dropped. */
   __el?: any;
   key: string; kind: string; tag?: string; text?: string; src?: string; href?: string; svg?: string; video?: string;
+  /** <video>: how it plays — a muted looping autoplay is a moving picture, not a player waiting for a click. */
+  play?: { autoplay: boolean; loop: boolean; muted: boolean; controls: boolean };
   /** in-page click target: { type:'popup', action:'POPUPn' } | { type:'section', action:'SECTIONn' }. */
   target?: { type: string; action: string; index?: number; show?: boolean };
   /** a collapsible panel (ACCn) / a tab set (TABSn): the element id its triggers' events target. */
@@ -34,6 +36,8 @@ type Raw = {
   /** a CSS animation the landing set has no native name for: the page's @keyframes + the animation shorthand. */
   keyframes?: { css: string; animation: string };
   box: { top: number; left: number; width: number; height: number };
+  /** text: rendered line count (Range line boxes) — decides the one-line slack, not the box height. */
+  lines?: number;
   style: Record<string, string>;
   input?: { name?: string; placeholder?: string; input_type?: string; required?: boolean; label?: string; options?: string[]; multiple?: boolean };
   fields?: Raw[];
@@ -198,24 +202,75 @@ function captureInPage(opt: { max: number; popups: boolean }): RawCapture {
   const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   /** The text as landing text-block HTML: inline runs that differ from the block (colour, weight,
    *  italic, underline, gradient fill) keep their look as <span style>; hidden runs are dropped. */
-  const textOf = (root: Element): string => {
-    const walk = (n: any, ps: CSSStyleDeclaration): string => {
-      if (n.nodeType === 3) return esc(n.textContent.replace(/\s+/g, " "));
-      if (n.nodeType !== 1) return "";
-      if (n.tagName === "BR") return "<br>";
-      if (n !== root && (!shown(n) || icon(n))) return "";
-      const s = cs(n);
-      const inner = Array.from<any>(n.childNodes).map((c: any) => walk(c, s)).join("");
-      if (n === root) return inner;
+  /**
+   * Text drawn inside a CSS-scaled box (a product mockup at transform: scale(.7)) shows smaller than its
+   * computed font-size: the clone's box is measured as shown, so the size must be too, or it wraps.
+   * Rendered width / layout width, rotation aside (its bounding box is not a scale).
+   */
+  const shownScale = (out: Record<string, string>, el: any) => {
+    const m = /matrix\(([^)]+)\)/.exec(cs(el).transform);
+    if (!el.offsetWidth || (m && Math.abs(parseFloat(m[1].split(",")[1])) > 0.01)) return; // rotated
+    const k = el.getBoundingClientRect().width / el.offsetWidth;
+    if (!(k > 0) || Math.abs(k - 1) < 0.02) return;
+    if (out["font-size"]) out["font-size"] = String(Math.round(parseFloat(out["font-size"]) * k * 10) / 10);
+    if (out["letter-spacing"]) out["letter-spacing"] = `${Math.round(parseFloat(out["letter-spacing"]) * k * 10) / 10}px`;
+  };
+  /**
+   * The style most of an element's visible text is set in: a heading whose words all sit in sized
+   * <span>s (`<h2><span>Quản lý</span> <span class=accent>an toàn</span></h2>`) renders at the spans'
+   * size, not the h2's own. Grouped by size + weight + family, weighted by character count.
+   */
+  const dominantStyle = (root: Element): CSSStyleDeclaration => {
+    const tally = new Map<string, { n: number; s: CSSStyleDeclaration }>();
+    const tw = document.createTreeWalker(root, 4 /* SHOW_TEXT */);
+    for (let n: any; (n = tw.nextNode()); ) {
+      const len = n.textContent.trim().length;
+      const p = n.parentElement;
+      if (!len || !p || (p !== root && (!shown(p) || icon(p)))) continue;
+      const ps = cs(p);
+      const key = `${ps.fontSize}|${ps.fontWeight}|${ps.fontFamily}`;
+      const t = tally.get(key) ?? { n: 0, s: ps };
+      t.n += len;
+      tally.set(key, t);
+    }
+    let best: { n: number; s: CSSStyleDeclaration } | undefined;
+    for (const t of tally.values()) if (!best || t.n > best.n) best = t;
+    return best?.s ?? cs(root);
+  };
+  /** `base`: the style the block is given (dominantStyle) — runs that differ from it keep their own look;
+   *  a run of another size keeps it as em of its parent, so it scales with the block. */
+  const textOf = (root: Element, base: CSSStyleDeclaration = cs(root)): string => {
+    /** what a run's look adds to its parent's (ps) as inline css */
+    const diff = (s: CSSStyleDeclaration, ps: CSSStyleDeclaration): string[] => {
       const st: string[] = [];
       if (textClip(s) && gradient(s)) st.push(`background:${colorsIn(gradient(s))};-webkit-background-clip:text;background-clip:text;color:transparent`);
       else if (s.color !== ps.color) st.push(`color:${rgba(s.color)}`);
+      if (s.fontSize !== ps.fontSize && parseFloat(ps.fontSize) > 0) st.push(`font-size:${Math.round((parseFloat(s.fontSize) / parseFloat(ps.fontSize)) * 1000) / 1000}em`);
       if (s.fontWeight !== ps.fontWeight) st.push(`font-weight:${s.fontWeight}`);
       if (s.fontStyle !== ps.fontStyle) st.push(`font-style:${s.fontStyle}`);
+      // inline code / a brand word in another face (`<code>`, a mono span)
+      if (s.fontFamily !== ps.fontFamily) st.push(`font-family:${s.fontFamily.replace(/"/g, "'").replace(/[<>;{}&]/g, "")}`);
       if (s.textDecorationLine !== ps.textDecorationLine && s.textDecorationLine !== "none") st.push(`text-decoration:${s.textDecorationLine}`);
-      return st.length ? `<span style="${st.join(";").replace(/"/g, "'")}">${inner}</span>` : inner;
+      return st;
     };
-    return walk(root, cs(root)).replace(/\s*<br>\s*/g, "<br>").trim();
+    const span = (st: string[], inner: string) => (st.length ? `<span style="${st.join(";").replace(/"/g, "'")}">${inner}</span>` : inner);
+    // the root's own text runs, when the block took another run's look (dominantStyle), keep the root's
+    const rootSt = diff(cs(root), base);
+    const walk = (n: any, ps: CSSStyleDeclaration): string => {
+      if (n.nodeType === 3) {
+        const t = esc(n.textContent.replace(/\s+/g, " "));
+        return n.parentNode === root && t.trim() ? span(rootSt, t) : t;
+      }
+      if (n.nodeType !== 1) return "";
+      if (n.tagName === "BR") return "<br>";
+      if (n !== root && (!shown(n) || icon(n))) return "";
+      const s = n === root ? base : cs(n);
+      // a child of the root is compared with what the root renders as: base, or base + rootSt for its own runs
+      const inner = Array.from<any>(n.childNodes).map((c: any) => walk(c, s)).join("");
+      if (n === root) return inner;
+      return span(diff(s, ps), inner);
+    };
+    return walk(root, base).replace(/\s*<br>\s*/g, "<br>").trim();
   };
 
   // The page's own :hover rules (same-origin / CORS-readable sheets; @media that matches; @supports,
@@ -486,6 +541,40 @@ function captureInPage(opt: { max: number; popups: boolean }): RawCapture {
       const [pt, pr, pb, pl] = ["Top", "Right", "Bottom", "Left"].map((d) => (parseFloat(s[`padding${d}`]) || 0) + (parseFloat(s[`border${d}Width`]) || 0));
       return { top: Math.round(b.top + pt), left: Math.round(b.left + pl), width: Math.max(4, Math.round(b.width - pl - pr)), height: Math.max(4, Math.round(b.height - pt - pb)) };
     };
+    /**
+     * Where a text's LINES are (Range line boxes), not its element box: a flex-centred label's content box
+     * is taller / wider than its text, so the clone would sit it at the top and (taking the tall box for
+     * several lines) give it no room to spare → it wraps. Vertical: the first line's line box (line-height
+     * centred on the glyph rect, as half-leading does) down to the last's. Horizontal: ONE line → the glyphs'
+     * own extent; several → the content box, the width the source wraps at.
+     */
+    const textBox = (el: Element, s: CSSStyleDeclaration, ts: CSSStyleDeclaration = s): { box: Raw["box"]; lines?: number } => {
+      const cb = contentBox(el, s);
+      if (angleOf(el)) return { box: cb };
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const lines: { top: number; bottom: number; left: number; right: number }[] = [];
+      for (const r of Array.from<any>(range.getClientRects() as any)) {
+        if (r.width < 0.5 || r.height < 0.5) continue;
+        const mid = (r.top + r.bottom) / 2;
+        const l = lines.find((x) => mid > x.top && mid < x.bottom);
+        if (l) Object.assign(l, { top: Math.min(l.top, r.top), bottom: Math.max(l.bottom, r.bottom), left: Math.min(l.left, r.left), right: Math.max(l.right, r.right) });
+        else lines.push({ top: r.top, bottom: r.bottom, left: r.left, right: r.right });
+      }
+      if (!lines.length) return { box: cb };
+      lines.sort((a, b) => a.top - b.top);
+      const first = lines[0], last = lines[lines.length - 1];
+      const lh = parseFloat(ts.lineHeight) || first.bottom - first.top; // "normal" → the glyph box (ts: the text's dominant style)
+      const top = first.top + (first.bottom - first.top - lh) / 2;
+      const bottom = last.bottom - (last.bottom - last.top - lh) / 2;
+      const one = lines.length === 1;
+      const left = one ? first.left : cb.left + origin.left;
+      const width = one ? first.right - first.left : cb.width;
+      return {
+        box: { top: Math.round(top + sy - origin.top), left: Math.round(left - origin.left), width: Math.max(4, Math.ceil(width)), height: Math.max(4, Math.round(bottom - top)) },
+        lines: lines.length,
+      };
+    };
     // Where push() writes and what boxOf() measures from: the section, or the clip group being filled.
     let sink: Raw[] = elements;
     let origin = { top: secTop, left: opt.popups ? br.left : 0 };
@@ -616,7 +705,9 @@ function captureInPage(opt: { max: number; popups: boolean }): RawCapture {
         const src = (el as HTMLVideoElement).poster || (el as HTMLIFrameElement).src || "";
         // a playable file url only (MSE / HLS players expose blob: urls)
         const video = tag === "VIDEO" ? [(el as HTMLVideoElement).currentSrc, el.querySelector("source")?.src].find((u: any) => /^https?:/i.test(u || "")) || "" : "";
-        push({ __el: el, key: keyOf(el), kind: tag === "VIDEO" ? "video" : "embed", src, ...(video ? { video } : {}), box: boxOf(el), style });
+        const v = el as HTMLVideoElement;
+        const play = tag === "VIDEO" ? { autoplay: v.autoplay || !v.paused, loop: v.loop, muted: v.muted, controls: v.controls } : undefined;
+        push({ __el: el, key: keyOf(el), kind: tag === "VIDEO" ? "video" : "embed", src, ...(video ? { video, play } : {}), box: boxOf(el), style });
         return;
       }
       // a collapsible panel (opened for the measurement): one group, the target of its trigger's collapse
@@ -737,7 +828,8 @@ function captureInPage(opt: { max: number; popups: boolean }): RawCapture {
       const buttonish = (tag === "A" || tag === "BUTTON" || el.getAttribute("role") === "button") && painted(s) && text.length > 0 && text.length <= 60 && el.getBoundingClientRect().height <= 120;
       if (buttonish) {
         paint(s, style);
-        typo(s, style);
+        typo(dominantStyle(el), style);
+        shownScale(style, el);
         style["text-align"] = "center"; // a button's label sits in the middle (flex/padding in the source)
         push({ __el: el, key: keyOf(el), kind: "button", text, box: boxOf(el), style, href });
         return;
@@ -825,10 +917,13 @@ function captureInPage(opt: { max: number; popups: boolean }): RawCapture {
       const linkRow = kids.length >= 2 && kids.every((c: any) => c.tagName === "A");
       if (text && inlineOnly(el) && !linkRow) {
         const st: Record<string, string> = {};
-        typo(s, st);
+        const ds = dominantStyle(el);
+        typo(ds, st);
+        shownScale(st, el);
+        st["text-align"] = s.textAlign === "start" ? "left" : s.textAlign === "end" ? "right" : s.textAlign; // the block's own alignment
         // gradient text (background-clip:text): a landing text-block paints its background INTO the glyphs
         if (textClip(s) && gradient(s)) st["text-gradient"] = gradient(s);
-        push({ __el: el, key: keyOf(el), kind: /^H[1-6]$/.test(tag) ? "headline" : "paragraph", tag: tag.toLowerCase(), text: textOf(el), box: contentBox(el, s), style: st, href });
+        push({ __el: el, key: keyOf(el), kind: /^H[1-6]$/.test(tag) ? "headline" : "paragraph", tag: tag.toLowerCase(), text: textOf(el, ds), ...textBox(el, s, ds), style: st, href });
         Array.from<any>(el.children).filter(icon).forEach((c: any) => visit(c, inForm));
         return;
       }
@@ -1076,7 +1171,16 @@ async function captureAt(target: { url?: string; html?: string; baseUrl?: string
 
 const scaleStyle = (style: Record<string, string>, k: number) => {
   const out = { ...style };
-  for (const p of ["font-size", "border-width"]) if (out[p]) out[p] = String(Math.max(1, Math.round(parseFloat(out[p]) * k)));
+  // The renderer parseInt()s font-size (exportCss KEY_PREFIX_PIXEL), so it stays whole px; the round
+  // (15 × 0.8 = 12, 17 × 0.8 = 13.6 → 14) is paid back where nothing truncates: the line-height multiplier
+  // keeps the exact line pitch, and textScaleBox widens / narrows the box so the lines break where they did.
+  if (out["font-size"]) {
+    const exact = parseFloat(out["font-size"]) * k;
+    const whole = Math.max(1, Math.round(exact));
+    out["font-size"] = String(whole);
+    if (out["line-height"] && whole !== exact) out["line-height"] = String(Math.round((parseFloat(out["line-height"]) * exact / whole) * 1000) / 1000);
+  }
+  if (out["border-width"]) out["border-width"] = String(Math.max(1, Math.round(parseFloat(out["border-width"]) * k)));
   if (out["letter-spacing"]) out["letter-spacing"] = `${Math.round(parseFloat(out["letter-spacing"]) * k * 10) / 10}px`;
   if (out["border-radius"]) out["border-radius"] = `${Math.round(parseFloat(out["border-radius"]) * k)}px`;
   return out;
@@ -1085,13 +1189,29 @@ const scaleBox = (b: Raw["box"], k: number) => ({
   top: Math.round(b.top * k), left: Math.round(b.left * k), width: Math.max(1, Math.round(b.width * k)), height: Math.max(1, Math.round(b.height * k)),
 });
 const TYPO = ["font-size", "line-height", "letter-spacing", "text-align"];
+/**
+ * A text's box: its width rounds UP (62.8 × 0.8 = 50.24 rounded to 50 wraps the line it measured) and
+ * follows the whole-px font round (glyphs 14/13.6 wider → a box 14/13.6 wider, so every line breaks at
+ * the same word), growing around the text's alignment.
+ */
+const textScaleBox = (e: Raw, k: number) => {
+  const b = scaleBox(e.box, k);
+  if (!["headline", "paragraph"].includes(e.kind)) return b;
+  const exact = parseFloat(e.style["font-size"] ?? "") * k;
+  const r = exact > 0 ? Math.max(1, Math.round(exact)) / exact : 1;
+  const width = Math.max(1, Math.ceil(e.box.width * k * r - 0.01));
+  const grow = width - e.box.width * k;
+  const align = e.style["text-align"];
+  const left = align === "center" ? e.box.left * k - grow / 2 : align === "right" ? e.box.left * k - grow : e.box.left * k;
+  return { ...b, left: Math.round(left), width };
+};
 
 /** One-line text gets room to spare: the page font may render wider than the source's (no wrap = no reflow). */
-function slack(box: Raw["box"], style: Record<string, string>, kind: string, canvasW = DESKTOP_CANVAS): Raw["box"] {
+function slack(box: Raw["box"], style: Record<string, string>, kind: string, canvasW = DESKTOP_CANVAS, lines?: number): Raw["box"] {
   if (!["headline", "paragraph", "button"].includes(kind)) return box;
   const fs = parseFloat(style["font-size"] ?? "16");
   const lh = parseFloat(style["line-height"] ?? "1.25") * fs;
-  if (kind !== "button" && box.height > lh * 1.6) return box;
+  if (kind !== "button" && (lines ?? (box.height > lh * 1.6 ? 2 : 1)) > 1) return box;
   const extra = Math.max(6, Math.round(box.width * 0.1));
   const align = style["text-align"];
   const left = align === "center" ? box.left - extra / 2 : align === "right" ? box.left - extra : box.left;
@@ -1119,12 +1239,13 @@ export function mergeCaptures(desk: RawCapture, mob: RawCapture | null): Ingeste
     const el: CanvasElement = {
       id: e.ref ?? `${e.kind.toUpperCase()}${++n}`,
       type: e.kind === "embed" ? "html_code" : e.kind,
-      box: { ...slack(scaleBox(e.box, kk), scaleStyle(e.style, kk), e.kind, pw), ...(e.fixed ? { fixed: true } : {}) },
+      box: { ...slack(textScaleBox(e, kk), scaleStyle(e.style, kk), e.kind, pw, e.lines), ...(e.fixed ? { fixed: true } : {}) },
       style: scaleStyle(e.style, kk),
     };
     if (e.text) el.text = e.text;
     if (e.src) el.src = e.src;
     if (e.video) el.video = e.video;
+    if (e.play) el.play = e.play;
     if (e.crop) el.crop = scaleBox(e.crop, kk);
     if (e.svg) el.svg = e.svg;
     if (e.input) el.input = e.input;
@@ -1136,7 +1257,7 @@ export function mergeCaptures(desk: RawCapture, mob: RawCapture | null): Ingeste
     if (mob === null) el.mobile = null; // not shown in the mobile layout
     else if (mob) {
       const ms = scaleStyle(mob.style, km);
-      el.mobile = { box: slack(scaleBox(mob.box, km), ms, e.kind, pmw), style: Object.fromEntries(TYPO.filter((p) => ms[p]).map((p) => [p, ms[p]])), ...(mob.crop ? { crop: scaleBox(mob.crop, km) } : {}) };
+      el.mobile = { box: slack(textScaleBox(mob, km), ms, e.kind, pmw, mob.lines), style: Object.fromEntries(TYPO.filter((p) => ms[p]).map((p) => [p, ms[p]])), ...(mob.crop ? { crop: scaleBox(mob.crop, km) } : {}) };
     }
     if (e.fields) {
       el.children = e.fields.map((f) => toEl(f, mob ? mob.fields?.find((x) => x.key === f.key) ?? null : undefined, kk, el.box!.width, el.mobile?.box.width));

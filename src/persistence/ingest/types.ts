@@ -205,6 +205,8 @@ export type CanvasElement = {
   tag?: string;
   /** browser capture: a <video>'s own file (src is its poster). */
   video?: string;
+  /** browser capture: how a <video> plays (autoplay / loop / muted / controls). */
+  play?: { autoplay: boolean; loop: boolean; muted: boolean; controls: boolean };
   /** browser capture: declarations of the page's `:hover` rules for this element, and its transition. */
   hover?: string;
   transition?: string;

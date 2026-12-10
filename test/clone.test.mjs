@@ -203,3 +203,59 @@ test("browser: overlays dismissed, fixed header = sticky section, a wrapped <mai
   assert.ok(c.sections.slice(1).every((s) => /Khối/.test(JSON.stringify(s.elements))));
   assert.equal(c.sections[2].background["background-color"], "rgba(250, 250, 250, 1)", "a transparent section shows its wrapper's background");
 });
+
+test("typography: whole-px font round paid back by line-height + box width; one-line slack by line count", () => {
+  const p = (key, box, style, extra = {}) => ({ key, kind: "paragraph", box, style: { "line-height": "1.5", color: "rgb(0,0,0)", ...style }, ...extra });
+  const page = { title: "T", description: "", width: 1200, truncated: false, sections: [{ key: "s", top: 0, height: 400, background: {}, elements: [
+    // 17 × 0.8 = 13.6 → renders 14: line pitch kept (1.5 × 13.6 / 14), box 14/13.6 wider so the 3 lines break at the same words
+    p("multi", { top: 0, left: 100, width: 500, height: 77 }, { "font-size": "17" }, { text: "x", lines: 3 }),
+    // a flex-centred label: element box 40 high, ONE line → slack (wider than the measured 62.8 × 0.8)
+    p("label", { top: 100, left: 0, width: 63, height: 40 }, { "font-size": "15", "text-align": "center" }, { text: "Bảng giá", lines: 1 }),
+  ] }] };
+  const [multi, label] = mergeCaptures(page, null).sections[0].elements;
+  assert.equal(multi.style["font-size"], "14");
+  assert.equal(multi.style["line-height"], String(Math.round((1.5 * 13.6 / 14) * 1000) / 1000));
+  assert.equal(multi.box.width, Math.ceil(500 * 0.8 * (14 / 13.6) - 0.01));
+  assert.ok(label.box.width >= Math.ceil(63 * 0.8) + 6, `one-line label gets slack: ${label.box.width}`);
+});
+
+test("letter-spacing: fractional px (the renderer parseInt()s it to 0) → custom_css em; integer stays native", () => {
+  const t = (key, ls, top) => ({ key, kind: "headline", tag: "h2", text: key, box: { top, left: 0, width: 600, height: 40 }, style: { "font-size": "40", "letter-spacing": ls, color: "rgb(0,0,0)" } });
+  const page = { title: "T", description: "", width: 1200, truncated: false, sections: [{ key: "s", top: 0, height: 300, background: {}, elements: [t("tight", "-1px", 0), t("wide", "5px", 100)] }] };
+  const { source } = D.canvasToSource(mergeCaptures(page, null), { title: "T" });
+  const saved = D.expand(source);
+  assert.ok(D.validate(saved).valid);
+  const by = (x) => saved.page[0].children.find((c) => c.specials?.text === x);
+  // -1 × 0.8 = -0.8px → em of the 32px heading
+  assert.equal(by("tight").responsive.desktop.styles.letterSpacing, undefined);
+  assert.equal(by("tight").specials.customAdvance, true);
+  assert.match(by("tight").specials.custom_css, /letter-spacing:-0\.025em;/);
+  assert.equal(by("wide").responsive.desktop.styles.letterSpacing, "4px");
+  assert.equal(by("wide").specials.custom_css ?? "", "");
+});
+
+test("review: compareTexts scores coverage / position / wrap / size / family and names the worst mismatches", async () => {
+  const { compareTexts } = await import("../dist/persistence/ingest/clone-review.js");
+  const s = (t, top, extra = {}) => ({ t, top, left: 100, w: 200, lines: 1, fs: 20, fam: "inter", weight: "400", ...extra });
+  const src = { height: 1000, out: [s("Tiêu đề", 0), s("Mô tả", 100), s("Xem thêm", 200), s("Xem thêm", 600), s("Chỉ ở gốc", 700)] };
+  const same = { height: 800, out: src.out.slice(0, 4).map((x) => ({ ...x, top: x.top * 0.8, left: x.left * 0.8, fs: 16 })) };
+  const ok = compareTexts(src, same, 0.8);
+  assert.equal(ok.texts, "4/5");
+  assert.deepEqual([ok.position_ok, ok.wrap_ok, ok.size_ok, ok.family_ok], [100, 100, 100, 100], "repeated texts pair with their nearest occurrence");
+  assert.match(ok.issues[0], /missing "Chỉ ở gốc"/);
+  const bad = { height: 800, out: same.out.map((x, i) => (i === 1 ? { ...x, lines: 2, top: x.top + 30, fam: "arial" } : x)) };
+  const r = compareTexts(src, bad, 0.8);
+  assert.ok(r.score < ok.score);
+  assert.ok(r.issues.some((i) => /font family "Mô tả"/.test(i)) && r.issues.some((i) => /wraps "Mô tả": 1 line\(s\) in the source, 2/.test(i)) && r.issues.some((i) => /moved "Mô tả": \+30 px vertical/.test(i)), r.issues.join("\n"));
+});
+
+test("video: a muted looping autoplay <video> stays a moving picture (autoPlay / loop / muted / no controls)", () => {
+  const v = { key: "v", kind: "video", src: "", video: "https://cdn.x.com/hero.mp4", play: { autoplay: true, loop: true, muted: true, controls: false }, box: { top: 0, left: 0, width: 600, height: 340 }, style: {} };
+  const page = { title: "T", description: "", width: 1200, truncated: false, sections: [{ key: "s", top: 0, height: 400, background: {}, elements: [v] }] };
+  const { source } = D.canvasToSource(mergeCaptures(page, null), { title: "T" });
+  const node = D.expand(source).page[0].children.find((c) => c.type === "video");
+  assert.deepEqual(
+    [node.specials.typeVideo, node.specials.autoPlay, node.specials.autoReplay, node.specials.muteOnPlay, node.specials.showControl],
+    ["webcake", true, true, true, false],
+  );
+});

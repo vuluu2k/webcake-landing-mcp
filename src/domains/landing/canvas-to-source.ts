@@ -379,7 +379,10 @@ function convertElementInner(ctx: Ctx, e: CanvasElement, sectionH?: number): Sou
       ? { typeVideo: "youtube", id: yt[1], img: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` }
       : vimeo
         ? { typeVideo: "vimeo", video: `https://vimeo.com/${vimeo[1] ?? vimeo[2]}` }
-        : { typeVideo: "webcake", video: e.video, ...(e.src ? { img: e.src } : {}) };
+        : {
+            typeVideo: "webcake", video: e.video, ...(e.src ? { img: e.src } : {}),
+            ...(e.play ? { autoPlay: e.play.autoplay, autoReplay: e.play.loop, muteOnPlay: e.play.muted || e.play.autoplay, showControl: e.play.controls } : {}),
+          };
     return { id: uniqueId(ctx, e.id), type: "video", responsive: responsiveOf(ctx, e.box, {}, sectionH), specials };
   }
 
@@ -801,5 +804,30 @@ export function canvasToPageSource(canvas: IngestedCanvas, meta: CanvasToSourceM
   if (!ctx.mobileOnly && !canvas.measured_mobile) {
     ctx.notes.push("desktop source: the mobile breakpoint is a simple 420/960 horizontal scale — review and polish it.");
   }
+  emLetterSpacing(source);
   return { source, notes: ctx.notes };
+}
+
+/**
+ * The renderer parseInt()s letter-spacing (exportCss KEY_PREFIX_PIXEL): -0.6px renders as 0, the tight
+ * tracking of most modern headings is lost and the line runs wider (and wraps). A fractional one moves to
+ * the element's custom_css in em (font-relative, so one value serves both breakpoints; the text inherits it
+ * from #w-<id>). Integer px stay native.
+ */
+function emLetterSpacing(source: any): void {
+  const visit = (el: any) => {
+    const d = el?.responsive?.desktop?.styles;
+    const m = el?.responsive?.mobile?.styles;
+    const px = (v: unknown) => (typeof v === "string" || typeof v === "number" ? parseFloat(String(v)) : NaN);
+    const ls = px(d?.letterSpacing), fs = px(d?.fontSize);
+    if (Number.isFinite(ls) && ls !== 0 && fs > 0 && (!Number.isInteger(ls) || (m?.letterSpacing !== undefined && !Number.isInteger(px(m.letterSpacing))))) {
+      delete d.letterSpacing;
+      if (m) delete m.letterSpacing;
+      el.specials ??= {};
+      el.specials.customAdvance = true;
+      el.specials.custom_css = `${el.specials.custom_css ?? ""}letter-spacing:${Math.round((ls / fs) * 1000) / 1000}em;`;
+    }
+    for (const c of el?.children ?? []) visit(c);
+  };
+  for (const s of [...(source?.page ?? []), ...(source?.popup ?? [])]) visit(s);
 }

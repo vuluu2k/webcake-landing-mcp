@@ -99,7 +99,7 @@ function resolveApiBase(headers: Record<string, string | string[] | undefined> |
 }
 
 /** Resolve the public preview base (for building /preview/<id> URLs) from headers → env → WEBCAKE_ENV preset → prod default. No JWT needed. */
-function resolvePreviewBase(headers: Record<string, string | string[] | undefined> | undefined): string {
+export function resolvePreviewBase(headers: Record<string, string | string[] | undefined> | undefined): string {
   const overrides = configFromHeaders(headers);
   if (overrides.previewBase) return stripTrailingSlash(overrides.previewBase)!;
   if (process.env.WEBCAKE_PREVIEW_BASE) return stripTrailingSlash(process.env.WEBCAKE_PREVIEW_BASE)!;

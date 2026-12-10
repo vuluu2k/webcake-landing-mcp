@@ -12,3 +12,6 @@ src/changelog.json
 *.mcpb
 artifacts/plugins/
 .DS_Store
+
+# clone-check output (screenshots, rendered clones)
+test/fidelity/out/

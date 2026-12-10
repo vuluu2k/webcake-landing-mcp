@@ -17,8 +17,8 @@
  * bundled Chromium. One browser is launched and reused; a fresh context per shot.
  */
 
-let pwModule: any = null;
-let triedLoad = false;
+// one shared import: concurrent first callers must all wait for it (a bare flag let the 2nd see null)
+let pwLoad: Promise<any> | null = null;
 
 // Chromium renders caller-chosen URLs, so its sandbox stays ON (needs unprivileged user namespaces,
 // or seccomp=deploy/vps/chrome-seccomp.json in Docker). CHROMIUM_NO_SANDBOX=1 is the opt-out for a
@@ -29,19 +29,19 @@ let browserPromise: Promise<any> | null = null;
 
 /** Lazy-load `playwright` (then `playwright-core`); cache the result (incl. the not-installed case). */
 async function loadPlaywright(): Promise<any> {
-  if (triedLoad) return pwModule;
-  triedLoad = true;
   // Variable specifier so tsc treats import() as `any` and does NOT require the
   // module to be installed at build time.
-  for (const spec of ["playwright", "playwright-core"]) {
-    try {
-      pwModule = await import(spec);
-      break;
-    } catch {
-      /* not installed — try next */
+  pwLoad ??= (async () => {
+    for (const spec of ["playwright", "playwright-core"]) {
+      try {
+        return await import(spec);
+      } catch {
+        /* not installed — try next */
+      }
     }
-  }
-  return pwModule;
+    return null;
+  })();
+  return pwLoad;
 }
 
 /** True when a Playwright package is importable on this host. */
