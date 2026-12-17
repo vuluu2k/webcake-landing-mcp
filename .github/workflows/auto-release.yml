@@ -28,7 +28,7 @@ jobs:
     if: "!contains(github.event.head_commit.message, 'chore(release):')"
     permissions:
       contents: write
-      id-token: write # OIDC token for MCP Registry auth (mcp-publisher login github-oidc)
+      id-token: write # OIDC: npm --provenance attestation + MCP Registry auth (mcp-publisher login github-oidc)
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -326,7 +326,7 @@ jobs:
           cat .release_notes.md
 
       - name: Publish to npm
-        run: npm publish --access public --ignore-scripts
+        run: npm publish --provenance --access public --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
 

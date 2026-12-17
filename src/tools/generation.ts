@@ -14,10 +14,10 @@ export function registerGenerationTools(server: McpServer, domain: Domain) {
   // 5) New element ------------------------------------------------------------
   server.tool(
     "new_element",
-    "Returns the node the Webcake editor drops for a type, in the sparse authoring shape: a fresh id, the editor default look (colours, font, border, size) and settings for both breakpoints, and its default children (a form with name + phone fields and a submit button, a carousel with slides, a grid with items). Images are sized placeholders to replace. properties, runtime, empty events and per-breakpoint config are omitted because the server fills them from factory defaults on validate and save.",
+    "Returns the node the editor drops for a type, in sparse authoring shape: fresh id, default look/settings for both breakpoints, default children (a form with name + phone fields and submit, a carousel with slides…). Images are sized placeholders to replace. Boilerplate is omitted; the server fills it on validate and save.",
     {
-      type: z.string().describe("Element type to create."),
-      name: z.string().optional().describe("Optional properties.name override (layer label)."),
+      type: z.string().describe("Element type."),
+      name: z.string().optional().describe("Optional properties.name (layer label)."),
     },
     { title: "New Element Node", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ type, name }) => {
@@ -33,11 +33,11 @@ export function registerGenerationTools(server: McpServer, domain: Domain) {
   // 6) New page skeleton ------------------------------------------------------
   server.tool(
     "new_page_skeleton",
-    "Returns an empty, complete top-level page source { page:[], popup:[], settings, options, cartConfigs } in the Webcake editor's shape. desktopWidth (960 or 1200) and mobileWidth (420 or 360) set settings.width_section, the canvas width that all element coordinates are measured in.",
+    "Returns an empty page source { page:[], popup:[], settings, options, cartConfigs }. desktopWidth (960|1200) and mobileWidth (420|360) set settings.width_section, the canvas width all coordinates use.",
     {
       mobileOnly: z.boolean().optional().describe("true if the page renders mobile-only."),
-      desktopWidth: z.union([z.literal(960), z.literal(1200)]).optional().describe("Desktop canvas width (settings.width_section.desktop). 960 (default, simple/narrow) or 1200 (wide/multi-column/editorial, or cloning a >960 reference)."),
-      mobileWidth: z.union([z.literal(420), z.literal(360)]).optional().describe("Mobile canvas width (settings.width_section.mobile). 420 (default) or 360 (to match a ~360–390 mobile design)."),
+      desktopWidth: z.union([z.literal(960), z.literal(1200)]).optional().describe("960 (default) or 1200 (wide/multi-column, or cloning a >960 page)."),
+      mobileWidth: z.union([z.literal(420), z.literal(360)]).optional().describe("420 (default) or 360 (narrow design)."),
     },
     { title: "New Page Skeleton", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ mobileOnly, desktopWidth, mobileWidth }) =>
@@ -55,10 +55,10 @@ export function registerGenerationTools(server: McpServer, domain: Domain) {
   // 7) Validate page ----------------------------------------------------------
   server.tool(
     "validate_page",
-    "Validates a page source against the JSON schema and semantic rules: unique ids, dangling event targets, children only on container types, missing field_name, top-level types, and form-data bindings (duplicate field_name within one form; dangling promoId / connectedSurvey / connectedForm / set_field_value targets). Before validating it applies deterministic layout corrections (off-canvas boxes moved on-canvas, elements below wrapped text moved down) and lists them in auto_fixed. Returns errors (structural problems that block saving) and warnings (visible layout defects such as overlapping text, off-canvas bounds, or empty bands).",
+    "Validates a page source against the JSON schema and semantic rules (unique ids, dangling event targets, children only on containers, missing field_name, top-level types, form-data bindings). First applies deterministic layout fixes (listed in auto_fixed). Returns errors (block saving) and warnings (visible defects: overlapping text, off-canvas, empty bands).",
     {
       page: objectOrJson()
-        .describe("The page source object { page:[...], settings:{} } OR a JSON string of it."),
+        .describe("Page source { page:[...], settings:{} } as object or JSON string."),
     },
     { title: "Validate Page Source", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ page }) => {
@@ -76,27 +76,27 @@ export function registerGenerationTools(server: McpServer, domain: Domain) {
   // 7b) Layout coordinates -----------------------------------------------------
   server.tool(
     "layout",
-    "Computes on-canvas coordinates (top/left/width/height) for a group of elements on both breakpoints. Modes: 'center' (one box centered on the canvas), 'row' (N boxes in a centered horizontal row on desktop, stacked into one column on mobile), 'grid' (N uniform cells in `cols` columns, stacked on mobile), 'stack' (a vertical list down the content column). Respects the page margins (content column 80–880 on desktop and 20–400 on mobile by default). Returns one box per item in input order, plus `notes` for off-canvas or over-wide inputs. Pure computation: no credentials, no network.",
+    "Computes top/left/width/height per element on both breakpoints: center = one centered box; row = N boxes in a centered row; grid = uniform cells in `cols` columns; stack = vertical list in the content column (row/grid stack on mobile). Respects page margins (content column 80–880 desktop, 20–400 mobile). Returns one box per item in input order, plus `notes`. Pure computation.",
     {
-      mode: z.enum(["center", "row", "grid", "stack"]).describe("Layout pattern. center=one box; row=horizontal row (stacks on mobile); grid=cols×rows (stacks on mobile); stack=vertical list."),
+      mode: z.enum(["center", "row", "grid", "stack"]).describe("center | row | grid | stack."),
       items: z
         .array(z.object({ width: z.number(), height: z.number() }))
         .optional()
-        .describe("Explicit per-item sizes in order (row/stack may vary sizes). Provide this OR count+itemWidth+itemHeight."),
-      count: z.number().int().positive().optional().describe("Uniform shortcut: number of identical boxes (use with itemWidth/itemHeight)."),
-      itemWidth: z.number().optional().describe("Uniform item width (with count)."),
-      itemHeight: z.number().optional().describe("Uniform item height (with count)."),
-      gap: z.number().optional().describe("Horizontal gap between row/grid items (px). Default 24."),
-      rowGap: z.number().optional().describe("Vertical gap between grid rows / stacked items (px). Default = gap."),
-      cols: z.number().int().positive().optional().describe("Grid columns. Default min(itemCount, 3)."),
-      top: z.number().optional().describe("Desktop start y inside the section (px). Default 0."),
-      mobileTop: z.number().optional().describe("Mobile start y (px). Default = top."),
-      canvasDesktop: z.number().optional().describe("Desktop canvas width. Default 960 (use 1200 for wide pages)."),
-      canvasMobile: z.number().optional().describe("Mobile canvas width. Default 420 (use 360 to match a narrow design)."),
-      marginDesktop: z.number().optional().describe("Desktop page margin / content inset. Default 80."),
-      marginMobile: z.number().optional().describe("Mobile page margin / content inset. Default 20."),
-      align: z.enum(["center", "left", "right"]).optional().describe("Horizontal alignment of the block within the canvas. Default center."),
-      mobileItemWidth: z.number().optional().describe("Stacked-mobile item width (row/grid). Default = mobile content width."),
+        .describe("Per-item sizes in order; this OR count+itemWidth+itemHeight."),
+      count: z.number().int().positive().optional().describe("Number of identical boxes."),
+      itemWidth: z.number().optional().describe("Item width (with count)."),
+      itemHeight: z.number().optional().describe("Item height (with count)."),
+      gap: z.number().optional().describe("Horizontal gap px (default 24)."),
+      rowGap: z.number().optional().describe("Vertical gap px (default = gap)."),
+      cols: z.number().int().positive().optional().describe("Grid columns (default min(count, 3))."),
+      top: z.number().optional().describe("Desktop start y px (default 0)."),
+      mobileTop: z.number().optional().describe("Mobile start y (default = top)."),
+      canvasDesktop: z.number().optional().describe("Desktop canvas width (default 960)."),
+      canvasMobile: z.number().optional().describe("Mobile canvas width (default 420)."),
+      marginDesktop: z.number().optional().describe("Desktop inset (default 80)."),
+      marginMobile: z.number().optional().describe("Mobile inset (default 20)."),
+      align: z.enum(["center", "left", "right"]).optional().describe("Block alignment (default center)."),
+      mobileItemWidth: z.number().optional().describe("Stacked-mobile item width (default = content width)."),
     },
     { title: "Compute Layout Coordinates", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async (opts) => {

@@ -174,10 +174,10 @@ export function registerApiGatewayTools(server: McpServer) {
 
   server.tool(
     "api_find",
-    `Search the FULL Webcake landing backend API (${API_OPS.length} operations the account's token can call — datasets/records, domains, form data, tags, UTM, campaigns, media library, org/teams, page settings…, far more than the dedicated tools cover). With \`query\`: one line per match \`id — Controller.action (body/query keys, * = required) [permission] ⇒ tool: dedicated tool if one exists\`. With \`id\`: the call sheet (host, path params, body/query keys with nested fields, required keys, permission). Prefer a dedicated tool when one is listed; use api_get / api_call for the rest.`,
+    `Searches the FULL Webcake backend API (${API_OPS.length} operations the token can call: datasets, domains, form data, tags, UTM, campaigns, media, teams… far beyond the dedicated tools). \`query\` → one line per match \`id — Controller.action (body/query keys, * = required) [permission] ⇒ tool: dedicated tool if any\`; \`id\` → the call sheet (path params, keys, required keys, permission). Prefer a listed dedicated tool; else api_get / api_call.`,
     {
-      query: z.string().optional().describe("English keywords from the path/controller, e.g. 'dataset records', 'form data', 'domain verify', 'utm'"),
-      id: z.string().optional().describe("Exact operation id from a previous search, e.g. 'get:/api/datasets/records'"),
+      query: z.string().optional().describe("English keywords, e.g. 'dataset records', 'form data', 'utm'"),
+      id: z.string().optional().describe("Exact operation id, e.g. 'get:/api/datasets/records'"),
       method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]).optional().describe("Only this HTTP method"),
       limit: z.number().int().min(1).max(40).optional().describe("Max lines (default 15)"),
     },
@@ -256,19 +256,19 @@ export function registerApiGatewayTools(server: McpServer) {
   };
 
   const shared = {
-    id: z.string().optional().describe("Operation id from api_find (preferred)"),
-    method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]).optional().describe("With path, when id is not given"),
-    path: z.string().optional().describe("Catalog path with :params, e.g. /api/datasets/records"),
-    path_params: z.record(z.string(), z.string()).optional().describe("Values for :params in the path (page_id, org_id…); org_id defaults to the selected organization"),
-    query: z.record(z.string(), z.any()).optional().describe("Query-string values"),
-    org_id: z.string().optional().describe("Organization sent as x-org-id ('personal' = none); default: the configured org. Many routes need it."),
-    pick: z.array(z.string()).optional().describe("Keep only these fields on each item of a list result (or on a single object)"),
-    max_items: z.number().int().min(1).max(500).optional().describe("Cap list results (default 50)"),
+    id: z.string().optional().describe("Operation id from api_find."),
+    method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]).optional().describe("With path, when no id."),
+    path: z.string().optional().describe("Catalog path with :params, e.g. /api/datasets/records."),
+    path_params: z.record(z.string(), z.string()).optional().describe("Values for :params (org_id defaults to the selected org)."),
+    query: z.record(z.string(), z.any()).optional().describe("Query-string values."),
+    org_id: z.string().optional().describe("x-org-id ('personal' = none); default: the configured org."),
+    pick: z.array(z.string()).optional().describe("Keep only these fields per list item (or object)."),
+    max_items: z.number().int().min(1).max(500).optional().describe("Cap list results (default 50)."),
   };
 
   server.tool(
     "api_get",
-    "Run a READ-ONLY (GET) operation from api_find by id. Use pick / max_items to keep the result small; pass org_id for organization-scoped data. Refuses anything that is not a GET.",
+    "Runs a READ-ONLY (GET) operation from api_find by id. Use pick / max_items to keep results small; pass org_id for organization-scoped data. Refuses non-GET.",
     shared,
     { title: "Webcake API GET", readOnlyHint: true, openWorldHint: true },
     async (args, extra) => text(await call(args, extra, true))
@@ -276,11 +276,11 @@ export function registerApiGatewayTools(server: McpServer) {
 
   server.tool(
     "api_call",
-    "Run any operation from api_find by id (GET, POST, PUT, PATCH, DELETE). Writes default to dry_run:true and return exactly what would be sent — show the user, then repeat with dry_run:false. Refuses writes to routes a dedicated tool owns (it names the tool) and irreversible account operations (page/domain deletion, org members/roles/transfers, permissions, billing, credentials). Required keys are checked against the call sheet before sending.",
+    "Runs any api_find operation by id (GET/POST/PUT/PATCH/DELETE). Writes default to dry_run:true and return what would be sent — show the user, then repeat with dry_run:false. Refuses writes to routes a dedicated tool owns (names the tool) and irreversible account operations (page/domain deletion, org members/roles/transfers, permissions, billing, credentials). Required keys are checked first.",
     {
       ...shared,
-      body: z.any().optional().describe("JSON body for POST/PUT/PATCH/DELETE (keys from the call sheet)"),
-      dry_run: z.boolean().optional().describe("Default true for writes: describe, don't send"),
+      body: z.any().optional().describe("JSON body (keys from the call sheet)."),
+      dry_run: z.boolean().optional().describe("Default true for writes: describe, don't send."),
     },
     { title: "Webcake API Call", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async (args, extra) => text(await call(args, extra, false))

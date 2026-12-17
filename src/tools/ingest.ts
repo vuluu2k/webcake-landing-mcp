@@ -58,14 +58,14 @@ const sectionsParam = z
   .array(z.string())
   .optional()
   .describe(
-    "Absolute-canvas mode only: return only these canvas section ids (from a previous result's canvas_summary.sections[].id; 'SECTION_POPUP' selects the popups). A full-page result marked canvas_summary.truncated:true has its styles pruned to fit the size cap; per-section results carry each section's `source` untrimmed, and `source.page[0]` is a single section node."
+    "Canvas exports only: return just these section ids (canvas_summary.sections[].id; 'SECTION_POPUP' = popups)."
   );
 
 const detailParam = z
   .enum(["compact", "full"])
   .optional()
   .describe(
-    "Level of detail in the returned AST. 'compact' (default, ~2–5 KB): sections, top colors and fonts. 'full': adds the CSS custom-property palette (design tokens by name), background_images from stylesheets, gradients, per-section blocks (repeating card/tile/step structures with title/body/image/cta), li lists, extended paragraphs, images as { src, alt }, and per-section widgets = { hint, html, css? } — the cleaned source HTML + matching CSS of composite visuals (device mockup, chat thread, dashboard, browser frame). Both levels lift the design system from a `tailwind.config` block when present (Google Stitch / Tailwind-CDN pages): `palette` named by token (e.g. primary → #a43b38), `colors` ranked by usage, and `design_tokens` with the resolved spacing grid, corner radii and type scale (e.g. display-lg → 48px). Image URLs in the result (images, background_images, og_image) belong to the source page. Absolute-canvas builder exports return the deterministic `source` at either level."
+    "'compact' (default, ~2–5 KB) or 'full': adds CSS-variable palette, background_images, gradients, per-section blocks, lists, images {src,alt}, widgets {hint,html,css?} (HTML+CSS of composite visuals, e.g. device mockups)."
   );
 
 /** Folded into the response when a clone `source` is produced from an absolute-canvas export. */
@@ -108,19 +108,19 @@ function withCloneSource(domain: Domain, parsed: IngestedAst): Record<string, un
 export function registerIngestTools(server: McpServer, domain: Domain) {
   server.tool(
     "ingest_html",
-    "Parses an HTML string into a reference AST for rebuilding the page in Webcake: title, description, og_image, language, and sections classified by role (header, hero, features, about, form, cta, gallery, testimonials, pricing, faq, footer, unknown), each with headings, paragraphs, images, CTAs, links, form fields and a size_hint (desktop section height in px — from CSS when explicit, else estimated). Also returns top colors, fonts, palette and background_images; for Tailwind-CDN pages (e.g. Google Stitch) the palette and `design_tokens` (spacing grid, corner radii, type scale) come from the page's tailwind.config. detail:'compact' (default, ~2–5 KB) or 'full' (up to ~25 KB: per-section blocks such as cards and steps, lists, gradients, images as { src, alt }, and `widgets` — the cleaned HTML + CSS of composite visuals such as device mockups). Fonts: `font_groups` lists self-hosted fonts from @font-face rules in the settings.fontGroups shape; `typography` and per-section `text_styles` give the computed font size (desktop and mobile), weight, family, line height and letter spacing. Absolute-canvas builder exports (LadiPage-family or Webcake-published HTML) are detected and converted deterministically into a complete Webcake page `source`, with `clone_notes` listing approximations and `canvas_summary` summarizing per-section geometry; external images in that source are re-hosted automatically when it is saved. Garbled Vietnamese text (UTF-8 read as Latin-1) is repaired, with a warning. No credentials, no writes.",
+    "Parses HTML into a reference AST for rebuilding in Webcake: title, description, og_image, language; sections classified by role (hero, features, form, cta, faq, footer…) with headings, paragraphs, images, CTAs, links, form fields, size_hint (desktop px height); colors, fonts, palette, background_images; Tailwind-CDN pages add design_tokens; font_groups (settings.fontGroups shape), typography and per-section text_styles (computed size, weight, family, line height, letter spacing). Absolute-canvas builder exports (LadiPage family, Webcake HTML) convert deterministically into a full page `source` + clone_notes + canvas_summary. Garbled Vietnamese (UTF-8 as Latin-1) is repaired. No credentials, no writes.",
     {
       html: z.string().describe("Raw HTML of a page or a section."),
       intent: z
         .enum(["adapt", "clone"])
         .optional()
-        .describe("How the result will be used. 'adapt' (default): the reference provides layout and imagery while the text is rewritten for the user's brand. 'clone': a faithful copy — when the host has a browser (Playwright) the page is MEASURED like clone_page and the result is a ready `draft_id` (mode:'browser_clone') to save with create_page({ draft_id }); without one the AST comes back with a warning. Absolute-canvas exports return a clone `source` either way."),
+        .describe("'adapt' (default): reference layout/imagery, text rewritten for the user's brand. 'clone': faithful copy — with Playwright on the host the page is MEASURED like clone_page → draft_id for create_page; else AST + warning. Canvas exports return a clone `source` either way."),
       detail: detailParam,
       sections: sectionsParam,
       base_url: z
         .string()
         .optional()
-        .describe("The page's original URL, when the HTML was saved or copied from a live site. Resolves relative font and image URLs and fetches the page's external stylesheets (+ @imports), so self-hosted fonts (`font_groups`) and computed type (`typography` / `text_styles`) defined outside the HTML are included."),
+        .describe("Original URL of the HTML: resolves relative font/image URLs and fetches its stylesheets."),
     },
     { title: "Ingest HTML Reference", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ html, intent, detail, sections, base_url }) => {
@@ -138,13 +138,13 @@ export function registerIngestTools(server: McpServer, domain: Domain) {
 
   server.tool(
     "ingest_url",
-    "Fetches a public webpage (GET, 10 s timeout, 2 MB cap) together with its external stylesheets and @imports, and parses it into the same reference AST as ingest_html: role-classified sections with size_hint heights, palette, design tokens, self-hosted fonts (`font_groups`), computed typography, images, and — with detail:'full' — per-section blocks, lists and widgets. Absolute-canvas builder exports (LadiPage-family or Webcake-published pages) are detected and converted deterministically into a complete Webcake page `source` with `clone_notes` and `canvas_summary`. JavaScript is not executed, so client-rendered sites (React/Vue/Next.js) may return little content; the result then carries a warning that the body was empty. Fetches are restricted to public hosts (private and link-local addresses are blocked). No credentials, no writes. Docs: https://github.com/vuluu2k/webcake-landing-mcp/blob/main/docs/tools.md",
+    "Fetches a public webpage (GET, 10 s, 2 MB cap, public hosts only) with its stylesheets and returns the same reference AST as ingest_html; absolute-canvas builder exports also yield a full page `source`. JavaScript is not executed: client-rendered sites (React/Vue/Next) may return little (warning: empty body) — use clone_page or intent:'clone'. No credentials, no writes.",
     {
-      url: z.string().describe("Public HTTP(S) URL of the page to fetch."),
+      url: z.string().describe("Public http(s) URL to fetch."),
       intent: z
         .enum(["adapt", "clone"])
         .optional()
-        .describe("How the result will be used. 'adapt' (default): the reference provides layout and imagery while the text is rewritten for the user's brand. 'clone': a faithful copy — when the host has a browser (Playwright) the page is MEASURED like clone_page (JavaScript runs, so client-rendered sites work too) and the result is a ready `draft_id` (mode:'browser_clone') to save with create_page({ draft_id }); without one the AST comes back with a warning. Absolute-canvas exports return a clone `source` either way."),
+        .describe("As ingest_html; 'clone' runs JS, so client-rendered sites work."),
       detail: detailParam,
       sections: sectionsParam,
     },

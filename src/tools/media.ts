@@ -195,25 +195,25 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
   // 13) Search images ---------------------------------------------------------
   server.tool(
     "search_images",
-    "Searches Pexels stock photos (API: https://www.pexels.com/api/documentation/) by short English subject queries. Each photo includes hotlinkable URLs at several sizes, a `sizes` map with each variant's pixel dimensions, `avg_color`, and the photographer's name and attribution URL; the response also includes a `size_guide` mapping slot widths to variants (hero/banner ~940–1880px → large/large2x, card ~350px → medium, avatar → tiny). `queries: [...]` runs several searches in parallel and returns { queries: { [q]: result } } — `pick:'best'` (default) keeps only the top photo per query, `pick:'all'` the full list; `query` runs a single search. Works without configuration through a shared hosted proxy; a PEXELS_API_KEY env var or x-pexels-key header uses a personal Pexels quota.",
+    "Searches Pexels stock photos by short English subject queries. Each photo has hotlink URLs at several sizes, `sizes`, `avg_color` and attribution; `size_guide` maps slot widths to variants (hero → large/large2x, card → medium, avatar → tiny). `queries:[…]` runs several in parallel → { queries:{[q]:result} }; `query` runs one. PEXELS_API_KEY env / x-pexels-key header uses a personal quota.",
     {
-      query: z.string().optional().describe("Single subject query; returns the full result."),
+      query: z.string().optional().describe("Single query; returns the full result."),
       queries: z
         .array(z.string())
         .optional()
-        .describe("Several subject queries (typically one per image slot), run in parallel in one call."),
+        .describe("Several queries (one per image slot), run in parallel."),
       per_page: z.number().int().min(1).max(80).optional().describe("Photos per query (default 5)."),
       pick: z
         .enum(["best", "all"])
         .optional()
-        .describe("With `queries`, 'best' (default) returns only the top photo per query (compact, drop-in for specials.src); 'all' returns the full result. Single-query calls always return the full result."),
+        .describe("With `queries`: 'best' (default) = top photo per query (drop-in for specials.src); 'all' = full lists."),
       orientation: z
         .enum(["landscape", "portrait", "square"])
         .optional()
-        .describe("Preferred shape — 'landscape' for heroes/banners, 'portrait' for tall cards, 'square' for icons/avatars."),
-      size: z.enum(["large", "medium", "small"]).optional().describe("Minimum photo size to return (default any)."),
-      color: z.string().optional().describe("Optional color filter: a name (red, blue, …) or a hex like '6a8f3c'."),
-      page: z.number().int().min(1).optional().describe("Result page for pagination (default 1)."),
+        .describe("landscape for heroes/banners, portrait for tall cards, square for icons/avatars."),
+      size: z.enum(["large", "medium", "small"]).optional().describe("Minimum photo size (default any)."),
+      color: z.string().optional().describe("Color name (red, blue…) or hex like '6a8f3c'."),
+      page: z.number().int().min(1).optional().describe("Result page (default 1)."),
     },
     { title: "Search Stock Images", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ query, queries, per_page, pick, orientation, size, color, page }, extra) => {
@@ -270,13 +270,13 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
   // 13b) Resolve icon-font names to real inline SVGs --------------------------
   server.tool(
     "get_icon_svg",
-    "Resolves icon-font names into inline SVG markup via the public Iconify API (https://iconify.design/docs/api/). Accepts Material Symbols refs (\"ms:verified\"), Font Awesome refs (\"fa:chart-line\"), Iconify ids (\"mdi:home\"), or bare names (treated as Material Symbols); underscores become hyphens, and Material Symbols resolve to the outlined variant with a filled fallback. These are the same `ms:` / `fa:` refs that ingest results report in block.icon. Returns { icons: { \"<ref>\": { ok, svg, iconify } } }. In Webcake an icon renders as an SVG mask on a rectangle element: the SVG goes in responsive.desktop.config.svgMask and responsive.mobile.config.svgMask (each breakpoint is read separately), the visible color comes from styles.background (the SVG's own fill is ignored), and the mask is stretched to the box (preserveAspectRatio='none'), so a square box keeps its proportions. No Webcake credentials needed.",
+    "Resolves icon names to inline SVG via Iconify: \"ms:verified\" (Material Symbols), \"fa:chart-line\" (Font Awesome), Iconify ids (\"mdi:home\"), or bare names (= Material Symbols, outlined, filled fallback); same refs as ingest block.icon. Returns { icons:{ \"<ref>\":{ ok, svg, iconify } } }. In Webcake the SVG goes into config.svgMask (both breakpoints) of a square rectangle whose styles.background is the color (see get_generation_guide). No credentials.",
     {
       icons: z
         .array(z.string())
         .min(1)
         .max(40)
-        .describe("Icon references to resolve (1–40), e.g. [\"ms:verified\", \"ms:support_agent\", \"fa:chart-line\"] — typically the block.icon values from an ingest result."),
+        .describe("1–40 refs, e.g. [\"ms:verified\",\"fa:chart-line\"] — typically block.icon values."),
     },
     { title: "Resolve Icon SVGs", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ icons }) => {
@@ -307,13 +307,13 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
   // 13c) Render a page/URL to a screenshot the model can SEE --------------------
   server.tool(
     "render_preview",
-    "Renders a public URL to a PNG screenshot and returns it as an image. `page_id` targets a created page's preview URL (/preview/<id>); `url` targets any public page and takes precedence. full_page (default true) captures the whole scrollable page and `width` sets the viewport; `tiles:true` returns a tall page as several top-to-bottom band images (requires a self-hosted Playwright host via RENDER_SCREENSHOT_BASE, otherwise a single image is returned). Engine: Microlink's free tier by default (API: https://microlink.io/docs/api/getting-started/overview; about 50 requests/day per IP — when rate-limited the result is ok:false with HTTP 429), or a self-hosted screenshot proxy set by RENDER_SCREENSHOT_BASE; MICROLINK_API_KEY / x-microlink-key raises the quota. A page published without a custom domain serves its preview for about 10 minutes after the last publish; after that the preview shows 'Preview page is expired'. Docs: https://github.com/vuluu2k/webcake-landing-mcp/blob/main/docs/tools.md",
+    "Screenshots a public URL as PNG: page_id → its /preview/<id>, url → any public page (wins). tiles needs a self-hosted Playwright host (RENDER_SCREENSHOT_BASE), else one image. Engine: Microlink free tier (~50 requests/day per IP; ok:false on HTTP 429) or RENDER_SCREENSHOT_BASE; MICROLINK_API_KEY / x-microlink-key raises the quota. Previews of pages without a custom domain expire ~10 minutes after the last publish.",
     {
-      page_id: z.string().optional().describe("A created page's id — screenshots its /preview/<id> URL (built from the preview base). Provide page_id OR url."),
-      url: z.string().optional().describe("Any public http(s) URL to screenshot (e.g. the reference page being cloned). Wins over page_id."),
-      full_page: z.boolean().optional().describe("Capture the whole scrollable page (default true) vs just the viewport."),
-      width: z.number().int().min(320).max(2560).optional().describe("Viewport width in px (default 1280; ~960 or 1200 matches the desktop page canvas, ~420 the mobile one)."),
-      tiles: z.boolean().optional().describe("Tall pages: return the page as MULTIPLE top→bottom band images (each readable in detail) instead of one squished full-page image. Requires a Playwright host (RENDER_SCREENSHOT_BASE); without one it falls back to a single image."),
+      page_id: z.string().optional().describe("Created page id. page_id OR url."),
+      url: z.string().optional().describe("Any public http(s) URL. Wins over page_id."),
+      full_page: z.boolean().optional().describe("Whole scrollable page (default true) vs viewport."),
+      width: z.number().int().min(320).max(2560).optional().describe("Viewport px (default 1280; ~960/1200 = desktop canvas, ~420 = mobile)."),
+      tiles: z.boolean().optional().describe("Tall page as several readable bands."),
     },
     { title: "Render Preview Screenshot", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ page_id, url, full_page, width, tiles }, extra) => {
@@ -380,31 +380,27 @@ export function registerMediaTools(server: McpServer, allowLocalFiles = true) {
   // 14) Upload images to Webcake -----------------------------------------------
   server.tool(
     "upload_images",
-    "Re-hosts images on Webcake's CDN (statics.pancake.vn) and returns a map from each original entry to its hosted URL. Accepts up to 20 entries per call, processed in parallel, up to 200 MB each: http(s) image URLs, data:image/…;base64 URIs, and — only when the server runs locally over stdio — local file paths (absolute, ~/, file://, or Windows drive paths; rejected per entry on the remote HTTP transport). Upload target: with Webcake credentials and a resolved organization, each image is filed into that organization's media collection (the library the Webcake editor's media picker shows) and marked collection:true with its asset_id; without credentials the public CDN endpoint is used (the URL works, but the image is not in any collection: collection:false). Organization resolution: organization_id, then WEBCAKE_ORG_ID / x-webcake-org-id, then automatic selection when the account has exactly one organization; with two or more and none given, the result is ok:false with reason:'organization_required' and the organization list. dry_run defaults to false, because this only adds images to the media library and changes no page data; dry_run:true lists what would be processed without any network or filesystem access.",
+    "Re-hosts images on Webcake's CDN; returns a map from each entry to its hosted URL. Up to 20 per call: http(s) URLs, data:image/…;base64 URIs, and — stdio only, rejected on remote HTTP — local paths. With credentials and an organization each image goes into its media collection (collection:true + asset_id); otherwise the public CDN (works, collection:false). Organization: organization_id, else WEBCAKE_ORG_ID / x-webcake-org-id, else the only org; 2+ → ok:false organization_required with the list.",
     {
       urls: z
         .array(z.string())
         .min(1)
         .max(20)
         .describe(
-          "Image sources to upload — 1–20 per call. Accepted formats:\n" +
-          "• http(s) URLs (remote images to download and re-host)\n" +
-          "• data:image/...;base64,... URIs (inline image data)\n" +
-          "• Local file paths from the user's machine: absolute POSIX paths (/home/user/photo.jpg), home-dir paths (~/Pictures/logo.png), file:// URIs, or Windows drive paths (C:\\Users\\…). Local paths are only allowed when the server runs in stdio mode (the user's own machine); they are rejected on the remote HTTP transport.\n" +
-          "Up to 200 MB per image (the backend multipart limit)."
+          "1–20 sources: http(s) URLs, data:image/…;base64 URIs, or (stdio only) local paths / file:// URIs (absolute, ~/, Windows drive). Max 200 MB each."
         ),
       in_folder: z
         .string()
         .optional()
-        .describe("Collection folder id to file the uploaded assets into (the media library's folder). Omit to use the account's root folder. Ignored when the upload falls back to the public CDN endpoint (no credentials)."),
+        .describe("Media folder id (default: root)."),
       organization_id: z
         .string()
         .optional()
-        .describe("Organization whose media collection receives the images — normally the organization the page lives in. Optional when WEBCAKE_ORG_ID / x-webcake-org-id is set or the account has exactly one organization; with two or more and none given, the result is reason:'organization_required' with the organization list. Ignored without credentials (public CDN fallback)."),
+        .describe("Organization for the media collection — the page's org (same as create_page)."),
       dry_run: z
         .boolean()
         .optional()
-        .describe("Default FALSE — the call actually reads/downloads and uploads, returning hosted URLs. Set true to only preview the endpoint and entries that WOULD be processed, without any network or filesystem activity (local paths: reports whether the file exists and its size)."),
+        .describe("Default FALSE (uploads); true only previews, no network."),
     },
     { title: "Upload Images to Webcake", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ urls, in_folder, organization_id, dry_run }, extra) => {

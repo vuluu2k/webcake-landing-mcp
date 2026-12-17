@@ -7,6 +7,7 @@
  * upload_images tool cannot read arbitrary files from the host filesystem.
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
 import type { Domain } from "../core/domain.js";
 import { registerReferenceTools } from "./reference.js";
 import { registerGenerationTools } from "./generation.js";
@@ -24,4 +25,23 @@ export function registerTools(server: McpServer, domain: Domain, { allowLocalFil
   registerCloneTools(server, domain);
   registerPersistenceTools(server, domain);
   registerApiGatewayTools(server);
+  addExamples(server);
+}
+
+/** "Example: {…}" — a call with the tool's required arguments (else its first one) at typed sample values. */
+export function exampleLine(schema: any): string {
+  const js: any = schema ? z.toJSONSchema(schema, { unrepresentable: "any", io: "input" }) : {};
+  const args: Record<string, unknown> = {};
+  const props = Object.keys(js.properties ?? {});
+  for (const k of js.required?.length ? js.required : props.slice(0, 1)) {
+    const p = js.properties?.[k] ?? {};
+    args[k] = p.enum?.[0] ?? p.const ?? ({ number: 1, integer: 1, boolean: true, array: [], object: {} } as any)[p.type] ?? `<${k}>`;
+  }
+  return `Example: ${JSON.stringify(args)}`;
+}
+
+// ponytail: reads the SDK's _registeredTools map (stable through SDK 1.x); hook server.tool if it moves.
+function addExamples(server: McpServer) {
+  for (const t of Object.values((server as any)._registeredTools ?? {}) as any[])
+    if (!/\bExample:/.test(t.description ?? "")) t.update({ description: `${t.description}\n${exampleLine(t.inputSchema)}` });
 }

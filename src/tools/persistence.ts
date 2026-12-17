@@ -120,7 +120,7 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
       .string()
       .optional()
       .describe(
-        "Organization the page(s) belong to: an organization id, or 'personal' (= no organization). Settle it first (list_organizations; ask the user when the account has 2+). When omitted: the org remembered for this page_id (from get_page), else WEBCAKE_ORG_ID / x-webcake-org-id, else the account's only organization, else ok:false reason:'organization_required' with the list."
+        "Organization id or 'personal'. Omitted: the page's remembered org, else the only org, else ok:false organization_required."
       );
   const scopedCfg = async (extra: any, organization_id: string | undefined, pageId?: string, retryTool?: string) => {
     const r = cfgFor(extra);
@@ -381,7 +381,7 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // 8) List organizations -----------------------------------------------------
   server.tool(
     "list_organizations",
-    "Returns the account's Webcake organizations (id, name, is_default). The default org (type===1, usually the personal workspace) is where pages normally go. Needs WEBCAKE_API_BASE + WEBCAKE_JWT.",
+    "Lists the account's organizations (id, name, is_default). The default org (type===1, usually personal) is where pages normally go. Needs credentials.",
     {},
     { title: "List Webcake Organizations", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async (_args, extra) => {
@@ -401,28 +401,28 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // 9) Create page (persist) --------------------------------------------------
   server.tool(
     "create_page",
-    "Creates a new page in the user's Webcake account from a page source { page, popup, settings, options, cartConfigs }, saves it, and then publishes it (builds the rendered app on the Webcake build host and publishes it through the editor's publish route) so its preview renders; publish:false skips publishing, and a failed publish does not fail the create (result.publish reports the outcome). Before validating it applies deterministic layout corrections (off-canvas boxes, elements below wrapped text, containers grown to fit) and lists them in auto_fixed. External images and self-hosted font files in the source are re-hosted on Webcake's CDN during the save. dry_run defaults to true: it validates, caches the source under a draft_id, and returns the request it would send with the token masked; dry_run:false performs the create. A draft_id (from a validation failure, dry run, or timed-out create) re-runs from the cached source. Organization: explicit organization_id ('personal' = no organization), then WEBCAKE_ORG_ID / x-webcake-org-id, then automatic — no organizations → personal, exactly one → selected (organization_auto_selected:true), two or more → ok:false with the organization list. A page without a custom domain has a preview link that renders for about 10 minutes after each publish. Requires Webcake credentials.",
+    "Creates a page from a source { page, popup, settings, options, cartConfigs }, saves it and publishes it (build + publish) so the preview renders; a failed publish does not fail the create. Layout fixes run first (auto_fixed); external images and self-hosted fonts are re-hosted on Webcake's CDN. Organization: organization_id ('personal' = none), else WEBCAKE_ORG_ID / x-webcake-org-id, else 0 orgs → personal, 1 → auto-selected (organization_auto_selected:true), 2+ → ok:false with the list. Needs credentials.",
     {
       source: objectOrJson()
         .optional()
-        .describe("Page source { page, popup, settings, options, cartConfigs } (object or JSON string). Required unless draft_id is given. Elements may be sparse — id, type, responsive.<bp>.styles for both breakpoints, specials and real events; omitted properties/runtime/empty events and children/per-breakpoint config are filled from factory defaults (full nodes also work)."),
+        .describe("Page source (object or JSON string); required unless draft_id. May be sparse (id, type, responsive.<bp>.styles, specials, events): the factory fills the rest."),
       draft_id: z
         .string()
         .optional()
-        .describe("A draft_id from a previous create_page call (validation failure, dry_run=true, or a timed-out/failed create). Loads the cached source, so the full JSON is not re-sent; covers the dry-run → real call step, fixes after errors, and retries after a timeout."),
+        .describe("Cached source from an earlier create_page (failure, dry run, timeout)."),
       name: z.string().optional().describe("Page name (default 'AI Page')."),
       organization_id: z
         .union([z.string(), z.number()])
         .optional()
-        .describe("Organization to create the page in (an organization id). The string 'personal' saves without any organization and skips auto-resolution. When omitted: WEBCAKE_ORG_ID / x-webcake-org-id, else automatic — one organization is selected, two or more return the list (ok:false), none means personal."),
+        .describe("Organization id, or 'personal' (no org; skips auto-resolution)."),
       dry_run: z
         .boolean()
         .optional()
-        .describe("Default TRUE — validate, cache the source as draft_id, and preview the request without sending. Set false to actually create."),
+        .describe("Default TRUE (validate, cache as draft_id, preview); false creates."),
       publish: z
         .boolean()
         .optional()
-        .describe("Default TRUE — after a successful create, automatically build the rendered app and publish (publish_html) so the preview renders immediately. Set false to create source-only (blank preview until publish_page runs)."),
+        .describe("Default TRUE; false = source only (blank preview until publish_page)."),
     },
     { title: "Create Webcake Page", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ source, draft_id, name, organization_id, dry_run, publish }, extra) => {
@@ -675,7 +675,7 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // 10) List pages ------------------------------------------------------------
   server.tool(
     "list_pages",
-    "Lists the pages owned by the account (id, name, organization_id, updated_at), most-recent first. Pages are scoped per organization: pass organization_id (an id, or 'personal'); with 2+ organizations and none chosen it returns ok:false reason:'organization_required' with the list. Needs WEBCAKE_API_BASE + WEBCAKE_JWT.",
+    "Lists the account's pages (id, name, organization_id, updated_at), most recent first, per organization: pass organization_id; 2+ orgs and none chosen → ok:false organization_required with the list. Needs credentials.",
     { organization_id: orgArg() },
     { title: "List Webcake Pages", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ organization_id }, extra) => {
@@ -698,15 +698,15 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // (domain search is unavailable in the fallback — list_pages omits domains).
   server.tool(
     "find_pages",
-    "Searches the account's pages by name, domain and/or page id. Filters are AND-combined; name and domain are case-insensitive substrings, and domain matches custom_domain or default_domain. Each result includes id, name, organization_id, custom_domain, default_domain and updated_at. With no filters it returns the most recently updated pages. Requires Webcake credentials.",
+    "Searches pages by name, domain and/or page id (AND-combined; case-insensitive substrings; domain matches custom or default domain). Returns id, name, organization_id, custom_domain, default_domain, updated_at; no filters → most recently updated. Needs credentials.",
     {
-      name: z.string().optional().describe("Case-insensitive substring of the page name to match."),
+      name: z.string().optional().describe("Page name substring."),
       domain: z
         .string()
         .optional()
-        .describe("Case-insensitive substring of the page's domain (matches custom_domain OR default_domain)."),
-      page_id: z.string().optional().describe("Exact page id — narrows to that single page (useful to confirm it exists/owned)."),
-      limit: z.number().int().positive().max(100).optional().describe("Max results (default 50, capped at 100)."),
+        .describe("custom_domain or default_domain substring."),
+      page_id: z.string().optional().describe("Exact page id."),
+      limit: z.number().int().positive().max(100).optional().describe("Max results (default 50, cap 100)."),
       organization_id: orgArg(),
     },
     { title: "Find Webcake Pages", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
@@ -741,16 +741,16 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // 11) Get page (read source) ------------------------------------------------
   server.tool(
     "get_page",
-    "Fetches an existing page's source tree { page, popup, settings, options, cartConfigs } with its name, organization_id and source_version. By default the tree is compacted: boilerplate shared by every element (properties, runtime, empty events/children, per-breakpoint config and factory-default style keys) is stripped, giving the same sparse shape the save tools accept and re-hydrate. compact:false returns the raw stored tree. outline:true returns only a one-line-per-element tree (`id type \"text…\" d:left,top,w×h m:left,top,w×h [hidden-on-mobile] [events:n]`, indented by depth) — read it first, then fetch one element with element_id (its subtree + parent_id + path). draft_id reads a cached draft instead of a live page. Requires Webcake credentials for page_id.",
+    "Fetches a page's source { page, popup, settings, options, cartConfigs } with name, organization_id, source_version. Compacted by default (boilerplate and factory-default keys stripped: the sparse shape the save tools accept); compact:false = raw tree. outline:true → one line per element (`id type \"text…\" d:left,top,w×h m:left,top,w×h [hidden-on-mobile] [events:n]`, indented): read it first, then fetch one element via element_id. Needs credentials for page_id.",
     {
-      page_id: z.string().optional().describe("The page id (from list_pages or a URL). Provide page_id OR draft_id."),
-      draft_id: z.string().optional().describe("Read a cached draft (from create_page / add_section / update_page / patch_page) instead of a live page."),
-      outline: z.boolean().optional().describe("true → only the compact element tree (ids, types, text, desktop/mobile boxes), far smaller than the source."),
-      element_id: z.string().optional().describe("Return just this element's subtree, with its parent_id, root and path of ids."),
+      page_id: z.string().optional().describe("Page id (list_pages or a URL). page_id OR draft_id."),
+      draft_id: z.string().optional().describe("Cached draft from an earlier write tool."),
+      outline: z.boolean().optional().describe("true → only the one-line-per-element tree."),
+      element_id: z.string().optional().describe("Only this element's subtree, with parent_id and path."),
       compact: z
         .boolean()
         .optional()
-        .describe("Default TRUE — strip factory-default boilerplate from every element (sparse shape, far fewer tokens). false returns the raw stored tree."),
+        .describe("Default TRUE (strip boilerplate); false = raw tree."),
       organization_id: orgArg(),
     },
     { title: "Get Webcake Page Source", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
@@ -813,25 +813,25 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // 12) Update page (edit existing) -------------------------------------------
   server.tool(
     "update_page",
-    "Replaces an existing page's stored source with an edited tree (source only; the published build is not refreshed). Validates first. Concurrency check: the save is refused with page_changed_externally when the page was edited elsewhere since it was last read (base_version, or the version the server recorded), or with unverified_overwrite when an unverified save would delete live element ids; force:true overrides. dry_run defaults to true: it validates, caches the source under a draft_id and returns the masked request; dry_run:false saves. A draft_id from a dry run or a failed/timed-out update re-runs from the cached source. Requires Webcake credentials.",
+    "Replaces a page's stored source with an edited tree (source only; the published build is not refreshed). Validates first. Refused with page_changed_externally if the page was edited elsewhere since last read (base_version, or the version this session recorded), or unverified_overwrite if an unverified save would delete live element ids; force:true overrides. Needs credentials.",
     {
-      page_id: z.string().optional().describe("The page id to update (must be owned by the account). Required unless draft_id is given (the page_id is stored in the draft)."),
+      page_id: z.string().optional().describe("Page id; required unless draft_id."),
       source: objectOrJson()
         .optional()
-        .describe("The edited page source { page, popup, settings, options, cartConfigs } (object or JSON string). Required unless draft_id is given. The compacted tree from get_page can be edited and sent back AS-IS — sparse nodes are re-hydrated from factory defaults (a full tree also works)."),
+        .describe("Edited source (object or JSON string); required unless draft_id. get_page's sparse tree can be sent back as-is."),
       draft_id: z
         .string()
         .optional()
-        .describe("A draft_id from a previous update_page call (dry_run=true or a timed-out/failed update). Loads the cached source, so the full JSON is not re-sent; covers the dry-run → real call step and retries after a timeout."),
+        .describe("Cached source from an earlier update_page."),
       base_version: z
         .string()
         .optional()
-        .describe("The page's source_version as returned by get_page. When it no longer matches the live page, the save is rejected rather than reverting edits made in the Webcake editor meanwhile. Optional — when omitted, the server uses the version it recorded at this session's last read or write of the page."),
+        .describe("source_version from get_page; a mismatch rejects the save (default: version recorded this session)."),
       force: z
         .boolean()
         .optional()
-        .describe("Default false. true saves even when the page changed outside this session, discarding those outside changes."),
-      dry_run: z.boolean().optional().describe("Default TRUE — validate, cache the source as draft_id, and preview without sending. Set false to actually save."),
+        .describe("Save even if the page changed outside this session (discards those changes)."),
+      dry_run: z.boolean().optional().describe("Default TRUE (validate, cache as draft_id, preview); false saves."),
       organization_id: orgArg(),
     },
     { title: "Update Webcake Page (Overwrite)", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
@@ -1037,24 +1037,24 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
 
   server.tool(
     "add_section",
-    "Appends one or more section nodes to the end of an existing page's `page` array, server-side: only the new sections are sent, and the backend rejects element ids that already exist on the page. The sections are validated first. dry_run defaults to true: it validates, caches the payload under a draft_id and previews the request; dry_run:false appends. A validation failure also returns a draft_id, which patch_page accepts for element-level fixes. Section-level saves cannot change page settings, so font weights that need new font links are reported in font_weights_notice. Requires Webcake credentials.",
+    "Appends sections to the end of a page's `page` array server-side (only the new sections are sent; existing element ids are rejected). Validated first; a validation failure returns a draft_id for patch_page fixes. Section saves cannot change settings: font weights needing new font links come back in font_weights_notice. Needs credentials.",
     {
-      page_id: z.string().describe("The page id to append to (from create_page or list_pages; must be owned by the account)."),
+      page_id: z.string().describe("Page to append to."),
       sections: objectsOrJson()
         .optional()
         .describe(
-          "One section node, or an array of section nodes, appended to the end of `page` (object/array or JSON string). Each is a normal section element { id, type:'section', responsive, children, … } with a unique id; sections stack vertically after the existing ones. Nodes may be sparse — omitted properties/runtime/empty events and children/per-breakpoint config are filled from factory defaults. Required unless draft_id is supplied."
+          "Section node or array (object/array/JSON string) { id, type:'section', responsive, children… } with unique ids; may be sparse. Required unless draft_id."
         ),
       draft_id: z
         .string()
         .optional()
         .describe(
-          "A draft id returned by a previous add_section call (dry_run=true or validation failure). Loads the cached section payload, so the sections are not re-sent."
+          "Cached payload from an earlier add_section."
         ),
       dry_run: z
         .boolean()
         .optional()
-        .describe("Default TRUE — validate the section(s) and preview the request without writing. Set false to actually append."),
+        .describe("Default TRUE (validate, preview); false appends."),
       organization_id: orgArg(),
     },
     { title: "Append Section(s) to Webcake Page", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
@@ -1839,23 +1839,23 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   };
   server.tool(
     "patch_page",
-    "Edits a page by element id without sending the whole source. The target is either a live page (page_id) or a cached draft (draft_id) returned by a failed or dry-run create_page, add_section or update_page call. Ops: {op:'update', id, type?, specials?, styles?:{desktop?,mobile?}, config?:{desktop?,mobile?}, events?, properties?} shallow-merges fields (op defaults to 'update'; it cannot delete existing keys), {op:'replace', id, element} swaps the node, {op:'remove', id} deletes it (events elsewhere that targeted it are reported in dangling_events), {op:'add', parent_id, element} appends a child to a container; `element` may be sparse. {op:'move', id, parent_id?, index?, desktop?:{left?,top?}, mobile?:{left?,top?}} reparents and/or reorders (z-order = child order), keeping the element visually in place unless left/top are given. {op:'duplicate', id, parent_id?, offset?:{desktop?:{x,y},mobile?:{x,y}}, count?} deep-copies with fresh unique ids (internal event targets remapped); copy i is shifted by offset×i. {op:'style', id|match, desktop?:{…}, mobile?:{…}} merges styles. update/style/remove accept match:{type?, text?, section_id?, within?} instead of id (text = case-insensitive substring, tags stripped; within = a container id) and apply to every match, refused above limit (default 50); matched_ids are reported. The server loads the source, applies the ops, validates the whole merged tree (errors block the save) and saves: a live page is updated in place, a create draft becomes a new page, a section draft is appended, and an update draft is re-saved. With a draft_id and no patches, the cached draft is committed as-is (the retry after a timeout). dry_run defaults to true (load, merge, validate, preview; no write); dry_run:false saves. Requires Webcake credentials; a page_id patch reads the live page, so it needs them even on a dry run.",
+    "Edits a page by element id without resending the source. Target: page_id (live) or draft_id (cached draft); a draft_id with no patches commits it as-is (timeout retry). Ops (op defaults to 'update'; `element` may be sparse; styles/config take {desktop?, mobile?}): update {id, type?, specials?, styles?, config?, events?, properties?} shallow-merges, cannot delete keys (use replace for 'must NOT have additional properties'); replace {id, element}; remove {id} (events elsewhere targeting it → dangling_events); add {parent_id, element}; move {id, parent_id?, index?, desktop?:{left,top}, mobile?:{left,top}} (z-order = child order; position kept unless left/top given); duplicate {id, parent_id?, offset?:{desktop?:{x,y},mobile?:{x,y}}, count?} (fresh ids; copy i shifted by offset×i); style {id|match, desktop?, mobile?}. update/style/remove take match:{type?, text?, section_id?, within?} + limit (default 50) instead of id (text = case-insensitive substring; within = container id): hits every match, refused over the limit, matched_ids reported. Validates the merged tree (errors block saving), then saves. Needs credentials, also for a page_id dry run.",
     {
-      page_id: z.string().optional().describe("A live page id to edit (must be owned by the account). Provide page_id OR draft_id; with a sections or update draft_id, page_id overrides the stored target page."),
-      draft_id: z.string().optional().describe("Commit or fix a CACHED source: from create_page (failed/timed-out → new page created once valid), add_section (dry_run or failure → sections appended), or update_page/live-page patch (timed-out/failed → updatePageSource retried). The originating tool's error/dry_run response returns draft_id. Provide page_id OR draft_id. Empty/omitted patches = commit the cached draft as-is (the RETRY PATH after a timeout)."),
+      page_id: z.string().optional().describe("Live page id. page_id OR draft_id (a draft_id's target page is overridden)."),
+      draft_id: z.string().optional().describe("Cached draft from a failed/dry-run create_page / add_section / update_page / patch_page."),
       patches: objectsOrJson()
         .optional()
         .describe(
-          "One op object or an array of them (object/array or JSON string). Each targets an element by id: {op:'update',id,type?,specials?,styles?:{desktop?,mobile?},config?:{desktop?,mobile?},events?,properties?} merges fields into the element (op may be omitted; `type` changes the element type; a merge cannot delete an existing key, so schema 'must NOT have additional properties' errors are fixed with op:'replace' and a clean node); {op:'replace',id,element} swaps the node; {op:'remove',id} deletes it; {op:'add',parent_id,element} appends a child to a container; {op:'move',id,parent_id?,index?,desktop?:{left,top},mobile?:{left,top}}; {op:'duplicate',id,parent_id?,offset?:{desktop?:{x,y},mobile?:{x,y}},count?}; {op:'style',id|match,desktop?,mobile?}. update/style/remove take match:{type?,text?,section_id?,within?} + limit? (default 50) instead of id. `element` may be a sparse node (id/type/styles/specials/events); omitted boilerplate is filled from factory defaults. Empty or omitted with a draft_id: the cached draft is committed as-is."
+          "One op object or an array (object/array/JSON string); shapes in the tool description."
         ),
       force: z
         .boolean()
         .optional()
-        .describe("Default false. Only meaningful when committing an 'update' draft: true saves the cached snapshot even though the page changed outside this session, discarding those changes. A page_id patch never needs it — it merges into the tree it just read."),
+        .describe("Only when committing an update draft: save over edits made elsewhere since."),
       dry_run: z
         .boolean()
         .optional()
-        .describe("Default TRUE — load, merge, validate and preview the resulting save WITHOUT writing. Set false to actually save."),
+        .describe("Default TRUE (merge, validate, preview); false saves."),
       organization_id: orgArg(),
     },
     { title: "Patch Webcake Page (by element id)", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
@@ -1865,15 +1865,15 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // 15) Publish page (go live) -------------------------------------------------
   server.tool(
     "publish_page",
-    "Publishes an existing page: builds the rendered app on the Webcake build host (POST <buildBase>/render/build; https://build.webcake.io in production, overridable with WEBCAKE_BUILD_BASE / x-webcake-build-base) and then creates or updates the published record that public serving reads. With custom_domain (already pointed at Webcake) the page is served at that domain; when omitted, the page's currently attached domain is reused; with no domain, or custom_domain:'', only the preview link (<previewBase>/preview/<page_id>) is returned, and it renders for about 10 minutes after the publish. Without a build host, or if the build fails, it falls back to a source-only publish that saves a version but serves nothing, and returns a warning. dry_run defaults to true and makes no network calls; dry_run:false builds and publishes. Requires Webcake credentials.",
+    "Builds the rendered app on the Webcake build host (WEBCAKE_BUILD_BASE / x-webcake-build-base) and creates/updates the published record. custom_domain (already pointed at Webcake) serves the page there; omitted reuses the attached domain; none or '' returns only the preview link (<previewBase>/preview/<page_id>, ~10 minutes). No build host or a failed build falls back to a source-only publish with a warning. Needs credentials.",
     {
-      page_id: z.string().describe("The page id to publish (must be owned by the account)."),
+      page_id: z.string().describe("Page to publish."),
       custom_domain: z
         .string()
         .optional()
-        .describe("Optional custom domain to serve the page at (e.g. 'shop.example.com' — must already point at Webcake). Use it EXACTLY as the account lists it: 'www.example.com' and 'example.com' are DIFFERENT domain records — a www/non-www mismatch is corrected to the stored form, and a domain the account never added is refused (nothing published). OMIT to reuse the page's CURRENTLY-ATTACHED domain (so republishing keeps it live at the same URL, like the editor's publish modal); if the page has none it publishes domain-less (preview-host URL). Pass an empty string '' to force a domain-less publish even when the page has a domain."),
-      custom_path: z.string().optional().describe("Optional path under the custom domain (e.g. 'sale')."),
-      dry_run: z.boolean().optional().describe("Default TRUE — preview the request without sending. Does NOT call the build host. Set false to actually publish (build + publish)."),
+        .describe("Domain exactly as the account lists it, e.g. 'shop.example.com' (www and non-www are different records; a mismatch is corrected, an unknown domain is refused and nothing is published). Omit = reuse the attached domain; '' = domain-less publish."),
+      custom_path: z.string().optional().describe("Path under the custom domain (e.g. 'sale')."),
+      dry_run: z.boolean().optional().describe("Default TRUE (preview, no build call); false builds and publishes."),
       organization_id: orgArg(),
     },
     { title: "Publish Webcake Page", readOnlyHint: false, destructiveHint: true, openWorldHint: true },

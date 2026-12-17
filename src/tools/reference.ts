@@ -16,7 +16,7 @@ export function registerReferenceTools(server: McpServer, domain: Domain) {
   // 1) Generation guide -------------------------------------------------------
   server.tool(
     "get_generation_guide",
-    "Returns the page-building conventions reference: output shape, the absolute-positioning coordinate system, event vocabulary, and the recommended workflow.",
+    "Returns the page-building conventions: output shape, coordinate system, event vocabulary, workflow.",
     { title: "Get Generation Guide", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async () => text(domain.guide)
   );
@@ -44,13 +44,13 @@ export function registerReferenceTools(server: McpServer, domain: Domain) {
   // 3) Get element ------------------------------------------------------------
   server.tool(
     "get_element",
-    "Returns usage details for one element type, or for several via `types: [...]`: a summary, when it applies, key `specials` fields, a sparse skeleton node (the server fills omitted boilerplate), for common types a filled example, `keys` (one line per specials/config/styles key the published renderer READS — meaning, value type, enum, default — plus `no_effect`: keys stored but never rendered) and `relations` (where it must sit, parents/children on real pages). `types` returns { elements: { [type]: details } }; `type` returns a single doc.",
+    "Usage details for one element type (`type`) or several (`types:[…]` → { elements:{[type]:details} }): summary, key `specials`, sparse skeleton node, an example for common types, `keys` (one line per key the renderer READS: meaning, type, enum, default; `no_effect` = stored but never rendered) and `relations` (where it must sit, parents/children on real pages).",
     {
       type: z.string().optional().describe("Single element type."),
       types: z
         .array(z.string())
         .optional()
-        .describe("Several element types fetched in one call, e.g. ['section','text-block','button','form','input']."),
+        .describe("Several types in one call, e.g. ['section','button']."),
     },
     { title: "Get Element Details", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ type, types }) => {
@@ -95,7 +95,7 @@ export function registerReferenceTools(server: McpServer, domain: Domain) {
   // 4) Page schema ------------------------------------------------------------
   server.tool(
     "get_page_schema",
-    "Returns the full JSON Schema (Draft 2020-12) of a Webcake page source object { page: [...], settings: {...} } for structural reference and validation.",
+    "Returns the JSON Schema (Draft 2020-12) of a page source { page: [...], settings: {...} }.",
     { title: "Get Page JSON Schema", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async () => text(domain.schema)
   );
