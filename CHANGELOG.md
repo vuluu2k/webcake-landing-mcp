@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.1] - 2026-12-17
+
+### Changed
+- Every MCP tool description now ends with an `Example:` line showing a call with its required arguments, so agents see a valid invocation for each tool.
+- Tool and parameter descriptions across the reference, generation, media, ingest, clone, persistence and API gateway tools (including `create_page`, `get_page`, `find_pages` and `list_pages`) are shorter, which cuts the tokens spent on the tool list.
+- The server instructions now say the page is not done while `validate_page` warnings remain, instead of forbidding the agent from telling the user it is done.
+
+### Fixed
+- Fixed a known vulnerability (CVE) in the `css-what` dependency.
+
 ## [1.22.0] - 2026-12-10
 
 ### Added

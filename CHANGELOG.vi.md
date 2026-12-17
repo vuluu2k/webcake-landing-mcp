@@ -6,6 +6,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.1] - 2026-12-17
+
+### Changed
+- Mô tả của mọi tool MCP giờ kết thúc bằng một dòng `Example:` minh hoạ một lệnh gọi với các tham số bắt buộc, giúp agent thấy cách gọi hợp lệ cho từng tool.
+- Mô tả tool và tham số ở các nhóm tool reference, generation, media, ingest, clone, persistence và API gateway (gồm `create_page`, `get_page`, `find_pages` và `list_pages`) được rút gọn, giúp giảm số token dành cho danh sách tool.
+- Phần hướng dẫn của server giờ nêu rằng trang chưa hoàn thành khi `validate_page` còn cảnh báo, thay vì cấm agent báo với người dùng là đã xong.
+
+### Fixed
+- Vá lỗ hổng bảo mật đã biết (CVE) trong dependency `css-what`.
+
 ## [1.22.0] - 2026-12-10
 
 ### Added
