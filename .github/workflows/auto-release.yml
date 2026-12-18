@@ -166,6 +166,7 @@ jobs:
         run: |
           npm run build
           npm run smoke
+          node --test test/verifymcp.test.mjs  # verifymcp.io score guard (examples, hints, breaking changes)
 
       - name: Install Claude Code CLI
         if: steps.mode.outputs.resume != 'true'

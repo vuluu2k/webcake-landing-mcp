@@ -1,0 +1,577 @@
+{
+ "tokens": 8776,
+ "tools": {
+  "get_generation_guide": {
+   "required": [],
+   "props": {}
+  },
+  "list_elements": {
+   "required": [],
+   "props": {}
+  },
+  "get_element": {
+   "required": [],
+   "props": {
+    "type": {
+     "type": "string"
+    },
+    "types": {
+     "type": "array"
+    }
+   }
+  },
+  "get_page_schema": {
+   "required": [],
+   "props": {}
+  },
+  "new_element": {
+   "required": [
+    "type"
+   ],
+   "props": {
+    "type": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    }
+   }
+  },
+  "new_page_skeleton": {
+   "required": [],
+   "props": {
+    "mobileOnly": {
+     "type": "boolean"
+    },
+    "desktopWidth": {
+     "type": "anyOf"
+    },
+    "mobileWidth": {
+     "type": "anyOf"
+    }
+   }
+  },
+  "validate_page": {
+   "required": [
+    "page"
+   ],
+   "props": {
+    "page": {
+     "type": "anyOf"
+    }
+   }
+  },
+  "layout": {
+   "required": [
+    "mode"
+   ],
+   "props": {
+    "mode": {
+     "enum": [
+      "center",
+      "row",
+      "grid",
+      "stack"
+     ]
+    },
+    "items": {
+     "type": "array"
+    },
+    "count": {
+     "type": "integer"
+    },
+    "itemWidth": {
+     "type": "number"
+    },
+    "itemHeight": {
+     "type": "number"
+    },
+    "gap": {
+     "type": "number"
+    },
+    "rowGap": {
+     "type": "number"
+    },
+    "cols": {
+     "type": "integer"
+    },
+    "top": {
+     "type": "number"
+    },
+    "mobileTop": {
+     "type": "number"
+    },
+    "canvasDesktop": {
+     "type": "number"
+    },
+    "canvasMobile": {
+     "type": "number"
+    },
+    "marginDesktop": {
+     "type": "number"
+    },
+    "marginMobile": {
+     "type": "number"
+    },
+    "align": {
+     "enum": [
+      "center",
+      "left",
+      "right"
+     ]
+    },
+    "mobileItemWidth": {
+     "type": "number"
+    }
+   }
+  },
+  "search_images": {
+   "required": [],
+   "props": {
+    "query": {
+     "type": "string"
+    },
+    "queries": {
+     "type": "array"
+    },
+    "per_page": {
+     "type": "integer"
+    },
+    "pick": {
+     "enum": [
+      "best",
+      "all"
+     ]
+    },
+    "orientation": {
+     "enum": [
+      "landscape",
+      "portrait",
+      "square"
+     ]
+    },
+    "size": {
+     "enum": [
+      "large",
+      "medium",
+      "small"
+     ]
+    },
+    "color": {
+     "type": "string"
+    },
+    "page": {
+     "type": "integer"
+    }
+   }
+  },
+  "get_icon_svg": {
+   "required": [
+    "icons"
+   ],
+   "props": {
+    "icons": {
+     "type": "array"
+    }
+   }
+  },
+  "render_preview": {
+   "required": [],
+   "props": {
+    "page_id": {
+     "type": "string"
+    },
+    "url": {
+     "type": "string"
+    },
+    "full_page": {
+     "type": "boolean"
+    },
+    "width": {
+     "type": "integer"
+    },
+    "tiles": {
+     "type": "boolean"
+    }
+   }
+  },
+  "upload_images": {
+   "required": [
+    "urls"
+   ],
+   "props": {
+    "urls": {
+     "type": "array"
+    },
+    "in_folder": {
+     "type": "string"
+    },
+    "organization_id": {
+     "type": "string"
+    },
+    "dry_run": {
+     "type": "boolean"
+    }
+   }
+  },
+  "ingest_html": {
+   "required": [
+    "html"
+   ],
+   "props": {
+    "html": {
+     "type": "string"
+    },
+    "intent": {
+     "enum": [
+      "adapt",
+      "clone"
+     ]
+    },
+    "detail": {
+     "enum": [
+      "compact",
+      "full"
+     ]
+    },
+    "sections": {
+     "type": "array"
+    },
+    "base_url": {
+     "type": "string"
+    }
+   }
+  },
+  "ingest_url": {
+   "required": [
+    "url"
+   ],
+   "props": {
+    "url": {
+     "type": "string"
+    },
+    "intent": {
+     "enum": [
+      "adapt",
+      "clone"
+     ]
+    },
+    "detail": {
+     "enum": [
+      "compact",
+      "full"
+     ]
+    },
+    "sections": {
+     "type": "array"
+    }
+   }
+  },
+  "clone_page": {
+   "required": [],
+   "props": {
+    "url": {
+     "type": "string"
+    },
+    "html": {
+     "type": "string"
+    },
+    "base_url": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    }
+   }
+  },
+  "review_clone": {
+   "required": [
+    "source_url"
+   ],
+   "props": {
+    "source_url": {
+     "type": "string"
+    },
+    "page_id": {
+     "type": "string"
+    },
+    "clone_url": {
+     "type": "string"
+    }
+   }
+  },
+  "list_organizations": {
+   "required": [],
+   "props": {}
+  },
+  "create_page": {
+   "required": [],
+   "props": {
+    "source": {
+     "type": "anyOf"
+    },
+    "draft_id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "organization_id": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "dry_run": {
+     "type": "boolean"
+    },
+    "publish": {
+     "type": "boolean"
+    }
+   }
+  },
+  "list_pages": {
+   "required": [],
+   "props": {
+    "organization_id": {
+     "type": "string"
+    }
+   }
+  },
+  "find_pages": {
+   "required": [],
+   "props": {
+    "name": {
+     "type": "string"
+    },
+    "domain": {
+     "type": "string"
+    },
+    "page_id": {
+     "type": "string"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "organization_id": {
+     "type": "string"
+    }
+   }
+  },
+  "get_page": {
+   "required": [],
+   "props": {
+    "page_id": {
+     "type": "string"
+    },
+    "draft_id": {
+     "type": "string"
+    },
+    "outline": {
+     "type": "boolean"
+    },
+    "element_id": {
+     "type": "string"
+    },
+    "compact": {
+     "type": "boolean"
+    },
+    "organization_id": {
+     "type": "string"
+    }
+   }
+  },
+  "update_page": {
+   "required": [],
+   "props": {
+    "page_id": {
+     "type": "string"
+    },
+    "source": {
+     "type": "anyOf"
+    },
+    "draft_id": {
+     "type": "string"
+    },
+    "base_version": {
+     "type": "string"
+    },
+    "force": {
+     "type": "boolean"
+    },
+    "dry_run": {
+     "type": "boolean"
+    },
+    "organization_id": {
+     "type": "string"
+    }
+   }
+  },
+  "add_section": {
+   "required": [
+    "page_id"
+   ],
+   "props": {
+    "page_id": {
+     "type": "string"
+    },
+    "sections": {
+     "type": "anyOf"
+    },
+    "draft_id": {
+     "type": "string"
+    },
+    "dry_run": {
+     "type": "boolean"
+    },
+    "organization_id": {
+     "type": "string"
+    }
+   }
+  },
+  "patch_page": {
+   "required": [],
+   "props": {
+    "page_id": {
+     "type": "string"
+    },
+    "draft_id": {
+     "type": "string"
+    },
+    "patches": {
+     "type": "anyOf"
+    },
+    "force": {
+     "type": "boolean"
+    },
+    "dry_run": {
+     "type": "boolean"
+    },
+    "organization_id": {
+     "type": "string"
+    }
+   }
+  },
+  "publish_page": {
+   "required": [
+    "page_id"
+   ],
+   "props": {
+    "page_id": {
+     "type": "string"
+    },
+    "custom_domain": {
+     "type": "string"
+    },
+    "custom_path": {
+     "type": "string"
+    },
+    "dry_run": {
+     "type": "boolean"
+    },
+    "organization_id": {
+     "type": "string"
+    }
+   }
+  },
+  "api_find": {
+   "required": [],
+   "props": {
+    "query": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "method": {
+     "enum": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+     ]
+    },
+    "limit": {
+     "type": "integer"
+    }
+   }
+  },
+  "api_get": {
+   "required": [],
+   "props": {
+    "id": {
+     "type": "string"
+    },
+    "method": {
+     "enum": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+     ]
+    },
+    "path": {
+     "type": "string"
+    },
+    "path_params": {
+     "type": "object"
+    },
+    "query": {
+     "type": "object"
+    },
+    "org_id": {
+     "type": "string"
+    },
+    "pick": {
+     "type": "array"
+    },
+    "max_items": {
+     "type": "integer"
+    }
+   }
+  },
+  "api_call": {
+   "required": [],
+   "props": {
+    "id": {
+     "type": "string"
+    },
+    "method": {
+     "enum": [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE"
+     ]
+    },
+    "path": {
+     "type": "string"
+    },
+    "path_params": {
+     "type": "object"
+    },
+    "query": {
+     "type": "object"
+    },
+    "org_id": {
+     "type": "string"
+    },
+    "pick": {
+     "type": "array"
+    },
+    "max_items": {
+     "type": "integer"
+    },
+    "body": {
+     "type": "any"
+    },
+    "dry_run": {
+     "type": "boolean"
+    }
+   }
+  }
+ }
+}

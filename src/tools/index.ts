@@ -28,8 +28,8 @@ export function registerTools(server: McpServer, domain: Domain, { allowLocalFil
   addExamples(server);
 }
 
-/** "Example: {…}" — a call with the tool's required arguments (else its first one) at typed sample values. */
-export function exampleLine(schema: any): string {
+/** A sample call with the tool's required arguments (else its first one) at typed sample values. */
+export function exampleArgs(schema: any): Record<string, unknown> {
   const js: any = schema ? z.toJSONSchema(schema, { unrepresentable: "any", io: "input" }) : {};
   const args: Record<string, unknown> = {};
   const props = Object.keys(js.properties ?? {});
@@ -37,11 +37,17 @@ export function exampleLine(schema: any): string {
     const p = js.properties?.[k] ?? {};
     args[k] = p.enum?.[0] ?? p.const ?? ({ number: 1, integer: 1, boolean: true, array: [], object: {} } as any)[p.type] ?? `<${k}>`;
   }
-  return `Example: ${JSON.stringify(args)}`;
+  return args;
 }
 
+// The example goes in inputSchema.examples (JSON Schema keyword): where verifymcp.io's usage-examples
+// check looks — an "Example:" line in the description scores as no example.
 // ponytail: reads the SDK's _registeredTools map (stable through SDK 1.x); hook server.tool if it moves.
 function addExamples(server: McpServer) {
-  for (const t of Object.values((server as any)._registeredTools ?? {}) as any[])
-    if (!/\bExample:/.test(t.description ?? "")) t.update({ description: `${t.description}\n${exampleLine(t.inputSchema)}` });
+  for (const t of Object.values((server as any)._registeredTools ?? {}) as any[]) {
+    const schema = t.inputSchema ?? z.object({}); // no-arg tools: their handlers ignore arguments
+    // the SDK builds tool schemas with zod-mini (no .meta()); the registry is the one toJSONSchema reads
+    z.globalRegistry.add(schema, { ...z.globalRegistry.get(schema), examples: [exampleArgs(schema)] });
+    t.inputSchema = schema;
+  }
 }
