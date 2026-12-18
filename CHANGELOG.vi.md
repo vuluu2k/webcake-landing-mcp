@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.2] - 2026-12-18
+
+### Changed
+- Mọi tool MCP giờ công bố lệnh gọi mẫu trong `inputSchema.examples` thay vì dòng `Example:` gắn vào mô tả, giúp mô tả tool ngắn hơn và ví dụ nằm đúng chỗ mà bộ chấm điểm tin cậy MCP đọc.
+
 ## [1.22.1] - 2026-12-17
 
 ### Changed

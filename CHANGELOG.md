@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.2] - 2026-12-18
+
+### Changed
+- Every MCP tool now publishes its sample call in `inputSchema.examples` instead of an `Example:` line appended to its description, so tool descriptions are shorter and the example sits where MCP trust scoring reads it.
+
 ## [1.22.1] - 2026-12-17
 
 ### Changed
