@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.1] - 2026-12-21
+
+### Changed
+- Trang hướng dẫn loại bỏ phần chữ, CSS và icon không còn dùng sau lần rút gọn ở 1.26.0, nên tải nhẹ hơn một chút.
+
 ## [1.26.0] - 2026-12-21
 
 ### Added
