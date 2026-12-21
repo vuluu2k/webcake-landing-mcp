@@ -52,6 +52,7 @@ WORKDIR /app
 COPY package.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY assets/guide ./assets/guide
 
 # Install the Playwright screenshot engine that backs GET /api/render/screenshot
 # (the unlimited fallover for render_preview when Microlink's free quota is hit).

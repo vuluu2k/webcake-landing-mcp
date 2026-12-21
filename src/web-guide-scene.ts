@@ -286,7 +286,8 @@ export const SCENE_JS = String.raw`
   var root=document.getElementById('scene');
   if(!root||!window.IntersectionObserver)return;
   function hasGL(){try{return !!document.createElement('canvas').getContext('webgl2');}catch(e){return false;}}
-  if(!hasGL()){root.classList.add('off');return;}
+  // Reduced motion: no 3D scene at all (three.js never loads); the numbered steps stay.
+  if(!hasGL()||mq('(prefers-reduced-motion: reduce)')){root.classList.add('off');return;}
   root.classList.add('on'); // reserved now so nothing jumps when three.js arrives
   var stage=root.querySelector('.sc-stage'),canvas=root.querySelector('canvas'),ctl=root.querySelector('.sc-ctl');
   var tags=[].slice.call(root.querySelectorAll('.sc-tag')),items=[].slice.call(root.querySelectorAll('.sc-steps li'));

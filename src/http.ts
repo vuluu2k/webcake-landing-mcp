@@ -12,6 +12,7 @@
  * All logging stays on stderr (console.error), same as stdio mode.
  */
 import { createHash, randomUUID } from "node:crypto";
+import { serveGuideAsset } from "./guide-video.js";
 import { readFileSync } from "node:fs";
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -567,6 +568,7 @@ export async function startHttpServer(port: number): Promise<void> {
 
   const httpServer = createHttpServer(async (req, res) => {
     const path = (req.url ?? "").split("?")[0];
+    if (serveGuideAsset(req, res, path)) return;
 
     // Brand icon — clients (e.g. the claude.ai connector) fetch a favicon from the
     // server origin; without one they show a generic globe. Served raw as SVG.

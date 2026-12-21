@@ -68,7 +68,7 @@ One sentence to your AI → a finished, **editable** WebCake page. A taste of wh
 
 …then **"make the CTA green"** or **"add a 4th feature"** and it edits *only* that block — every other id and coordinate stays exactly where it was.
 
-> 🤖 Works in **Claude Desktop, Claude Code, Cursor, Windsurf, Augment, Codex, Antigravity, Gemini CLI, Cline, Kiro, OpenCode**, or any MCP-capable client — and the **reference + generation tools need zero setup**, so you can try it before ever pasting a token.
+> 🤖 Works in **Claude Desktop, Claude Code, Cursor, Windsurf, Augment, Codex, Antigravity, Gemini CLI, Cline, Kiro, OpenCode**, or any MCP-capable client — and the **reference + generation tools need zero setup**, so you can try it before you even sign in.
 
 ---
 
@@ -85,76 +85,88 @@ tools save source-only — re-publish via `publish_page` after edits).
 
 | Method | Best for | Auth |
 |--------|----------|------|
-| **npx (local)** — runs on your machine | Personal daily use, full control | browser `login`, a JWT, or none (reference tools) |
-| **Hosted URL** — use our live server, nothing to install | No Node.js, teams, the claude.ai dialog | your personal `?jwt=` link / `x-webcake-jwt` header |
+| **npx (local)** — runs on your machine | Personal daily use, full control | browser sign-in (`install` / `login`), or none (reference tools) |
+| **Hosted URL** — use our live server, nothing to install | No Node.js, teams, the claude.ai dialog | the URL + **Connect** (browser sign-in) |
 
-The **reference + generation tools** (`get_generation_guide`, `list_elements`, `validate_page`, …) and the **ingest tools** (`ingest_html`, `ingest_url` — turn an existing HTML or URL into a layout anchor so the AI can recreate or adapt it) work with **zero config**; only the **persistence tools** (`create_page`, `update_page`, `add_section`, `patch_page`, `publish_page`, `list_pages`, `find_pages`, `get_page`, `list_organizations`) need a token. Credentials resolve in order: **per-request header → env var → saved `auth.json`** (`login`).
+The **reference + generation tools** (`get_generation_guide`, `list_elements`, `validate_page`, …) and the **ingest tools** (`ingest_html`, `ingest_url` — turn an existing HTML or URL into a layout anchor so the AI can recreate or adapt it) work with **zero config**; only the **persistence tools** (`create_page`, `update_page`, `add_section`, `patch_page`, `publish_page`, `list_pages`, `find_pages`, `get_page`, `list_organizations`) need you to be signed in. Credentials resolve in order: **per-request header → env var → saved `auth.json`** (`login`).
 
 ---
 
-## 🚀 Get connected — the 2 main ways
+## 🚀 Get connected
 
-Pick **one**. Both hand your AI tool (Claude, Cursor, …) the full Webcake landing toolkit. No coding.
+The server is live at **`https://mcp.toolvn.io.vn/mcp`**. Give your AI app that link, press **Connect**, and sign in to
+WebCake in the browser — there is no token or password to copy anywhere. Pick your app:
 
-### ① `npx` — runs on your machine (recommended for personal use)
+### Claude on the web (claude.ai) or the Claude desktop app
 
-Zero install, always the latest version, needs Node.js 18+. **One line** grabs your token *and* writes the IDE config:
+1. Open **Settings → Connectors** and click **Add custom connector**.
+2. Name it **WebCake Landing**, paste `https://mcp.toolvn.io.vn/mcp` as the URL, click **Add**.
+3. Click **Connect** next to it → sign in to WebCake → **Allow**. It now shows as connected.
+
+On a Team / Enterprise plan an owner adds the connector once; members then only press Connect.
+
+### Claude Code
 
 ```bash
-# Opens the browser — click Connect, your installed IDEs are configured (prod)
+claude mcp add --transport http webcake-landing https://mcp.toolvn.io.vn/mcp
+```
+
+Then inside Claude Code type `/mcp`, pick **webcake-landing**, choose **Authenticate** → sign in in the browser → connected. (Or run `claude mcp login webcake-landing` in your shell.)
+
+### Cursor, VS Code, Windsurf and other apps
+
+Add the URL only — the app shows a **Connect** / **Needs login** button and opens the WebCake sign-in.
+
+Cursor — `.cursor/mcp.json` (or `~/.cursor/mcp.json` for every project):
+
+```json
+{ "mcpServers": { "webcake-landing": { "url": "https://mcp.toolvn.io.vn/mcp" } } }
+```
+
+VS Code — `.vscode/mcp.json`:
+
+```json
+{ "servers": { "webcake-landing": { "type": "http", "url": "https://mcp.toolvn.io.vn/mcp" } } }
+```
+
+Windsurf — `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{ "mcpServers": { "webcake-landing": { "serverUrl": "https://mcp.toolvn.io.vn/mcp" } } }
+```
+
+Any other client: add a remote (Streamable HTTP) MCP server with that URL; clients that support MCP sign-in handle the
+rest (the server answers `401` with OAuth protected-resource metadata).
+
+**No Connect button?** Reload or fully restart the app · remove the server and add it again · sign in to webcake.io in
+your browser first · check the URL ends in `/mcp` with nothing after it.
+
+<details>
+<summary><b>Advanced: run it locally with <code>npx</code></b> (needs Node.js 18+)</summary>
+
+```bash
+# Opens the browser — click Connect; every AI app found on this computer is configured (prod)
 npx -y webcake-landing-mcp@latest install
 
-# Developers only — step by step: environment, login or JWT, org, IDE(s)
+# Developers only — step by step: environment, browser login, org, IDE(s)
 npx -y webcake-landing-mcp@latest install --dev
-
-# Scripts and CI — every supported IDE, even ones not installed yet
-npx -y webcake-landing-mcp@latest install --ide all --jwt <your-jwt>
 
 # Remove the server from every IDE config
 npx -y webcake-landing-mcp@latest uninstall
 ```
 
-> **Troubleshooting (Claude Desktop):** compare the path(s) printed by `install` with **Settings → Developer → Edit Config**, and fully quit Claude Desktop (tray icon → Quit) before reopening.
+`install` asks nothing: it opens your browser so you can click *Connect*, then adds a `webcake-landing` entry to every AI
+app it finds (`claude-desktop`, `claude-code`, `cursor`, `windsurf`, `augment` (VS Code), `codex`, `antigravity`,
+`gemini`, `cline`, `kiro`, `opencode`). Your other servers are kept and each changed file is backed up as
+`<file>.webcake-landing-backup`. No AI app found? It says so and exits with an error — install one, or name it with
+`--ide`. Staging or local: `--dev`, or `--env staging` / `--env local`. All flags: `install --help`.
 
-**`install` asks nothing.** It connects to production, opens your browser so you can click *Connect*, then adds the server
-to every AI app it finds on this computer. Your other servers are kept, and any config file it changes is backed up next to
-the original as `<file>.webcake-landing-backup`. No AI app found? It says so and exits with an error: install one and run it again,
-or name it with `--ide`.
+> **Troubleshooting (Claude Desktop):** compare the path(s) printed by `install` with **Settings → Developer → Edit Config**,
+> and fully quit Claude Desktop (tray icon → Quit) before reopening.
 
-Need staging or local? `--dev` opens the step-by-step wizard, or skip it with `--env staging` / `--env local`.
+Hand-written per-IDE config, shell-script installers or a cloned local build → **[docs/manual-install.md](docs/manual-install.md)**.
 
-> **Installed with an older version?** Run `install` again. Older versions wrote VS Code's config under the wrong key, so the
-> server never appeared there, and registered Claude Code for the current folder only.
-
-It writes a `webcake-landing` entry into the right config file for each target: `claude-desktop`,
-`claude-code`, `cursor`, `windsurf`, `augment` (VS Code), `codex`, `antigravity`, `gemini` (Gemini CLI),
-`cline`, `kiro`, `opencode`, or `all`. Flags: `--dev`, `--ide`, `--env`, `--jwt`, `--org-id`,
-`--api-base`/`--app-base`, `--npx`/`--local`, `-y` — see `install --help`.
-
-Just want to run the server (configure by hand later)? `npx -y webcake-landing-mcp`
-
-> 🛠️ Hand-written per-IDE config, shell-script installers (`install.sh`/`install.ps1`), or a cloned
-> local build → **[docs/manual-install.md](docs/manual-install.md)**.
-
-### ② Remote URL `…/mcp?jwt=` — hosted, nothing to install
-
-The server is **already live** at `https://mcp.toolvn.io.vn/mcp` — no Node.js, no machine to keep awake.
-Grab **your personal link** (your token is baked in) and paste it into your client's *Add custom connector* / config:
-
-```
-https://mcp.toolvn.io.vn/mcp?jwt=<YOUR_TOKEN>
-```
-
-Two ways to get the link:
-- **Easiest** — open **<https://webcake.io/mcp-remote>** in your Webcake dashboard → it builds & copies the link for you.
-- **By hand** — see the step-by-step guide: **[docs/connect-mcp.md](docs/connect-mcp.md)**.
-
-Optional extras: `&env=prod`, `&org_id=…`. Hand each teammate a link with their own `jwt` →
-per-user, no OAuth. Clients that support headers should send the token as **`x-webcake-jwt`** instead of
-putting it in the URL — the full header ↔ env mapping is in **[docs/configuration.md](docs/configuration.md#per-request-headers-hosted--remote-server)**.
-
-✅ Best for: no Node.js, team/shared use, the **claude.ai** connector dialog (URL-only, no headers).
-⚠️ The link contains your personal token — treat it like a password, always use **HTTPS**.
+</details>
 
 ---
 
@@ -163,10 +175,10 @@ putting it in the URL — the full header ↔ env mapping is in **[docs/configur
 The quick version — only the **persistence tools** need any of this:
 
 ```bash
-npx -y webcake-landing-mcp login    # opens the browser once, saves the token to ~/.webcake-landing-mcp/auth.json
+npx -y webcake-landing-mcp login    # opens the browser once to sign in (saved to ~/.webcake-landing-mcp/auth.json)
 ```
 
-…or set `WEBCAKE_ENV` (`local` | `staging` | `prod` — fills in all base URLs) + `WEBCAKE_JWT`.
+…or set `WEBCAKE_ENV` (`local` | `staging` | `prod` — fills in all base URLs).
 
 For `publish_page` to actually put a page **live**, a build host is needed (it renders the
 `app`/`app_css` that the live `publish_html` route requires):
@@ -176,7 +188,7 @@ For `publish_page` to actually put a page **live**, a build host is needed (it r
 - A page is only **permanently** live with a `custom_domain`; without one the returned `/preview/<page_id>` link expires ~10 minutes after the publish.
 
 Everything else — the full env-var table, environment presets, per-request headers for the hosted
-server, the `login` browser flow (+ backend contract), and how to grab a JWT by hand — lives in
+server, and the `login` browser flow (+ backend contract) — lives in
 **[docs/configuration.md](docs/configuration.md)**.
 
 ---
@@ -186,7 +198,7 @@ server, the `login` browser flow (+ backend contract), and how to grab a JWT by 
 | Guide | What's inside |
 |-------|---------------|
 | **[Connect your IDE / claude.ai](docs/connect-mcp.md)** | Step-by-step connection for every client (npx & hosted URL), troubleshooting table. |
-| **[Configuration](docs/configuration.md)** | Env vars, `--env` presets, browser `login`, per-request headers, getting a JWT. |
+| **[Configuration](docs/configuration.md)** | Env vars, `--env` presets, browser `login`, per-request headers. |
 | **[Tools reference](docs/tools.md)** | All 23 tools in detail + the step-by-step workflow + model notes. |
 | **[Usage examples](docs/usage-examples.md)** | Three end-to-end walkthroughs: build from a brief, surgical edit, inspect a type. |
 | **[Manual / advanced install](docs/manual-install.md)** | Shell installers, cloned builds, hand-written per-IDE config. |
