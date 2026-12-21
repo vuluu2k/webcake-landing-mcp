@@ -6,6 +6,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.23.0] - 2026-12-21
+
+### Added
+- `clone_page` giờ trả kèm ảnh chụp trang gốc bên cạnh bản nháp: một ảnh tổng quan rộng 512px, rồi mỗi section của trang gốc một ảnh có nhãn `SECTIONn` trùng với phần tóm tắt, để model đọc được màu sắc, hình ảnh, khoảng cách mà phép đo bỏ sót và so trang đã dựng với chúng.
+
+### Changed
+- Trước khi chụp từng section, các xử lý resize và media query của trang được tạm giữ, bố cục được chờ cho đứng yên, nội dung hiện dần khi cuộn và hiệu ứng được đưa về trạng thái cuối, các lớp nổi (popup, thanh cookie, nút chat) được ẩn, nên slider không còn bị trống và lớp phủ không còn che ảnh.
+- `clone_page` thêm cảnh báo khi ảnh trên trang gốc còn đang tải hoặc tải lỗi, để chỗ trống không bị hiểu nhầm là thiết kế bỏ trống.
+
 ## [1.22.2] - 2026-12-18
 
 ### Changed

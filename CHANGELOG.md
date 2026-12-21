@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.23.0] - 2026-12-21
+
+### Added
+- `clone_page` now returns pictures of the source page next to its draft: a 512px-wide overview, then one picture per source section labelled with the summary's `SECTIONn`, so the model can read colours, images and spacing the measurement misses and compare the built page against them.
+
+### Changed
+- Before the section pictures are taken, the page's resize and media-query handlers are held, its layout is left to settle, scroll-reveal content and animations are shown at their final state, and floating layers (popups, cookie bars, chat buttons) are hidden, so sliders no longer appear blank and overlays no longer cover the pictures.
+- `clone_page` adds a capture warning when images on the source page were still loading or failed, so a blank spot is not mistaken for empty design.
+
 ## [1.22.2] - 2026-12-18
 
 ### Changed
