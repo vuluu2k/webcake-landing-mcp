@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] - 2026-12-21
+
+### Added
+- The guide page has a "Useful features" section with illustrations and a "What's new" section, and its opening shows a title with a chat-to-page illustration plus "Install now" and "See features" buttons.
+
+### Changed
+- The guide page uses the Webcake brand colours taken from the logo, with smaller body text, and its sections now run features, install, what's new, then FAQ.
+- The install video's copy-button scene uses screenshots of the real guide page before and after the click instead of a simulation.
+- The social preview image (og.png) is redrawn in the new colours.
+
 ## [1.26.1] - 2026-12-21
 
 ### Changed

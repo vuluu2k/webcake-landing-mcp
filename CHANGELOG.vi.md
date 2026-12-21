@@ -6,6 +6,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] - 2026-12-21
+
+### Added
+- Trang hướng dẫn có mục "Các tính năng hữu ích" kèm hình minh họa và mục "Có gì mới"; phần đầu trang hiển thị tiêu đề cùng hình minh họa chat → trang và hai nút "Cài ngay" và "Xem tính năng".
+
+### Changed
+- Trang hướng dẫn dùng màu thương hiệu Webcake lấy từ logo, chữ nội dung nhỏ hơn, và các mục xếp theo thứ tự tính năng, cài đặt, có gì mới, câu hỏi thường gặp.
+- Cảnh bấm nút copy trong video cài đặt dùng ảnh chụp trang hướng dẫn thật trước và sau khi bấm thay vì mô phỏng.
+- Ảnh xem trước khi chia sẻ (og.png) được vẽ lại theo màu mới.
+
 ## [1.26.1] - 2026-12-21
 
 ### Changed
