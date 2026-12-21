@@ -173,13 +173,45 @@ const blur = (box, W, H) => `<i class="blur" style="${at4(box, W, H)}"></i>`;
 const stackSpans = (items) => `<span class="stack">${items.map(([txt, on, off]) => `<span${on ? ` data-on="${on}"` : ""}${off ? ` data-off="${off}"` : ""}>${txt}</span>`).join("")}</span>`;
 const S1 = [1280, 677], S2 = [1423, 753], S3 = [1512, 805];
 const WEBURL = `webcake.io/${P.consent.path}?redirect_uri=…`;
+const pw = await import("playwright-core").catch(() => import(process.env.PLAYWRIGHT_CORE || join(ROOT, "../webcake_cms_mcp/node_modules/playwright-core/index.mjs")));
+const browserApp = await pw.chromium.launch({ channel: "chrome" });
+
+// The opening "copy the link" beat shows the REAL guide page: dist/web-guide.js served locally (with
+// /guide/* assets), captured before and after pressing its own copy button. Run `npm run build` first.
+const GPS = [1280, 600];
+const GP = await (async () => {
+  const { guideHtml } = await import(pathToFileURL(join(ROOT, "dist/web-guide.js")).href);
+  const { serveGuideAsset } = await import(pathToFileURL(join(ROOT, "dist/guide-video.js")).href);
+  const html = guideHtml(new URL(P.link).origin, "vi");
+  const http = await import("node:http");
+  const srv = http.createServer((q, r) => { if (!serveGuideAsset(q, r, (q.url || "").split("?")[0])) { r.writeHead(200, { "content-type": "text/html; charset=utf-8" }); r.end(html); } }).listen(0, "127.0.0.1");
+  await once(srv, "listening");
+  const ctx = await browserApp.newContext({ viewport: { width: GPS[0], height: GPS[1] }, deviceScaleFactor: 2, permissions: ["clipboard-read", "clipboard-write"], reducedMotion: "reduce" });
+  const pg = await ctx.newPage();
+  await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.evaluate(() => document.fonts.ready);
+  const rect = (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); };
+  await pg.evaluate(() => {
+    const vis = (e) => e && e.getClientRects().length > 0;
+    const box = [...document.querySelectorAll(".urlbox, pre.url")].find(vis);
+    const li = box.closest("li") || box.parentElement;
+    const btn = [...li.querySelectorAll("button")].find((b) => vis(b) && /copy|chép/i.test(b.textContent + (b.getAttribute("aria-label") || "")));
+    li.id = "__li"; btn.id = "__copy";
+    window.scrollTo(0, li.getBoundingClientRect().top + scrollY - innerHeight * 0.3);
+  });
+  await pg.waitForTimeout(600);
+  const at = await pg.evaluate(`(${rect})(document.getElementById("__copy"))`), li = await pg.evaluate(`(${rect})(document.getElementById("__li"))`);
+  mkdirSync(REAL, { recursive: true });
+  await pg.screenshot({ path: join(REAL, `gp0${LANDING ? "L" : ""}.png`) });
+  await pg.click("#__copy"); await pg.waitForTimeout(400);
+  await pg.screenshot({ path: join(REAL, `gp1${LANDING ? "L" : ""}.png`) });
+  await ctx.close(); srv.close();
+  return { btn: at, li };
+})();
 const SCENES_GUIDE = `
 ${card("title", "Hướng dẫn kết nối", `Kết nối ${esc(N)}<br>với trợ lý AI`, "Dùng với Claude, ChatGPT, Gemini và Claude Code", `<p class="big strong" data-on="t.link">Chỉ cần một đường link — không cần mã gì cả.</p>`)}
-<section class="scene" id="s-guide">${browser("p-win", BOX, `${esc(N)} MCP`, host, `<div class="gp">
-  <div class="gp-top"><b>${esc(N)} MCP</b><span>Hướng dẫn</span><span>Câu hỏi thường gặp</span></div>
-  <h2>Kết nối trợ lý AI với ${esc(N)}</h2><p class="muted">Bước 1 — chép đường link dưới đây, rồi dán vào trợ lý AI của bạn.</p>
-  <div class="gp-link" id="p-linkbox"><span class="mono">${esc(P.link)}</span><span class="btn dark stack" id="p-copy"><span data-off="p.copied">Sao chép</span><span data-on="p.copied">✓ Đã chép</span></span></div>
-  <p class="muted small">Dùng được với Claude, ChatGPT, Gemini, Claude Code.</p></div>`)}</section>
+<section class="scene" id="s-guide">${browser("p-win", RBOX, `${esc(N)} MCP`, host, `
+  ${shot(LANDING ? "gp0L" : "gp0", GPS, "#fff", "", "p.copied", hot("p-copy", GP.btn, ...GPS) + hot("p-linkbox", GP.li, ...GPS))}
+  ${shot(LANDING ? "gp1L" : "gp1", GPS, "#fff", "p.copied", "")}`)}</section>
 ${card("card-claude", "Cách 1", "Claude", "Trên web claude.ai hoặc ứng dụng Claude trên máy tính")}
 <section class="scene" id="s-claude">${browser("c-win", BOX, "Claude", "claude.ai/new", `
   <div class="cl">
@@ -316,7 +348,7 @@ const VIDEOS = {
   guide: { file: "install-guide", title: "Kết nối bằng đường link", scenes: SCENES_GUIDE, beats: [
     { ch: "Mở đầu", scene: "title", badge: "Mở đầu", act: "Kết nối WebCake với trợ lý AI", cap: "Chào bạn nha! Hôm nay mình chỉ bạn nối WebCake với trợ lý AI.", en: "Hi there! Today I'll show you how to connect WebCake to your AI assistant." },
     { scene: "title", act: "Chỉ cần một đường link", cap: "Chỉ cần một đường link thôi, không cần mã gì hết.", en: "All you need is one link. No codes at all.", do: [{ set: "t.link", f: 0 }] },
-    { scene: "guide", badge: "Chuẩn bị", act: "Bấm “Sao chép” cạnh đường link", cap: "Đầu tiên, bạn bấm nút Sao chép cạnh đường link này nha.", en: "First, press the Copy button next to this link.",
+    { scene: "guide", badge: "Chuẩn bị", act: "Bấm nút copy cạnh đường link", cap: "Đầu tiên, bạn bấm nút copy cạnh đường link này nha.", en: "First, press the copy button next to this link.",
       do: [{ click: "#p-copy", set: "p.copied", f: 0.7 }], cam: ["#p-linkbox", 1.35], hold: 0.5 },
     { ch: "Claude", scene: "card-claude", badge: "Claude", act: "Web claude.ai hoặc ứng dụng máy tính", cap: "Cách thứ nhất là Claude. Trên web hay ứng dụng máy tính đều giống nhau.", en: "Option one is Claude. The web and the desktop app work the same way." },
     { scene: "claude", badge: "Claude · Bước 1/5", act: "Bấm vào tên bạn (góc dưới bên trái)", cap: "Bạn bấm vào tên mình ở góc dưới bên trái.", en: "Click your name in the bottom left corner.",
@@ -477,8 +509,6 @@ h2{font-size:24px;font-weight:700}h3{font-size:19px;font-weight:700;margin-botto
 .notice{border:1px solid #c7c7cc;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin-top:8px}.tick{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:14px;width:max-content;padding:3px}
 .box{width:22px;height:22px;border:2px solid #1d1d1f;border-radius:5px;display:grid;place-items:center;font-weight:900;font-size:15px}
 .cli{margin-top:14px;border:1px dashed #8e8e93;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5;color:#3a3a3c;white-space:nowrap}
-.gp{padding:26px 46px}.gp-top{display:flex;gap:22px;font-size:14.5px;color:#555;border-bottom:1px solid #eee;padding-bottom:12px;margin-bottom:26px}.gp-top b{color:#111;margin-right:auto}
-.gp-link{margin:20px 0 14px;display:flex;align-items:center;gap:12px;border:1.5px solid #d1d1d6;border-radius:12px;padding:10px 10px 10px 18px;width:max-content}.gp-link .mono{font-size:20px;font-weight:600}
 .pop{position:absolute;left:330px;top:120px;width:640px;height:440px}.pop.pr2{left:420px;top:110px}.pop.pr3{left:300px;top:112px;width:680px;height:470px}
 .wc-page{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 20% 0%,#e7f7f3 0%,transparent 45%),radial-gradient(circle at 100% 100%,#e7f7f3 0%,transparent 40%),#f7f8f7}
 .wc-card{width:400px;background:#fff;border:1px solid #f1f1f1;border-radius:16px;padding:24px 26px 18px;box-shadow:0 12px 40px rgba(16,139,103,.12),0 2px 8px rgba(0,0,0,.04);text-align:center}
@@ -552,8 +582,6 @@ window.render=function(t){
 // ---------- build one video ----------
 const ts = (s) => new Date(Math.round(s * 1000)).toISOString().slice(11, 23);
 const wrap = (s) => { if (s.length <= 50) return s; const m = s.length / 2; let k = -1; for (let i = 0; i < s.length; i++) if (s[i] === " " && (k < 0 || Math.abs(i - m) < Math.abs(k - m))) k = i; return s.slice(0, k) + "\n" + s.slice(k + 1); };
-const pw = await import("playwright-core").catch(() => import(process.env.PLAYWRIGHT_CORE || join(ROOT, "../webcake_cms_mcp/node_modules/playwright-core/index.mjs")));
-const browserApp = await pw.chromium.launch({ channel: "chrome" });
 const report = [];
 if (CLIP) {
   const V = VIDEOS.guide, first = V.beats.findIndex((b) => b.scene === "claude");

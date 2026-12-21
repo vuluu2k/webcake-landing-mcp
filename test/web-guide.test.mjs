@@ -16,7 +16,10 @@ for (const lang of ["vi", "en"]) {
     assert.match(html, /id="method-npx"/);
     assert.ok(html.includes("npx -y webcake-landing-mcp install"));
     assert.equal((html.match(/class="fcell"/g) || []).length, 4);
-    assert.ok(html.includes("clone_page · ingest_url · ingest_html · review_clone"));
+    assert.equal((html.match(/<svg class="fart"/g) || []).length, 4);
+    assert.match(html, /href="#connect">(Cài ngay|Install now)</);
+    assert.match(html, /id="whatsnew"/);
+    assert.ok(html.includes("<code>review_clone</code>"));
     assert.doesNotMatch(html, /id="scene"/); // the 3D section was removed for the shorter page
   });
 }

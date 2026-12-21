@@ -56,7 +56,7 @@ function parse(md) {
       continue;
     }
     const bullet = line.match(/^[-*]\s+(.+?)\s*$/);
-    if (bullet && !cur.t) cur.t = truncate(clean(bullet[1]), 150);
+    if (bullet && !cur.t) cur.t = truncate(clean(bullet[1]), 260);
   }
   return out.filter((e) => /^\d/.test(e.v) && e.t); // skip "Unreleased" / empty
 }
