@@ -41,7 +41,9 @@ import { cloneToDraft, isNoBrowserError } from "./clone.js";
  */
 async function browserClone(domain: Domain, target: { url?: string; html?: string; baseUrl?: string }, title?: string) {
   try {
-    return { mode: "browser_clone", ...(await cloneToDraft(domain, target, title)) };
+    // ingest answers in text: the section pictures are clone_page's
+    const { shots, screenshots, ...draft } = await cloneToDraft(domain, target, title);
+    return { mode: "browser_clone", ...draft };
   } catch (e: any) {
     const error = String(e?.message ?? e);
     return { fallback: isNoBrowserError(error) ? "no browser on this host (Playwright/Chrome) — returned the reference AST; rebuild by hand from it" : `browser measurement failed (${error.slice(0, 160)}) — returned the reference AST` };

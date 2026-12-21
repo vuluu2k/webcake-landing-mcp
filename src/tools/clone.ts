@@ -45,7 +45,8 @@ async function fontsOf(target: Target, browserCss: { css: string; base?: string 
 /** A browser-less host (no Playwright / Chrome): the caller falls back to the static AST. */
 export const isNoBrowserError = (error: string) => /playwright|chrom|executable|browser/i.test(error);
 
-/** Measure → convert → validate → cache as a draft. Throws when the page cannot be measured. */
+/** Measure → convert → validate → cache as a draft. Throws when the page cannot be measured.
+ *  `shots`: one picture per source section (MCP content blocks), shown after the JSON by clone_page. */
 export async function cloneToDraft(domain: Domain, target: Target, name?: string) {
   const canvas: any = await captureLayout(target);
   const { source, notes } = domain.canvasToSource!(canvas, { title: canvas.title, description: canvas.description });
@@ -56,7 +57,9 @@ export async function cloneToDraft(domain: Domain, target: Target, name?: string
   const autoFixed = domain.autofixLayout?.(expanded) ?? [];
   const result = domain.validate(expanded);
   const draft_id = await putDraft({ source: expanded, name: name ?? canvas.title ?? "Cloned page" });
+  const shots: any[] = canvas.shots ?? [];
   return {
+    shots,
     ok: true,
     draft_id,
     valid: result.valid,
@@ -70,6 +73,7 @@ export async function cloneToDraft(domain: Domain, target: Target, name?: string
       ...(canvas.truncated ? { truncated: true, hint: canvas.hint } : {}),
     },
     clone_notes: notes,
+    ...(shots.length ? { screenshots: `${shots.filter((c) => c.type === "image").length} pictures of the source follow (an overview, then each section labelled with the summary's SECTIONn): read colours, pictures, spacing and what the measure missed from them, and compare the built page (render_preview) with them.` } : {}),
     next: result.valid
       ? "create_page({ draft_id, dry_run:false }) saves + publishes it (images are re-hosted on save); then review_clone({ source_url, page_id }) scores how close it is and lists what to fix."
       : "patch_page({ draft_id, patches }) fixes the listed errors and creates the page.",
@@ -90,7 +94,9 @@ export function registerCloneTools(server: McpServer, domain: Domain) {
     async ({ url, html, base_url, name }) => {
       if (!url === !html) return text({ ok: false, error: "pass exactly one of url or html" });
       try {
-        return text(await cloneToDraft(domain, url ? { url } : { html: html!, baseUrl: base_url }, name));
+        const { shots, ...result } = await cloneToDraft(domain, url ? { url } : { html: html!, baseUrl: base_url }, name);
+        const out = text(result);
+        return shots.length ? { content: [...out.content, ...shots] } : out;
       } catch (e: any) {
         const error = String(e?.message ?? e);
         return text({ ok: false, error, ...(isNoBrowserError(error) ? { hint: "No browser on this host: use ingest_url (static HTML) or ask for a screenshot." } : {}) });

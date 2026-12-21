@@ -8,6 +8,7 @@
  */
 import type { IngestedCanvas, CanvasElement, CanvasSection } from "./types.js";
 import { withContext, assertPublicUrl, guardContext } from "../screenshot-playwright.js";
+import { shotRegions, sectionShots, HOLD_EVENTS } from "./section-shots.js";
 
 // captureInPage runs in the browser; the project has no DOM lib, so its globals are loosely typed here.
 declare const document: any, window: any, getComputedStyle: any;
@@ -54,7 +55,7 @@ type Raw = {
   animation?: Record<string, string>;
 };
 type RawSection = { key: string; top: number; height: number; background: Record<string, string>; elements: Raw[]; sticky?: boolean; width?: number; style?: Record<string, string> };
-type RawCapture = { title: string; description: string; width: number; sections: RawSection[]; truncated: boolean; headLinks: string[]; fontCss?: { css: string; base: string }[]; popups?: RawSection[] };
+type RawCapture = { title: string; description: string; width: number; sections: RawSection[]; truncated: boolean; headLinks: string[]; fontCss?: { css: string; base: string }[]; popups?: RawSection[]; shots?: any[] };
 
 /**
  * Runs INSIDE the page (serialized by Playwright): self-contained, no outer references.
@@ -1113,11 +1114,13 @@ function dismissOverlays() {
   }
 }
 
-async function captureAt(target: { url?: string; html?: string; baseUrl?: string }, width: number): Promise<RawCapture> {
+async function captureAt(target: { url?: string; html?: string; baseUrl?: string }, width: number, shoot = false): Promise<RawCapture> {
   const r = await withContext(width, 1, async (ctx: any) => {
     // Every request the page makes (subresources, redirects, html-embedded urls) passes the same
     // public-host guard as the url itself: no SSRF into the host's private network.
     await guardContext(ctx, target.url ?? target.baseUrl); // stdio: the user's own page host stays reachable
+    // section pictures are shot past the viewport: the page's resize handlers are held then (section-shots.ts)
+    if (shoot) await ctx.addInitScript(HOLD_EVENTS);
     const page = await ctx.newPage();
     try {
       if (target.url) {
@@ -1158,9 +1161,11 @@ async function captureAt(target: { url?: string; html?: string; baseUrl?: string
       // a layer that only appeared while scrolling (a newsletter after N seconds / % scrolled)
       await page.evaluate(dismissOverlays).catch(() => undefined);
       const main = await page.evaluate(captureInPage, { max: MAX_ELEMENTS, popups: false });
+      // one picture per section (SECTIONn, as the canvas names them), before the popup pass changes the page
+      const shots = shoot ? await sectionShots(page, shotRegions(main.sections.map((s: RawSection, i: number) => ({ y: s.top, h: s.height, label: `SECTION${i + 1}` }))), width) : [];
       // second pass reveals the hidden popups (mutates the page: after the main capture)
       const pop = await page.evaluate(captureInPage, { max: 200, popups: true }).catch(() => null);
-      return { ...main, popups: pop?.popups ?? [] };
+      return { ...main, popups: pop?.popups ?? [], shots };
     } finally {
       await page.close().catch(() => undefined);
     }
@@ -1401,7 +1406,7 @@ export function mergeCaptures(desk: RawCapture, mob: RawCapture | null): Ingeste
 /** Load the page in Chrome at DESKTOP_VIEWPORT and at the mobile canvas width; measure; merge. */
 export async function captureLayout(target: { url?: string; html?: string; baseUrl?: string }) {
   if (target.url) await assertPublicUrl(target.url, target.url);
-  const desk = await captureAt(target, DESKTOP_VIEWPORT);
+  const desk = await captureAt(target, DESKTOP_VIEWPORT, true);
   const mob = await captureAt(target, MOBILE_CANVAS).catch(() => null);
-  return mergeCaptures(desk, mob);
+  return { ...mergeCaptures(desk, mob), shots: desk.shots ?? [] };
 }
