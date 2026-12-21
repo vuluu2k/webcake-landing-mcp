@@ -99,11 +99,23 @@ WebCake in the browser — there is no token or password to copy anywhere. Pick 
 
 ### Claude on the web (claude.ai) or the Claude desktop app
 
-1. Open **Settings → Connectors** and click **Add custom connector**.
-2. Name it **WebCake Landing**, paste `https://mcp.toolvn.io.vn/mcp` as the URL, click **Add**.
-3. Click **Connect** next to it → sign in to WebCake → **Allow**. It now shows as connected.
+1. Click **Plugins** in the left sidebar, then **Add** (top right) → **Add custom connector**.
+2. Paste `https://mcp.toolvn.io.vn/mcp` into **Server URL** → **Continue**.
+3. Type a **Name** (e.g. WebCake Landing); "Sign-in method" is already OAuth. Click **Add**.
+4. The WebCake page opens → click **Connect** (sign in to WebCake first if asked). Claude shows "Connected to …" and
+   WebCake appears under **Plugins → Your plugins**.
 
 On a Team / Enterprise plan an owner adds the connector once; members then only press Connect.
+
+### ChatGPT (on the web, chatgpt.com)
+
+1. Go to **Plugins** → **Add** → **Add custom MCP server**.
+2. Name it WebCake Landing, paste `https://mcp.toolvn.io.vn/mcp` as the connection URL, authentication **OAuth**.
+3. Tick the "I understand and want to continue" box → **Create as plugin** → **Continue to WebCake …**.
+4. On the WebCake page click **Connect**. WebCake Landing is listed under your personal plugins.
+
+The phone app can't add custom servers; older ChatGPT versions keep this under Settings → Apps & Connectors → Advanced
+(Developer mode).
 
 ### Claude Code
 

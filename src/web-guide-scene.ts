@@ -1,7 +1,9 @@
 /**
- * Liquid-glass skin + the 3D "how MCP works" scene for the marketing page.
+ * Calm docs skin + the 3D "how MCP works" illustration for the marketing page.
  *
- * - GLASS_CSS is appended to the page's <style>, so it wins over the base rules.
+ * - GLASS_CSS (name kept for the importers) is appended to the page's <style>, so it wins
+ *   over the base rules: plain page colour, solid cards with a 1px border and a small
+ *   shadow, one accent. No blur, no translucent glass, no glow, no shimmer.
  * - sceneHtml(lang) is plain, readable steps; without WebGL (or if the CDN fails) that
  *   list stays on its own and nothing is lost.
  * - SCENE_JS loads three.js from jsDelivr only when the section nears the viewport, so
@@ -133,154 +135,82 @@ export function sceneHtml(lang: "vi" | "en"): string {
 }
 
 export const GLASS_CSS = `
-  /* ── Liquid glass ─────────────────────────────────────────────────────────
-     The page-builder grid and colour field sit behind everything, so the glass has
-     something to bend. Refraction itself is added by SCENE_JS on Chromium; other
-     browsers keep the blur + bright rim, which is still legible glass. */
-  :root{--on-g:${ON_ACCENT};--btn-a:color-mix(in srgb,var(--g) 94%,#000);--btn-b:color-mix(in srgb,var(--g) 84%,#000);--g7:${TEXT_ACCENT};--ic-fg:${TEXT_ACCENT};--ink:#0d1c15;--mut:#3b4942;--glass:rgba(255,255,255,.74);--glass-strong:rgba(255,255,255,.9);
-    --rim:rgba(255,255,255,.9);--rim-soft:rgba(255,255,255,.4);--glow:rgba(255,255,255,.55);--amber:#f5a524;
-    --drop:0 1px 1px rgba(16,40,30,.04),0 22px 44px -26px rgba(16,40,30,.38);--navbg:transparent}
-  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--on-g:#04241a;--btn-a:var(--g);--btn-b:color-mix(in srgb,var(--g) 94%,#000);--mut:#bccbc3;--glass:rgba(17,25,21,.76);--glass-strong:rgba(14,21,18,.9);
-    --rim:rgba(255,255,255,.24);--rim-soft:rgba(255,255,255,.08);--glow:rgba(255,255,255,.1);
-    --drop:0 1px 1px rgba(0,0,0,.3),0 24px 48px -26px rgba(0,0,0,.85)}}
-  :root[data-theme="dark"]{--on-g:#04241a;--btn-a:var(--g);--btn-b:color-mix(in srgb,var(--g) 94%,#000);--mut:#bccbc3;--glass:rgba(17,25,21,.76);--glass-strong:rgba(14,21,18,.9);
-    --rim:rgba(255,255,255,.24);--rim-soft:rgba(255,255,255,.08);--glow:rgba(255,255,255,.1);
-    --drop:0 1px 1px rgba(0,0,0,.3),0 24px 48px -26px rgba(0,0,0,.85)}
-  body::after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-    background-size:46px 46px;-webkit-mask:none;mask:none;opacity:.45}
-  .blobs b{filter:blur(80px);opacity:.26}
-  .blobs b:nth-child(1){width:760px;height:760px;right:4%;top:-220px}
-  .blobs b:nth-child(2){width:680px;height:680px;left:6%;bottom:-200px}
-  .blobs b:nth-child(3){width:520px;height:520px;left:30%;top:30%;opacity:.16;
-    background:radial-gradient(circle,var(--amber),transparent 70%);animation:drift1 56s ease-in-out infinite}
-  .glass,.iconbtn,.langsw,.btn.ghost,.btn.ghost:hover,.nav{background-color:var(--glass);border:1px solid var(--rim-soft);
-    -webkit-backdrop-filter:blur(20px) saturate(175%);backdrop-filter:blur(20px) saturate(175%);
-    box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim-soft),var(--drop)}
-  .glass{border-radius:22px;background-image:none}
-  .glass.card:hover,.uses li.glass:hover,.glass:hover{transform:none;border-color:var(--rim-soft);
-    box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim-soft),var(--drop)}
-  /* The highlight follows the pointer (--mx/--my from SCENE_JS): light moving on a surface. */
-  @media(hover:hover){.glass:hover{background-image:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),var(--glow),transparent 72%)}}
-  .tip{background:var(--glass);border-color:var(--rim-soft);border-radius:16px}
+  /* ── Calm docs skin ───────────────────────────────────────────────────────
+     Plain page, solid cards (1px border + small soft shadow), one accent colour.
+     No backdrop-filter, no translucent glass, no glow blobs, no grid, no shimmer. */
+  :root{--on-g:${ON_ACCENT};--btn-a:${TEXT_ACCENT};--btn-b:color-mix(in srgb,${TEXT_ACCENT} 85%,#000);--g7:${TEXT_ACCENT};--ic-fg:${TEXT_ACCENT};
+    --ink:#111a16;--mut:#3d4943;--page:#f7f8f7;--card:#ffffff;--line:#dde3e0;--glass:var(--card);--glass-strong:var(--card);
+    --drop:0 1px 2px rgba(16,24,20,.05),0 2px 8px -4px rgba(16,24,20,.08);--navbg:var(--page)}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--on-g:#04241a;--btn-a:var(--g);--btn-b:color-mix(in srgb,var(--g) 90%,#000);
+    --ink:#e8eeeb;--mut:#b9c4bf;--page:#0f1412;--card:#161b18;--line:#2a322e;--drop:0 1px 2px rgba(0,0,0,.35)}}
+  :root[data-theme="dark"]{--on-g:#04241a;--btn-a:var(--g);--btn-b:color-mix(in srgb,var(--g) 90%,#000);
+    --ink:#e8eeeb;--mut:#b9c4bf;--page:#0f1412;--card:#161b18;--line:#2a322e;--drop:0 1px 2px rgba(0,0,0,.35)}
+  html,body{background:var(--page)}
+  body{background-image:none}
+  body::before,body::after,.blobs{display:none}
+  .glass,.iconbtn,.langsw,.btn.ghost,.nav,.tip,.sc-tag,.card,.method{background:var(--card);background-image:none;border:1px solid var(--line);
+    box-shadow:var(--drop);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .glass{border-radius:12px}
+  .glass:hover,.card:hover,.uses li:hover,.method:hover{transform:none;border-color:var(--line);box-shadow:var(--drop)}
+  .ic{background:transparent;border:1px solid var(--line);transform:none}
+  header .logo{box-shadow:none}
+  .grad{background:none;color:inherit;-webkit-text-fill-color:currentColor;animation:none}
+  .dot{animation:none;box-shadow:none}
+  .cl li.is-new::before{animation:none;box-shadow:none}
+  .cl::before{background:var(--line)}
+  .star::before{display:none}
+  .tip{border-radius:10px}
   /* A long command scrolls inside its own box instead of stretching the steps past the phone screen. */
   .steps{grid-template-columns:minmax(0,1fr)}
-  .btn{color:var(--on-g);border-radius:999px;border:0;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 12px -8px rgba(0,0,0,.28),0 12px 24px -14px var(--g)}
-  .btn:hover{transform:none;filter:brightness(1.07);background:linear-gradient(180deg,var(--btn-a),var(--btn-b))}
-  .btn:active{transform:scale(.97)}
-  .btn.ghost,.btn.ghost:hover{background-image:none;color:var(--ink);filter:none}
-  .btn:focus-visible,.langsw:focus-visible,.iconbtn:focus-visible,.nav a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
-  .iconbtn{border-radius:50%}
+  .btn{color:var(--on-g);border-radius:8px;border:0;background:var(--btn-a);box-shadow:none}
+  .btn:hover{transform:none;filter:none;background:var(--btn-b)}
+  .btn.ghost,.btn.ghost:hover{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn:focus-visible,.langsw:focus-visible,.iconbtn:focus-visible,.nav a:focus-visible{outline:3px solid var(--g7);outline-offset:3px}
+  .iconbtn{border-radius:8px}
   .new{color:var(--on-g);background:var(--btn-a);animation:none}
-  .nav{position:sticky;top:10px;margin:18px 0 6px;padding:6px;border-radius:999px}
-  /* ── The scene: wider than the text column, panel floats over the canvas ── */
-  .sc{position:relative;width:min(1180px,calc(100vw - 32px));margin-left:calc(50% - min(590px,calc(50vw - 16px)))}
-  .sc-stage{display:none;position:relative;overflow:hidden;height:clamp(440px,46vw,600px)}
+  .nav{position:sticky;top:0;margin:18px -20px 6px;padding:6px 20px;border-radius:0;border-width:0 0 1px;box-shadow:none;background:var(--navbg)}
+  /* ── The illustration: inside the text column, steps below it ── */
+  .sc{position:relative}
+  .sc-stage{display:none;position:relative;overflow:hidden;height:clamp(280px,34vw,360px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
   .js .sc.on .sc-stage{display:block}
   .sc-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s ease}
   /* Canvas + labels wait for the first drawn frame, so the labels never flash stacked at 0,0. */
   .sc-tag{opacity:0}
   .sc.ready .sc-stage canvas,.sc.ready .sc-tag{opacity:1}
-  .sc-tag{position:absolute;left:0;top:0;padding:5px 13px 6px;border-radius:14px;text-align:center;white-space:nowrap;line-height:1.25;
-    color:var(--ink);background:var(--glass-strong);box-shadow:inset 0 1px 0 var(--rim),0 8px 18px -12px rgba(0,0,0,.5);
-    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;will-change:transform;transition:color .25s ease,opacity .45s ease}
+  .sc-tag{position:absolute;left:0;top:0;padding:5px 12px 6px;border-radius:8px;text-align:center;white-space:nowrap;line-height:1.25;
+    color:var(--ink);box-shadow:none;pointer-events:none;will-change:transform;transition:color .25s ease,opacity .45s ease}
   .sc-tag b{display:block;font-size:.84rem}
   .sc-tag small{display:block;font-size:.72rem;font-weight:500;color:var(--mut)}
   .sc-tag.on b{color:var(--g7)}
   .sc-panel{padding:12px;margin-top:12px}
-  @media(min-width:1040px){.js .sc.on .sc-panel{position:absolute;left:0;top:26px;width:372px;margin:0;z-index:2}}
-  @media(max-width:1039px){.sc{width:100%;margin-left:0}}
   .sc-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-  .sc-step{display:flex;gap:11px;align-items:center;width:100%;padding:8px;border:0;border-radius:13px;background:none;color:inherit;
+  .sc-step{display:flex;gap:11px;align-items:center;width:100%;padding:8px;border:0;border-radius:8px;background:none;color:inherit;
     font:inherit;font-weight:700;font-size:.95rem;line-height:1.3;text-align:left;cursor:pointer;transition:background .15s ease,color .15s ease}
-  .sc-step:hover{background:rgba(127,160,140,.14)}
-  .sc-step:focus-visible,.sc-ctl:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+  .sc-step:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+  .sc-step:focus-visible,.sc-ctl:focus-visible{outline:3px solid var(--g7);outline-offset:1px}
   html:not(.js) .sc-step,.sc.off .sc-step{pointer-events:none}
   .sc-n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.84rem;font-weight:800;
-    color:var(--ic-fg);background:rgba(127,160,140,.18);transition:background .2s ease,color .2s ease}
+    color:var(--ic-fg);background:transparent;border:1px solid var(--line);transition:background .2s ease,color .2s ease}
   .js .sc.on .cur .sc-step{color:var(--g7)}
-  .js .sc.on .cur .sc-n{background:var(--btn-a);color:var(--on-g)}
+  .js .sc.on .cur .sc-n{background:var(--btn-a);color:var(--on-g);border-color:var(--btn-a)}
   .sc-dw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s cubic-bezier(.2,.7,.2,1)}
   .js .sc.on li:not(.cur) .sc-dw{grid-template-rows:0fr}
   .sc-dw p{overflow:hidden;min-height:0;margin:0;padding-left:47px;padding-right:8px;font-size:.9rem;color:var(--mut)}
   .sc-dw p::after{content:"";display:block;height:8px}
-  .sc-ctl{display:block;margin:4px 8px 2px auto;padding:5px 10px;border:0;border-radius:999px;background:none;cursor:pointer;
+  .sc-ctl{display:block;margin:4px 8px 2px auto;padding:5px 10px;border:0;border-radius:8px;background:none;cursor:pointer;
     color:var(--g7);font:inherit;font-size:.84rem;font-weight:700}
-  .sc-ctl:hover{background:rgba(127,160,140,.14)}
+  .sc-ctl:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
   .sc-ctl[hidden]{display:none}
   /* Reserve the play/pause row before three.js arrives so the panel doesn't grow. */
   @media(prefers-reduced-motion:no-preference){.js .sc.on .sc-ctl[hidden]{display:block;visibility:hidden}}
-  @media(max-width:639px){.sc-stage{height:520px}.sc-tag small{font-size:.68rem}.nav{margin-left:0;margin-right:0}}
+  @media(max-width:639px){.sc-stage{height:460px}.sc-tag small{font-size:.68rem}.nav{margin-left:-15px;margin-right:-15px;padding:6px 15px}}
   @media(prefers-reduced-motion:reduce){.sc-dw,.sc-step,.sc-n,.sc-tag,.sc-stage canvas{transition:none}}
-  @media(prefers-reduced-transparency:reduce){
-    .glass,.iconbtn,.langsw,.btn.ghost,.btn.ghost:hover,.nav,.tip,.sc-tag{background-color:var(--card);background-image:none;
-      -webkit-backdrop-filter:none;backdrop-filter:none}
-  }
-  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .glass,.iconbtn,.langsw,.btn.ghost,.btn.ghost:hover,.nav,.tip,.sc-tag{background-color:var(--card)}
-  }
 `;
 
 export const SCENE_JS = String.raw`
 (function(){
   var html=document.documentElement;
   function mq(q){return !!(window.matchMedia&&matchMedia(q).matches);}
-
-  // ── Glass light: the highlight follows the pointer ──
-  document.addEventListener('pointermove',function(e){
-    var g=e.target&&e.target.closest&&e.target.closest('.glass');
-    if(!g)return;
-    var r=g.getBoundingClientRect();
-    g.style.setProperty('--mx',(e.clientX-r.left)+'px');
-    g.style.setProperty('--my',(e.clientY-r.top)+'px');
-  },{passive:true});
-
-  // ── Glass refraction: an edge-lens displacement map per element ──
-  // Only Chromium applies an SVG filter inside backdrop-filter; userAgentData is Chromium-only.
-  var chromium=!!(navigator.userAgentData&&navigator.userAgentData.brands&&navigator.userAgentData.brands.some(function(b){return /Chromium/.test(b.brand);}));
-  function lens(el,n){
-    var NS='http://www.w3.org/2000/svg',id='lg-lens-'+n;
-    var svg=document.createElementNS(NS,'svg');
-    svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0';
-    var f=document.createElementNS(NS,'filter');
-    f.setAttribute('id',id);f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('color-interpolation-filters','sRGB');
-    f.setAttribute('x','0');f.setAttribute('y','0');
-    var im=document.createElementNS(NS,'feImage');im.setAttribute('x','0');im.setAttribute('y','0');im.setAttribute('preserveAspectRatio','none');im.setAttribute('result','map');
-    var d=document.createElementNS(NS,'feDisplacementMap');d.setAttribute('in','SourceGraphic');d.setAttribute('in2','map');
-    d.setAttribute('xChannelSelector','R');d.setAttribute('yChannelSelector','G');d.setAttribute('scale','46');
-    f.appendChild(im);f.appendChild(d);svg.appendChild(f);document.body.appendChild(svg);
-    var pw=0,ph=0;
-    function draw(){
-      var w=el.offsetWidth,h=el.offsetHeight;
-      if(!w||!h||(w===pw&&h===ph))return;
-      pw=w;ph=h;
-      var cw=Math.ceil(w/2),ch=Math.ceil(h/2),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
-      var c=cv.getContext('2d'),img=c.createImageData(cw,ch),D=img.data;
-      var r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,h/2)/2,band=Math.min(16,ch/2);
-      for(var y=0;y<ch;y++)for(var x=0;x<cw;x++){
-        // Rounded-rect signed distance: strongest bend at the rim, none past the band.
-        var ax=x+.5-cw/2,ay=y+.5-ch/2,qx=Math.abs(ax)-cw/2+r,qy=Math.abs(ay)-ch/2+r;
-        var dist=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r;
-        var t=Math.max(0,Math.min(1,1+dist/band)),m=t*t,nx=0,ny=0;
-        if(qx>0&&qy>0){var l=Math.hypot(qx,qy)||1;nx=qx/l;ny=qy/l;}else if(qx>qy){nx=1;}else{ny=1;}
-        nx*=ax<0?-1:1;ny*=ay<0?-1:1;
-        var i=(y*cw+x)*4;
-        D[i]=128-nx*m*127;D[i+1]=128-ny*m*127;D[i+2]=128;D[i+3]=255;
-      }
-      c.putImageData(img,0,0);
-      f.setAttribute('width',w);f.setAttribute('height',h);
-      im.setAttribute('width',w);im.setAttribute('height',h);im.setAttribute('href',cv.toDataURL());
-    }
-    draw();
-    var bf='url(#'+id+') blur(14px) saturate(160%)';
-    el.style.backdropFilter=bf;
-    if(window.ResizeObserver)new ResizeObserver(draw).observe(el);
-  }
-  if(chromium&&!mq('(prefers-reduced-transparency: reduce)')){
-    var lensEls=document.querySelectorAll('.nav,.sc-panel');
-    for(var li=0;li<lensEls.length;li++)lens(lensEls[li],li);
-  }
 
   // ── The scene ──
   var root=document.getElementById('scene');
@@ -460,7 +390,7 @@ export const SCENE_JS = String.raw`
       // World width left of the panel at the stage's depth: stations spread to fit it.
       var vis=2*L.z*Math.tan(camera.fov*Math.PI/360)*(W/H),free=vis*(W-panelW)/W;
       scaleS=m==='wide'?Math.min(1,free/9.4):.72;
-      var half=free/2-1.12*scaleS;
+      var half=free/2-1.7*scaleS; // room for the labels at the stage edges
       stations.forEach(function(g,i){
         var x=m==='wide'?L.p[i][0]*half:L.p[i][0];
         at.push(new THREE.Vector3(x,L.p[i][1],L.p[i][2]));
@@ -592,12 +522,6 @@ export const SCENE_JS = String.raw`
         else{if(T>=5)T=0;hold=5;playing=true;}
         syncCtl();wake();
       });
-      stage.addEventListener('pointermove',function(e){
-        if(e.pointerType==='touch')return;
-        var r=stage.getBoundingClientRect();
-        parT.x=(e.clientX-r.left)/r.width-.5;parT.y=(e.clientY-r.top)/r.height-.5;wake();
-      },{passive:true});
-      stage.addEventListener('pointerleave',function(){parT.x=parT.y=0;wake();});
     }
 
     function paintTheme(){

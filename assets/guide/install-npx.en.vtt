@@ -1,0 +1,68 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:03.942
+Hi there! Let's install
+WebCake with a single command.
+
+2
+00:00:04.392 --> 00:00:08.427
+This way is for computers
+that already have Node.js.
+
+3
+00:00:08.877 --> 00:00:11.582
+First, open the Terminal app.
+
+4
+00:00:12.032 --> 00:00:14.845
+Paste this command, then press Enter.
+
+5
+00:00:15.295 --> 00:00:18.246
+The command runs and opens your browser for you.
+
+6
+00:00:18.696 --> 00:00:22.969
+The WebCake page appears. If asked, sign in first.
+
+7
+00:00:23.419 --> 00:00:25.242
+Then press Connect.
+
+8
+00:00:26.019 --> 00:00:29.071
+The page says you're connected.
+You can close this tab.
+
+9
+00:00:29.521 --> 00:00:33.068
+Back in the Terminal, you
+can see the apps it set up.
+
+10
+00:00:33.518 --> 00:00:38.363
+Here: Claude Desktop, Claude Code and Cursor.
+
+11
+00:00:38.813 --> 00:00:41.971
+Now quit Claude completely and open it again.
+
+12
+00:00:42.421 --> 00:00:45.653
+Press the tools button in the chat
+box. If you see WebCake, you're done.
+
+13
+00:00:46.103 --> 00:00:50.909
+In Cursor, open the MCP settings;
+WebCake should be switched on.
+
+14
+00:00:51.359 --> 00:00:55.591
+All done! Now try asking: List my pages.
+
+15
+00:00:56.041 --> 00:01:01.030
+If the assistant asks to use the
+tools, press Allow. Have fun!

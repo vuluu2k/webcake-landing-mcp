@@ -326,11 +326,11 @@ const T: Record<Lang, Strings> = {
         h: "Claude trên web (claude.ai) hoặc ứng dụng Claude trên máy tính",
         steps: [
           "<b>Copy đường link kết nối</b> bằng nút bên dưới.{URLBOX}<span class=\"ok\">Thấy chữ “Đã copy” là được.</span>",
-          "<b>Mở Claude</b> rồi vào <b>Cài đặt</b> (Settings) → <b>Trình kết nối</b> (Connectors).<span class=\"ok\">Bạn thấy danh sách trình kết nối.</span>",
-          "Bấm <b>Thêm trình kết nối tùy chỉnh</b> (Add custom connector).<span class=\"ok\">Một khung nhỏ hiện ra.</span>",
-          "Gõ tên <b>WebCake Landing</b>, dán đường link vào ô link, rồi bấm <b>Thêm</b> (Add).<span class=\"ok\">WebCake Landing có trong danh sách.</span>",
-          "Bấm “Kết nối” (Connect) cạnh WebCake Landing.<span class=\"ok\">Trang đăng nhập WebCake mở ra.</span>",
-          "<b>Đăng nhập WebCake</b> rồi bấm <b>Cho phép</b> (Allow).<span class=\"ok\">Quay lại Claude, WebCake Landing hiện đã kết nối. Xong!</span>",
+          "Mở <b>claude.ai</b>, bấm <b>Plugins</b> ở thanh bên trái.<span class=\"ok\">Bạn thấy trang Plugins.</span>",
+          "Bấm <b>Add</b> (góc trên bên phải) rồi chọn <b>Add custom connector</b>.<span class=\"ok\">Một khung nhỏ hiện ra.</span>",
+          "Dán đường link vào ô <b>Server URL</b> rồi bấm <b>Continue</b>.<span class=\"ok\">Khung chuyển sang bước đặt tên.</span>",
+          "Ở ô <b>Name</b> gõ tên, ví dụ <b>WebCake Landing</b>. Mục “Sign-in method” tự để OAuth, không cần đổi. Bấm <b>Add</b>.<span class=\"ok\">Trang WebCake tự mở ra.</span>",
+          "Trên trang WebCake, bấm “Kết nối”. Nếu chưa đăng nhập WebCake thì đăng nhập trước.<span class=\"ok\">Bạn sẽ thấy thông báo “Connected to …” và WebCake có trong Plugins → Your plugins. Xong!</span>",
         ],
         note: "Dùng Claude gói Team hoặc Enterprise? Người quản lý tài khoản thêm trình kết nối này một lần, sau đó bạn chỉ cần bấm Kết nối.",
       },
@@ -340,10 +340,11 @@ const T: Record<Lang, Strings> = {
         h: "ChatGPT trên web (chatgpt.com)",
         steps: [
           "<b>Copy đường link kết nối</b> bằng nút bên dưới.{URLBOX}<span class=\"ok\">Thấy chữ “Đã copy” là được.</span>",
-          "Mở ChatGPT <b>trên trình duyệt</b> và vào <b>chatgpt.com/plugins</b> (Plugins).<span class=\"ok\">Bạn thấy danh sách plugin.</span>",
-          "Bấm dấu <b>+</b> rồi chọn <b>Thêm máy chủ MCP tùy chỉnh</b> (Add custom MCP server).<span class=\"ok\">Một khung nhỏ hiện ra.</span>",
-          "Gõ tên <b>WebCake Landing</b>, dán đường link, chọn kiểu đăng nhập <b>OAuth</b>.<span class=\"ok\">Các ô đã điền đủ.</span>",
-          "Bấm <b>Kết nối</b> (Connect), đăng nhập WebCake rồi bấm <b>Cho phép</b> (Allow).<span class=\"ok\">WebCake Landing có trong danh sách plugin, dùng được ngay trong cuộc trò chuyện. Xong!</span>",
+          "Mở ChatGPT <b>trên trình duyệt</b> (chatgpt.com), vào <b>Plugin</b>.<span class=\"ok\">Bạn thấy danh sách plugin.</span>",
+          "Bấm <b>Thêm</b> rồi chọn <b>Thêm server MCP tùy chỉnh</b>.<span class=\"ok\">Một khung nhỏ hiện ra.</span>",
+          "Ô <b>Tên</b> gõ WebCake Landing, ô <b>Kết nối</b> dán đường link, mục <b>Xác thực</b> chọn <b>OAuth</b>.<span class=\"ok\">Các ô đã điền đủ.</span>",
+          "Tích ô <b>“Tôi hiểu và muốn tiếp tục”</b> rồi bấm <b>Tạo dưới dạng plugin</b>.<span class=\"ok\">Hiện nút “Tiếp tục đến WebCake …”.</span>",
+          "Bấm <b>Tiếp tục đến WebCake …</b>, rồi trên trang WebCake bấm <b>Kết nối</b> (đăng nhập trước nếu được hỏi).<span class=\"ok\">Bạn sẽ thấy WebCake Landing trong mục “Cá nhân”. Xong!</span>",
         ],
         note: "<strong>Lưu ý:</strong> chỉ làm được trên web, không làm trên ứng dụng điện thoại. Bản ChatGPT cũ hơn đặt mục này ở Cài đặt (Settings) → Ứng dụng và trình kết nối (Apps & Connectors) → Nâng cao (Advanced, Developer mode); nếu menu khác, hãy tìm chữ “Connectors” hoặc “Apps”.",
       },
@@ -356,7 +357,7 @@ const T: Record<Lang, Strings> = {
           "Mở <b>gemini.google.com</b>, vào <b>Trình kết nối</b> (Connectors).<span class=\"ok\">Bạn thấy danh sách trình kết nối.</span>",
           "Bấm <b>+ Tùy chỉnh</b> (+ Custom).<span class=\"ok\">Một ô để dán link hiện ra.</span>",
           "Dán đường link, bấm <b>Tiếp</b> (Next), tích ô đồng ý thông báo của Google rồi bấm <b>Kết nối</b> (Connect).<span class=\"ok\">Trang đăng nhập WebCake mở ra.</span>",
-          "<b>Đăng nhập WebCake</b> rồi bấm <b>Cho phép</b> (Allow).<span class=\"ok\">WebCake Landing hiện đã kết nối trong Gemini. Xong!</span>",
+          "<b>Đăng nhập WebCake</b> rồi bấm <b>Kết nối</b> (Connect).<span class=\"ok\">WebCake Landing hiện đã kết nối trong Gemini. Xong!</span>",
         ],
         note: "<strong>⚠ Lưu ý:</strong> Google hiện chỉ mở mục này cho một số tài khoản cá nhân ở một số nước. Nếu bạn không thấy nút “+ Custom”, hãy dùng Claude hoặc ChatGPT.<br>Dùng Gemini CLI? Chạy <code class=\"inl\">gemini mcp add --transport http webcake-landing {ENDPOINT}</code> rồi gõ <code class=\"inl\">/mcp auth webcake-landing</code>.",
       },
@@ -368,7 +369,7 @@ const T: Record<Lang, Strings> = {
           "Mở cửa sổ gõ lệnh (Terminal), <b>dán dòng này</b> rồi nhấn Enter:<pre>claude mcp add --transport http webcake-landing {ENDPOINT}</pre><span class=\"ok\">Máy báo đã thêm webcake-landing.</span>",
           "Mở Claude Code, gõ <code class=\"inl\">/mcp</code> rồi nhấn Enter.<span class=\"ok\">Bạn thấy webcake-landing trong danh sách.</span>",
           "Chọn <b>webcake-landing</b>, rồi chọn <b>Authenticate</b> (Kết nối).<span class=\"ok\">Trình duyệt mở trang đăng nhập WebCake.</span>",
-          "<b>Đăng nhập WebCake</b> rồi bấm <b>Cho phép</b> (Allow).<span class=\"ok\">Quay lại Claude Code, webcake-landing đã kết nối. Xong!</span>",
+          "<b>Đăng nhập WebCake</b> rồi bấm <b>Kết nối</b> (Connect).<span class=\"ok\">Quay lại Claude Code, webcake-landing đã kết nối. Xong!</span>",
         ],
         note: "Không thấy mục đó? Gõ lệnh <code class=\"inl\">claude mcp login webcake-landing</code> trong Terminal, trình duyệt cũng sẽ mở trang đăng nhập.",
       },
@@ -379,7 +380,7 @@ const T: Record<Lang, Strings> = {
         steps: [
           "<b>Mở file cài đặt kết nối</b> của app và dán đoạn của app bạn dùng, rồi lưu file.<br><b>Cursor</b> — file <code class=\"inl\">.cursor/mcp.json</code>:<pre>{\n  \"mcpServers\": {\n    \"webcake-landing\": { \"url\": \"{ENDPOINT}\" }\n  }\n}</pre><b>VS Code</b> — file <code class=\"inl\">.vscode/mcp.json</code>:<pre>{\n  \"servers\": {\n    \"webcake-landing\": { \"type\": \"http\", \"url\": \"{ENDPOINT}\" }\n  }\n}</pre><b>Windsurf</b> — file <code class=\"inl\">~/.codeium/windsurf/mcp_config.json</code>:<pre>{\n  \"mcpServers\": {\n    \"webcake-landing\": { \"serverUrl\": \"{ENDPOINT}\" }\n  }\n}</pre><span class=\"ok\">File đã lưu, không báo lỗi.</span>",
           "<b>Mở lại app</b> (hoặc tải lại cửa sổ).<span class=\"ok\">Cạnh webcake-landing có nút Kết nối hoặc “Needs login”.</span>",
-          "<b>Bấm nút đó</b>, đăng nhập WebCake rồi bấm <b>Cho phép</b> (Allow).<span class=\"ok\">webcake-landing chuyển sang đã kết nối. Xong!</span>",
+          "<b>Bấm nút đó</b>, đăng nhập WebCake rồi bấm <b>Kết nối</b> (Connect).<span class=\"ok\">webcake-landing chuyển sang đã kết nối. Xong!</span>",
         ],
       },
       {
@@ -389,7 +390,7 @@ const T: Record<Lang, Strings> = {
         steps: [
           "<b>Copy đường link kết nối</b> bằng nút bên dưới.{URLBOX}<span class=\"ok\">Thấy chữ “Đã copy” là được.</span>",
           "Trong cài đặt của app, <b>tìm mục thêm kết nối</b> (thường tên là MCP, Connectors hoặc Tools) và dán đường link vào.<span class=\"ok\">webcake-landing có trong danh sách.</span>",
-          "<b>Bấm nút Kết nối</b> (Connect / Login), đăng nhập WebCake rồi bấm <b>Cho phép</b>.<span class=\"ok\">App báo đã kết nối. Xong!</span>",
+          "<b>Bấm nút Kết nối</b> (Connect / Login), đăng nhập WebCake rồi bấm <b>Kết nối</b>.<span class=\"ok\">App báo đã kết nối. Xong!</span>",
         ],
         note: "App không có nút Kết nối? Dùng cách nâng cao ở cuối mục này.",
       },
@@ -547,11 +548,11 @@ const T: Record<Lang, Strings> = {
         h: "Claude on the web (claude.ai) or the Claude desktop app",
         steps: [
           "<b>Copy the connection link</b> with the button below.{URLBOX}<span class=\"ok\">You see “Copied”.</span>",
-          "<b>Open Claude</b> and go to <b>Settings</b> → <b>Connectors</b>.<span class=\"ok\">You see the list of connectors.</span>",
-          "Click <b>Add custom connector</b>.<span class=\"ok\">A small form opens.</span>",
-          "Type the name <b>WebCake Landing</b>, paste the link into the URL box, then click <b>Add</b>.<span class=\"ok\">WebCake Landing is in the list.</span>",
-          "Click “Connect” next to WebCake Landing.<span class=\"ok\">The WebCake sign-in page opens.</span>",
-          "<b>Sign in to WebCake</b> and click <b>Allow</b>.<span class=\"ok\">Back in Claude, WebCake Landing shows as connected. Done!</span>",
+          "Open <b>claude.ai</b> and click <b>Plugins</b> in the left sidebar.<span class=\"ok\">You see the Plugins page.</span>",
+          "Click <b>Add</b> (top right), then choose <b>Add custom connector</b>.<span class=\"ok\">A small form opens.</span>",
+          "Paste the link into <b>Server URL</b> and click <b>Continue</b>.<span class=\"ok\">The form moves on to the name.</span>",
+          "In <b>Name</b> type a name, e.g. <b>WebCake Landing</b>. “Sign-in method” is already OAuth; leave it. Click <b>Add</b>.<span class=\"ok\">The WebCake page opens by itself.</span>",
+          "On the WebCake page, click “Connect”. Not signed in to WebCake yet? Sign in first.<span class=\"ok\">You see “Connected to …” and WebCake is under Plugins → Your plugins. Done!</span>",
         ],
         note: "On a Claude Team or Enterprise plan? An owner adds this connector once; after that you only press Connect.",
       },
@@ -561,10 +562,11 @@ const T: Record<Lang, Strings> = {
         h: "ChatGPT on the web (chatgpt.com)",
         steps: [
           "<b>Copy the connection link</b> with the button below.{URLBOX}<span class=\"ok\">You see “Copied”.</span>",
-          "Open ChatGPT <b>in your browser</b> and go to <b>chatgpt.com/plugins</b> (Plugins).<span class=\"ok\">You see the list of plugins.</span>",
-          "Click <b>+</b> and choose <b>Add custom MCP server</b>.<span class=\"ok\">A small form opens.</span>",
-          "Type the name <b>WebCake Landing</b>, paste the link, and pick <b>OAuth</b> as the sign-in type.<span class=\"ok\">All fields are filled in.</span>",
-          "Click <b>Connect</b>, sign in to WebCake and click <b>Allow</b>.<span class=\"ok\">WebCake Landing is in your plugin list; use it in any chat. Done!</span>",
+          "Open ChatGPT <b>in your browser</b> (chatgpt.com) and go to <b>Plugins</b>.<span class=\"ok\">You see the list of plugins.</span>",
+          "Click <b>Add</b>, then choose <b>Add custom MCP server</b>.<span class=\"ok\">A small form opens.</span>",
+          "Type <b>WebCake Landing</b> as the name, paste the link as the connection URL, and pick <b>OAuth</b> for authentication.<span class=\"ok\">All fields are filled in.</span>",
+          "Tick the box saying you understand and want to continue, then click <b>Create as plugin</b>.<span class=\"ok\">A “Continue to WebCake …” button appears.</span>",
+          "Click <b>Continue to WebCake …</b>, then click <b>Connect</b> on the WebCake page (sign in first if asked).<span class=\"ok\">WebCake Landing is listed under your personal plugins. Done!</span>",
         ],
         note: "<strong>Note:</strong> this works on the web only, not in the phone app. Older ChatGPT versions keep it under Settings → Apps & Connectors → Advanced (Developer mode); if your menu differs, look for “Connectors” or “Apps”.",
       },
@@ -577,7 +579,7 @@ const T: Record<Lang, Strings> = {
           "Open <b>gemini.google.com</b> and go to <b>Connectors</b>.<span class=\"ok\">You see the list of connectors.</span>",
           "Click <b>+ Custom</b>.<span class=\"ok\">A box for the link appears.</span>",
           "Paste the link, click <b>Next</b>, tick the box to accept Google's notice, then click <b>Connect</b>.<span class=\"ok\">The WebCake sign-in page opens.</span>",
-          "<b>Sign in to WebCake</b> and click <b>Allow</b>.<span class=\"ok\">WebCake Landing shows as connected in Gemini. Done!</span>",
+          "<b>Sign in to WebCake</b> and click <b>Connect</b>.<span class=\"ok\">WebCake Landing shows as connected in Gemini. Done!</span>",
         ],
         note: "<strong>⚠ Note:</strong> Google currently offers this only to some personal accounts in some countries. If you don't see “+ Custom”, use Claude or ChatGPT instead.<br>Using Gemini CLI? Run <code class=\"inl\">gemini mcp add --transport http webcake-landing {ENDPOINT}</code>, then type <code class=\"inl\">/mcp auth webcake-landing</code>.",
       },
@@ -589,7 +591,7 @@ const T: Record<Lang, Strings> = {
           "Open a terminal, <b>paste this line</b> and press Enter:<pre>claude mcp add --transport http webcake-landing {ENDPOINT}</pre><span class=\"ok\">It says webcake-landing was added.</span>",
           "Start Claude Code, type <code class=\"inl\">/mcp</code> and press Enter.<span class=\"ok\">You see webcake-landing in the list.</span>",
           "Pick <b>webcake-landing</b>, then choose <b>Authenticate</b>.<span class=\"ok\">Your browser opens the WebCake sign-in page.</span>",
-          "<b>Sign in to WebCake</b> and click <b>Allow</b>.<span class=\"ok\">Back in Claude Code, webcake-landing is connected. Done!</span>",
+          "<b>Sign in to WebCake</b> and click <b>Connect</b>.<span class=\"ok\">Back in Claude Code, webcake-landing is connected. Done!</span>",
         ],
         note: "Don't see that option? Run <code class=\"inl\">claude mcp login webcake-landing</code> in a terminal; it opens the same sign-in page.",
       },
@@ -600,7 +602,7 @@ const T: Record<Lang, Strings> = {
         steps: [
           "<b>Open the app's connection settings file</b>, paste the block for your app and save.<br><b>Cursor</b> — <code class=\"inl\">.cursor/mcp.json</code>:<pre>{\n  \"mcpServers\": {\n    \"webcake-landing\": { \"url\": \"{ENDPOINT}\" }\n  }\n}</pre><b>VS Code</b> — <code class=\"inl\">.vscode/mcp.json</code>:<pre>{\n  \"servers\": {\n    \"webcake-landing\": { \"type\": \"http\", \"url\": \"{ENDPOINT}\" }\n  }\n}</pre><b>Windsurf</b> — <code class=\"inl\">~/.codeium/windsurf/mcp_config.json</code>:<pre>{\n  \"mcpServers\": {\n    \"webcake-landing\": { \"serverUrl\": \"{ENDPOINT}\" }\n  }\n}</pre><span class=\"ok\">The file saves with no error.</span>",
           "<b>Reopen the app</b> (or reload the window).<span class=\"ok\">webcake-landing shows a Connect or “Needs login” button.</span>",
-          "<b>Press that button</b>, sign in to WebCake and click <b>Allow</b>.<span class=\"ok\">webcake-landing turns connected. Done!</span>",
+          "<b>Press that button</b>, sign in to WebCake and click <b>Connect</b>.<span class=\"ok\">webcake-landing turns connected. Done!</span>",
         ],
       },
       {
@@ -610,7 +612,7 @@ const T: Record<Lang, Strings> = {
         steps: [
           "<b>Copy the connection link</b> with the button below.{URLBOX}<span class=\"ok\">You see “Copied”.</span>",
           "In the app's settings, <b>find where you add a connection</b> (often called MCP, Connectors or Tools) and paste the link.<span class=\"ok\">webcake-landing is in the list.</span>",
-          "<b>Press Connect</b> (or Login), sign in to WebCake and click <b>Allow</b>.<span class=\"ok\">The app says it's connected. Done!</span>",
+          "<b>Press Connect</b> (or Login), sign in to WebCake and click <b>Connect</b>.<span class=\"ok\">The app says it's connected. Done!</span>",
         ],
         note: "No Connect button in your app? Use the advanced way at the end of this section.",
       },
@@ -821,13 +823,13 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
 <style>
   /* Light defaults. Dark applies via OS preference OR a forced [data-theme="dark"]
      (the toggle); [data-theme="light"] forces light even on a dark OS. */
-  :root{--g:#1DB954;--g7:#178f43;--ink:#11231b;--mut:#5e6d65;--bg:#f5f9f7;--card:#ffffff;
+  :root{--g:#1DB954;--g7:#178f43;--ink:#11231b;--mut:#5e6d65;--bg:#f7f8f7;--card:#ffffff;
     --line:rgba(16,40,30,.09);--shadow:0 1px 2px rgba(16,40,30,.05),0 6px 20px -12px rgba(16,40,30,.18);--code:#0e1714;
-    --ic-fg:#178f43;--btn-hover:#178f43;--navbg:rgba(245,249,247,.82)}
-  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8f0ec;--mut:#9aaba2;--bg:#0b110e;--card:#141b17;
-    --line:rgba(255,255,255,.07);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -14px rgba(0,0,0,.7);--code:#070f0b;--g7:#5ee08a;--ic-fg:#6fe79a;--btn-hover:#21c264;--navbg:rgba(11,17,14,.82)}}
-  :root[data-theme="dark"]{--ink:#e8f0ec;--mut:#9aaba2;--bg:#0b110e;--card:#141b17;
-    --line:rgba(255,255,255,.07);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -14px rgba(0,0,0,.7);--code:#070f0b;--g7:#5ee08a;--ic-fg:#6fe79a;--btn-hover:#21c264;--navbg:rgba(11,17,14,.82)}
+    --ic-fg:#178f43;--btn-hover:#178f43;--navbg:var(--bg)}
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e8f0ec;--mut:#9aaba2;--bg:#0f1412;--card:#161b18;
+    --line:rgba(255,255,255,.07);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -14px rgba(0,0,0,.7);--code:#070f0b;--g7:#5ee08a;--ic-fg:#6fe79a;--btn-hover:#21c264;--navbg:var(--bg)}}
+  :root[data-theme="dark"]{--ink:#e8f0ec;--mut:#9aaba2;--bg:#0f1412;--card:#161b18;
+    --line:rgba(255,255,255,.07);--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -14px rgba(0,0,0,.7);--code:#070f0b;--g7:#5ee08a;--ic-fg:#6fe79a;--btn-hover:#21c264;--navbg:var(--bg)}
   *{box-sizing:border-box}
   /* Smooth scrolling only AFTER first load — applied globally it makes the
      browser *animate* scroll-position restoration on reload, which reads as a
@@ -836,13 +838,6 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
   html.smooth{scroll-behavior:smooth}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
     background:var(--bg);line-height:1.62;overflow-x:hidden}
-  /* Subtle background tint — one faint, slow accent glow */
-  .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-  .blobs b{position:absolute;border-radius:50%;filter:blur(90px);opacity:.16;will-change:transform}
-  .blobs b:nth-child(1){width:560px;height:560px;right:-160px;top:-180px;background:radial-gradient(circle,#1DB954,transparent 70%);animation:drift1 40s ease-in-out infinite}
-  .blobs b:nth-child(2){width:440px;height:440px;left:-160px;bottom:-160px;background:radial-gradient(circle,#16b89a,transparent 70%);animation:drift2 48s ease-in-out infinite}
-  @keyframes drift1{50%{transform:translate(-50px,60px)}}
-  @keyframes drift2{50%{transform:translate(40px,-50px)}}
   .wrap{max-width:900px;margin:0 auto;padding:48px 20px 72px}
   a{color:inherit}
   .i{width:1.1em;height:1.1em;flex:0 0 auto;vertical-align:-.15em}
@@ -865,9 +860,6 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
   .sub{color:var(--mut);margin:3px 0 0;font-size:.98rem}
   .lead{font-size:1.16rem;margin:20px 0 18px;max-width:60ch}
   .lead b{color:var(--ink)}
-  .grad{background:linear-gradient(95deg,#1DB954,#16b89a 60%,#37d979);-webkit-background-clip:text;background-clip:text;color:transparent;
-    background-size:200% auto;animation:shim 7s linear infinite}
-  @keyframes shim{to{background-position:200% center}}
   .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:.82rem;font-weight:600;
     color:var(--g7);background:rgba(29,185,84,.10);border:1px solid var(--line)}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(29,185,84,.5);animation:pulse 2s infinite}
@@ -946,7 +938,7 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
      reader can jump to any section; horizontally scrollable on narrow screens. */
   .nav{position:sticky;top:0;z-index:60;display:flex;gap:6px;align-items:center;overflow-x:auto;
     margin:18px -20px 6px;padding:9px 20px;background:var(--navbg);border-bottom:1px solid var(--line);
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);scrollbar-width:none}
+    scrollbar-width:none}
   .nav::-webkit-scrollbar{display:none}
   .nav a{flex:0 0 auto;font-size:.84rem;font-weight:600;color:var(--mut);text-decoration:none;
     padding:7px 13px;border-radius:999px;white-space:nowrap;transition:color .15s ease,background .15s ease}
@@ -1035,26 +1027,12 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
     .langsw{padding:6px 10px}
     .uses li,.feat li{padding:14px}
   }
-  @media(prefers-reduced-motion:no-preference){
-    /* One-shot reveal: JS adds .in the first time an element scrolls into view and
-       never removes it. Gated on .js so content is always visible without
-       JavaScript. We deliberately DON'T use a scroll-driven (animation-timeline)
-       reveal here — that ties opacity to scroll position and fades content back
-       out when you scroll up, which reads as the page flickering. */
-    .js .reveal{opacity:0;transform:translateY(24px);
-      transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
-    .js .reveal.in{opacity:1;transform:none}
-    .hero-in{animation:rise2 .8s cubic-bezier(.2,.7,.2,1) both}
-    @keyframes rise2{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-  }
 ${GLASS_CSS}
   /* ── Accessibility layer (WCAG 2.2 AAA where practical). Comes after GLASS_CSS
      so it wins. Contrast pairs are checked: text >= 7:1 in both themes, so the
      bright brand green is decoration only; text, links and filled buttons use a
-     darker (light theme) or lighter (dark theme) shade. Glass gets a solid
-     backing so the blur/3D never sits under text. */
-  :root{--g7:#0a5a28;--ic-fg:#0a5a28;--btn-a:#0a5a28;--btn-b:#0a5a28;--on-g:#fff;--focus:#0d1c15;
-    --glass:var(--card);--glass-strong:var(--card)}
+     darker (light theme) or lighter (dark theme) shade. Cards are solid. */
+  :root{--g7:#0a5a28;--ic-fg:#0a5a28;--btn-a:#0a5a28;--btn-b:#0a5a28;--on-g:#fff;--focus:#0d1c15}
   @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--g7:#6fe79a;--ic-fg:#6fe79a;--btn-a:#4ade80;--btn-b:#4ade80;--on-g:#04241a;--focus:#fff}}
   :root[data-theme="dark"]{--g7:#6fe79a;--ic-fg:#6fe79a;--btn-a:#4ade80;--btn-b:#4ade80;--on-g:#04241a;--focus:#fff}
   html{font-size:17px}
@@ -1063,7 +1041,7 @@ ${GLASS_CSS}
   .lead,.card p,.uses span,.steps .body,details p,.msub,.flow-cap,.note,.cl .t,.sc-dw p,.feat li,.trouble li{font-size:1rem;line-height:1.6}
   .sub,.uses b,.card h3{font-size:1.05rem}
   .cl .date,.sc-tag small{font-size:.88rem}
-  .grad{background:none;color:var(--g7);-webkit-text-fill-color:currentColor;animation:none}
+  .grad{color:var(--ink);text-decoration:underline 3px var(--g);text-underline-offset:.2em;text-decoration-skip-ink:none}
   html :is(a,button,summary,input,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
   main:focus{outline:none}
   .picker>input:focus-visible+label{outline:3px solid var(--focus);outline-offset:3px}
@@ -1118,7 +1096,7 @@ ${GLASS_CSS}
   /* Reduced motion: no 3D scene, no animation; the scene's steps become a plain list. */
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-    .js .sc.on .sc-stage,.blobs{display:none}
+    .js .sc.on .sc-stage{display:none}
     .js .sc.on .sc-panel{position:static;width:auto;margin-top:0}
     .js .sc.on li:not(.cur) .sc-dw{grid-template-rows:1fr}
     .js .sc.on .sc-ctl{display:none}
@@ -1126,10 +1104,9 @@ ${GLASS_CSS}
 </style></head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
-<div class="blobs"><b></b><b></b><b></b></div>
 <div class="wrap">
 
-  <header class="hero-in">
+  <header>
     <span class="logo">${ICON_SVG}</span>
     <div class="hgrow">
       <h1>Webcake Landing MCP</h1>
@@ -1141,13 +1118,13 @@ ${GLASS_CSS}
     </div>
   </header>
 
-  <p class="hero-in" style="display:flex;gap:9px;flex-wrap:wrap"><span class="pill"><span class="dot"></span> ${t.running}</span>${
+  <p style="display:flex;gap:9px;flex-wrap:wrap"><span class="pill"><span class="dot"></span> ${t.running}</span>${
     CHANGELOG[0] ? `<span class="pill">v${CHANGELOG[0].v}</span>` : ""
   }</p>
 
-  <p class="lead hero-in">${t.leadPre}<b class="grad">${t.leadGrad}</b>${t.leadPost}</p>
+  <p class="lead">${t.leadPre}<b class="grad">${t.leadGrad}</b>${t.leadPost}</p>
 
-  <div class="cta-row hero-in">
+  <div class="cta-row">
     <a class="btn" href="#connect">${icon("rocket")} ${t.ctaStart}</a>
     <a class="btn ghost" href="${GITHUB_URL}">${icon("star")} ${t.ctaStar}</a>
   </div>
@@ -1157,48 +1134,48 @@ ${GLASS_CSS}
   </nav>
 
   <main id="main" tabindex="-1">
-  <h2 id="flow" class="reveal">${t.flowH2}</h2>
+  <h2 id="flow">${t.flowH2}</h2>
   ${sceneHtml(L)}
 
-  <h2 class="reveal">${t.howH2}</h2>
+  <h2>${t.howH2}</h2>
   <div class="grid">
     ${t.how
       .map(
         (h) =>
-          `<div class="glass card reveal">${tile(h.icon)}<h3>${h.t}</h3><p>${h.d}</p></div>`,
+          `<div class="glass card">${tile(h.icon)}<h3>${h.t}</h3><p>${h.d}</p></div>`,
       )
       .join("\n    ")}
   </div>
 
-  <h2 id="build" class="reveal">${t.buildH2}</h2>
+  <h2 id="build">${t.buildH2}</h2>
   <ul class="uses">
     ${t.uses
       .map(
         (u) =>
-          `<li class="glass reveal">${tile(u.icon)}<div><b>${u.t}</b><span>${u.e}</span></div></li>`,
+          `<li class="glass">${tile(u.icon)}<div><b>${u.t}</b><span>${u.e}</span></div></li>`,
       )
       .join("\n    ")}
   </ul>
 
-  <h2 id="clone" class="reveal">${t.cloneH2}</h2>
-  <p class="flow-cap reveal" style="margin-bottom:16px">${t.cloneSub}</p>
+  <h2 id="clone">${t.cloneH2}</h2>
+  <p class="flow-cap" style="margin-bottom:16px">${t.cloneSub}</p>
   <div class="grid">
     ${t.clone
       .map(
         (c) =>
-          `<div class="glass card reveal">${tile(c.icon)}<h3>${c.t}</h3><p>${c.d}</p></div>`,
+          `<div class="glass card">${tile(c.icon)}<h3>${c.t}</h3><p>${c.d}</p></div>`,
       )
       .join("\n    ")}
   </div>
-  <p class="flow-cap reveal">${t.cloneCap}</p>
+  <p class="flow-cap">${t.cloneCap}</p>
 
-  <h2 id="connect" class="reveal">${t.connectH2}</h2>
+  <h2 id="connect">${t.connectH2}</h2>
   <div id="guide-video">${guideVideoHtml(lang)}</div>
-  <p class="flow-cap reveal">${t.connectSub}</p>
+  <p class="flow-cap">${t.connectSub}</p>
 
   <!-- App picker: native radios + :checked, so it works without JS (first panel
        shown by default) and by keyboard (Tab into the group, arrows to switch). -->
-  <fieldset class="picker reveal">
+  <fieldset class="picker">
     <legend>${t.pickQ}</legend>
     ${t.apps.map((a, i) => `<input type="radio" name="app" id="app-${a.id}"${i === 0 ? " checked" : ""}><label for="app-${a.id}">${a.tab}</label>`).join("\n    ")}
     ${t.apps
@@ -1213,26 +1190,26 @@ ${GLASS_CSS}
       .join("\n    ")}
   </fieldset>
 
-  <div class="glass card method reveal">
+  <div class="glass card method">
     <h3>${t.troubleH}</h3>
     <ul class="trouble">
       ${t.trouble.map((x) => `<li>${x}</li>`).join("\n      ")}
     </ul>
   </div>
 
-  <details class="glass reveal adv">
+  <details class="glass adv">
     <summary>${t.advSummary}</summary>
     <ol class="steps">
       ${steps(t.advSteps.map(fill))}
     </ol>
   </details>
 
-  <h2 id="video" class="reveal">${t.videoH2}</h2>
-  <p class="flow-cap reveal" style="margin-bottom:16px">${t.videoSub}</p>
+  <h2 id="video">${t.videoH2}</h2>
+  <p class="flow-cap" style="margin-bottom:16px">${t.videoSub}</p>
   <div class="grid">
     ${VIDEO_GUIDES.map(
       (v) =>
-        `<div class="glass card vid reveal"><div class="vid-head">${tile(v.icon)}<h3>${v.app}</h3></div>${
+        `<div class="glass card vid"><div class="vid-head">${tile(v.icon)}<h3>${v.app}</h3></div>${
           v.youtube
             ? `<button type="button" class="vid-play" data-yt="${v.youtube}" data-title="${v.app} — ${t.videoCta}" aria-label="${v.app} — ${t.videoCta}"><img src="https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg" alt="" loading="lazy"><span class="pbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>`
             : `<div class="vid-soon">${icon("clock")}<span>${t.videoSoon}</span></div>`
@@ -1240,20 +1217,20 @@ ${GLASS_CSS}
     ).join("\n    ")}
   </div>
 
-  <h2 class="reveal">${t.afterH2}</h2>
+  <h2>${t.afterH2}</h2>
   <ul class="feat">
     ${t.examples
       .map(
         (e) =>
-          `<li class="glass reveal">${tile(e.icon)} <span>${e.t}</span></li>`,
+          `<li class="glass">${tile(e.icon)} <span>${e.t}</span></li>`,
       )
       .join("\n    ")}
   </ul>
 
   ${
     CHANGELOG.length
-      ? `<h2 class="reveal">${t.newH2}</h2>
-  <div class="glass cl-wrap reveal">
+      ? `<h2>${t.newH2}</h2>
+  <div class="glass cl-wrap">
     <ul class="cl">
       ${CHANGELOG.map(
         (c, i) =>
@@ -1267,10 +1244,10 @@ ${GLASS_CSS}
       : ""
   }
 
-  <h2 id="faq" class="reveal">${t.faqH2}</h2>
-  ${faq.map((f) => `<details class="glass reveal"><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n  ")}
+  <h2 id="faq">${t.faqH2}</h2>
+  ${faq.map((f) => `<details class="glass"><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n  ")}
 
-  <div class="glass star reveal">
+  <div class="glass star">
     <h2>${icon("star")} ${t.starH2}</h2>
     <p>${t.starP}</p>
     <a class="btn" href="${GITHUB_URL}">${icon("github")} ${t.starBtn}</a>
@@ -1325,7 +1302,7 @@ ${GLASS_CSS}
 
   // Restore scroll position exactly across reloads. Native scroll restoration is
   // disabled (see head script); the browser's own restore drifts a little each
-  // reload as the reveal/hero animations settle. We persist the exact offset per
+  // reload as layout settles. We persist the exact offset per
   // URL and re-apply it now (DOM is fully parsed — this script is at body end, the
   // page has no async images, so layout height is already final → no drift).
   var SKEY='wc-scroll:'+location.pathname+location.search;
@@ -1334,19 +1311,6 @@ ${GLASS_CSS}
   window.addEventListener('beforeunload',saveScroll);
   window.addEventListener('pagehide',saveScroll);
 
-  // One-shot reveal-on-scroll. Each .reveal fades in once when it enters the
-  // viewport and then keeps its class forever — replacing the old scroll-driven
-  // CSS reveal that re-ran (and flickered) when scrolling back up. Falls back to
-  // showing everything if IntersectionObserver is missing.
-  var reveals=[].slice.call(document.querySelectorAll('.reveal'));
-  if(window.IntersectionObserver&&reveals.length){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
-    },{rootMargin:'0px 0px -8% 0px'});
-    reveals.forEach(function(el){io.observe(el);});
-  }else{
-    reveals.forEach(function(el){el.classList.add('in');});
-  }
 
   // Enable smooth scrolling only after the browser has restored scroll position
   // on (re)load — applying it globally animates that restore into a jerky scroll.

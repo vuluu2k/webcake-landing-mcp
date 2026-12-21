@@ -1,0 +1,169 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:04.767
+Hi there! Today I'll show you how to
+connect WebCake to your AI assistant.
+
+2
+00:00:05.217 --> 00:00:08.108
+All you need is one link. No codes at all.
+
+3
+00:00:08.558 --> 00:00:11.989
+First, press the Copy button next to this link.
+
+4
+00:00:12.939 --> 00:00:18.029
+Option one is Claude. The web and
+the desktop app work the same way.
+
+5
+00:00:18.479 --> 00:00:22.095
+In Claude, click Plugins in the left sidebar.
+
+6
+00:00:22.545 --> 00:00:26.267
+Click Add, then choose Add custom connector.
+
+7
+00:00:26.717 --> 00:00:32.353
+Paste the link into the Server
+URL box, then click Continue.
+
+8
+00:00:32.803 --> 00:00:35.609
+Give it a name that's easy
+to remember, then click Add.
+
+9
+00:00:36.670 --> 00:00:39.980
+The WebCake page opens. Click Connect.
+
+10
+00:00:40.430 --> 00:00:43.267
+Claude says it's connected. That's it!
+
+11
+00:00:43.717 --> 00:00:47.983
+Click Show all and you'll see
+WebCake in your list of plugins.
+
+12
+00:00:52.217 --> 00:00:58.531
+Option two is ChatGPT. Use it in a computer
+browser; the phone app can't do this yet.
+
+13
+00:00:58.981 --> 00:01:03.868
+Open ChatGPT's Plugins page, then
+press the Add button at the top.
+
+14
+00:01:04.318 --> 00:01:06.967
+Choose Add custom MCP server.
+
+15
+00:01:07.417 --> 00:01:10.491
+In the Name box, type a name
+that's easy to remember.
+
+16
+00:01:10.941 --> 00:01:13.842
+Then paste the link into the Connection box.
+
+17
+00:01:14.292 --> 00:01:16.874
+Leave Authentication set to OAuth.
+
+18
+00:01:17.324 --> 00:01:20.348
+Tick “I understand and want to continue”.
+
+19
+00:01:20.798 --> 00:01:23.569
+Then press Create as plugin.
+
+20
+00:01:24.019 --> 00:01:26.280
+Press Continue to open the WebCake page.
+
+21
+00:01:26.730 --> 00:01:30.082
+The WebCake page appears. Just press Connect.
+
+22
+00:01:30.532 --> 00:01:33.889
+Done! WebCake is now under Personal.
+
+23
+00:01:34.339 --> 00:01:37.416
+Click it to see the plugin's
+page. It's ready to use.
+
+24
+00:01:38.266 --> 00:01:43.597
+Option three is Gemini. For now,
+only some accounts have this option.
+
+25
+00:01:44.047 --> 00:01:48.058
+If you don't see the Custom button,
+use Claude or ChatGPT instead.
+
+26
+00:01:49.008 --> 00:01:54.630
+In Gemini, go to Customize, choose
+Connectors, then press Custom.
+
+27
+00:01:55.080 --> 00:01:57.176
+Paste the link.
+
+28
+00:01:57.680 --> 00:01:58.946
+Press Next.
+
+29
+00:02:00.280 --> 00:02:02.968
+Tick the box to accept the notice from Google.
+
+30
+00:02:03.418 --> 00:02:08.508
+Then press Connect. When the WebCake window
+opens, press Connect there and you're done.
+
+31
+00:02:09.358 --> 00:02:13.719
+If you use Claude Code in the
+Terminal, it takes just one command.
+
+32
+00:02:14.169 --> 00:02:16.982
+Paste this command, then press Enter.
+
+33
+00:02:17.432 --> 00:02:21.777
+Start Claude Code, then type slash MCP.
+
+34
+00:02:22.227 --> 00:02:25.080
+Pick the WebCake line, then choose Authenticate.
+
+35
+00:02:25.530 --> 00:02:28.883
+The browser opens the WebCake page. Press Connect.
+
+36
+00:02:29.333 --> 00:02:32.764
+Back in the Terminal, you'll see it's connected.
+
+37
+00:02:33.614 --> 00:02:38.038
+All done! Now try asking your
+assistant: List my pages.
+
+38
+00:02:38.488 --> 00:02:43.426
+If the assistant asks to use the
+tools, press Allow. Have fun!
