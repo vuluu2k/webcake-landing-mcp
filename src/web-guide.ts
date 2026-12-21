@@ -25,24 +25,13 @@
  * nears the viewport (see web-guide-scene.ts).
  */
 import { readFileSync } from "node:fs";
-import { GLASS_CSS, SCENE_JS, sceneHtml } from "./web-guide-scene.js";
+import { GLASS_CSS } from "./web-guide-scene.js";
 import { guideVideoHtml } from "./guide-video.js";
 import { ICON_SVG } from "./branding.js";
 
 const GITHUB_URL = "https://github.com/vuluu2k/webcake-landing-mcp";
 const NPM_URL = "https://www.npmjs.com/package/webcake-landing-mcp";
 const DOCS_URL = `${GITHUB_URL}#readme`;
-
-// Per-app video walkthroughs for connecting the MCP, rendered as cards in the
-// guide — each card embeds the YouTube video in a 16:9 iframe. `youtube` is the
-// video ID (privacy-friendly youtube-nocookie embed). Claude has a recorded
-// walkthrough; Codex/Antigravity are placeholders (empty `youtube` → a matching
-// "coming soon" card) until their videos are published — just fill in the ID.
-const VIDEO_GUIDES: Array<{ app: string; icon: string; youtube: string }> = [
-  { app: "Claude", icon: "brain", youtube: "NY-YMbSnlOE" },
-  { app: "Codex", icon: "terminal", youtube: "" },
-  { app: "Antigravity", icon: "rocket", youtube: "" },
-];
 
 export type Lang = "vi" | "en";
 export const LANGS: Lang[] = ["vi", "en"];
@@ -104,9 +93,6 @@ const ICONS: Record<string, string> = {
 };
 function icon(name: string): string {
   return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ""}</svg>`;
-}
-function tile(name: string): string {
-  return `<span class="ic">${icon(name)}</span>`;
 }
 
 // ── i18n: per-language SEO metadata ───────────────────────────────────────────
@@ -204,6 +190,11 @@ type Strings = {
   urlLabel: string;
   apps: Array<{ id: string; tab: string; h: string; steps: string[]; note?: string }>;
   troubleH: string;
+  methodQ: string;
+  methods: [string, string];
+  npxH: string;
+  fbar: string;
+  fcells: Array<{ t: string; l: [string, string, string]; tools: string }>;
   trouble: string[];
   advSummary: string;
   advSteps: string[];
@@ -238,7 +229,7 @@ const T: Record<Lang, Strings> = {
     leadGrad: "lưu thẳng vào tài khoản Webcake",
     leadPost:
       " của bạn. Không cần kéo thả, không cần cài đặt phức tạp — kết nối một lần là xong.",
-    ctaStart: "Bắt đầu kết nối",
+    ctaStart: "Bắt đầu ngay",
     ctaStar: "Tặng sao trên GitHub",
     flowH2: "Mọi thứ diễn ra thế nào",
     howH2: "Vì sao bạn không cần biết kỹ thuật",
@@ -396,6 +387,16 @@ const T: Record<Lang, Strings> = {
       },
     ],
     troubleH: "Không thấy nút Kết nối?",
+    methodQ: "Chọn cách kết nối",
+    methods: ["Kết nối bằng đường link (dễ nhất)", "Cài bằng lệnh npx (máy có Node.js)"],
+    npxH: "Cài bằng lệnh npx",
+    fbar: "Phân loại tác vụ · Webcake Landing MCP",
+    fcells: [
+      { t: "Dựng landing page", l: ["Mô tả ý tưởng hoặc gửi brief", "→ Bố cục, section, phần tử", "→ Đẹp trên cả máy tính và điện thoại"], tools: "new_page_skeleton · add_section · layout · new_element" },
+      { t: "Sao chép trang có sẵn", l: ["Dán link hoặc mã HTML", "→ Chụp từng phần, dựng lại trên Webcake", "→ So độ giống với bản gốc"], tools: "clone_page · ingest_url · ingest_html · review_clone" },
+      { t: "Hình ảnh & nội dung", l: ["Tìm ảnh, tải ảnh lên", "→ Icon, chữ tiếng Việt có dấu chuẩn", "→ Sửa nhanh từng chỗ"], tools: "search_images · upload_images · get_icon_svg · patch_page" },
+      { t: "Kiểm tra & xuất bản", l: ["Xem trước ảnh chụp trang", "→ Kiểm lỗi trước khi lưu", "→ Xuất bản một bước"], tools: "render_preview · validate_page · publish_page" },
+    ],
     trouble: [
       "Tải lại trang, hoặc tắt hẳn app rồi mở lại.",
       "Xóa WebCake Landing khỏi danh sách rồi thêm lại.",
@@ -406,8 +407,8 @@ const T: Record<Lang, Strings> = {
     advSteps: [
       "<b>Cài Node.js</b> (miễn phí) tại <b>nodejs.org</b> nếu máy chưa có.<span class=\"ok\">Cài xong, không cần mở gì thêm.</span>",
       "Mở cửa sổ gõ lệnh (Terminal), <b>dán dòng này</b> rồi nhấn Enter:<pre>npx -y webcake-landing-mcp install</pre><span class=\"ok\">Trình duyệt tự mở trang WebCake.</span>",
-      "Bấm “Kết nối” trên trang đó (đăng nhập WebCake nếu được hỏi).<span class=\"ok\">Lệnh báo đã cài vào các app AI trên máy.</span>",
-      "<b>Mở lại app AI</b> của bạn.<span class=\"ok\">Thấy <code class=\"inl\">webcake-landing</code> trong danh sách là xong.</span>",
+      "Bấm “Kết nối” trên trang đó (đăng nhập WebCake nếu được hỏi).<span class=\"ok\">Bạn thấy các dòng “✓ … configured”, rồi “✓ Done.”</span>",
+      "<b>Tắt hẳn rồi mở lại app AI</b> của bạn.<span class=\"ok\">Thấy <code class=\"inl\">webcake-landing</code> trong danh sách là xong.</span>",
     ],
     copy: "Copy",
     copied: "Đã copy",
@@ -460,7 +461,7 @@ const T: Record<Lang, Strings> = {
     leadGrad: "saves it straight to your Webcake account",
     leadPost:
       ". No drag-and-drop, no complicated setup — connect once and you're done.",
-    ctaStart: "Get connected",
+    ctaStart: "Get started",
     ctaStar: "Star on GitHub",
     flowH2: "How it all happens",
     howH2: "Why you don't need to be techy",
@@ -618,6 +619,16 @@ const T: Record<Lang, Strings> = {
       },
     ],
     troubleH: "Don't see a Connect button?",
+    methodQ: "Choose how to connect",
+    methods: ["Connect with a link (easiest)", "Install with npx (computer with Node.js)"],
+    npxH: "Install with npx",
+    fbar: "Tasks at a glance · Webcake Landing MCP",
+    fcells: [
+      { t: "Build a landing page", l: ["Describe the idea or send a brief", "→ Layout, sections, elements", "→ Looks right on desktop and phone"], tools: "new_page_skeleton · add_section · layout · new_element" },
+      { t: "Copy an existing page", l: ["Paste a link or HTML", "→ Each section captured, rebuilt on Webcake", "→ Compared against the original"], tools: "clone_page · ingest_url · ingest_html · review_clone" },
+      { t: "Images & content", l: ["Find photos, upload images", "→ Icons, correctly accented text", "→ Quick edits, one spot at a time"], tools: "search_images · upload_images · get_icon_svg · patch_page" },
+      { t: "Check & publish", l: ["Preview a screenshot of the page", "→ Errors caught before saving", "→ Publish in one step"], tools: "render_preview · validate_page · publish_page" },
+    ],
     trouble: [
       "Reload the page, or fully quit the app and open it again.",
       "Remove WebCake Landing from the list and add it again.",
@@ -628,8 +639,8 @@ const T: Record<Lang, Strings> = {
     advSteps: [
       "<b>Install Node.js</b> (free) from <b>nodejs.org</b> if you don't have it.<span class=\"ok\">Once installed, nothing else to open.</span>",
       "Open a terminal, <b>paste this line</b> and press Enter:<pre>npx -y webcake-landing-mcp install</pre><span class=\"ok\">Your browser opens a WebCake page.</span>",
-      "Click “Connect” on that page (sign in to WebCake if asked).<span class=\"ok\">The command says your AI apps are set up.</span>",
-      "<b>Reopen your AI app.</b><span class=\"ok\">You see <code class=\"inl\">webcake-landing</code> in the list. Done!</span>",
+      "Click “Connect” on that page (sign in to WebCake if asked).<span class=\"ok\">You see “✓ … configured” lines, then “✓ Done.”</span>",
+      "<b>Fully quit and reopen your AI app.</b><span class=\"ok\">You see <code class=\"inl\">webcake-landing</code> in the list. Done!</span>",
     ],
     copy: "Copy",
     copied: "Copied",
@@ -709,11 +720,6 @@ const CL_TYPE_VI: Record<string, string> = {
   Security: "Bảo mật",
   Internal: "Nội bộ",
 };
-function clTag(type: string | undefined, lang: Lang): string {
-  if (!type) return "";
-  const label = lang === "vi" ? (CL_TYPE_VI[type] ?? "") : type;
-  return label ? ` <span class="cl-tag">${label}</span>` : "";
-}
 
 function steps(items: string[]): string {
   return items
@@ -1079,6 +1085,19 @@ ${GLASS_CSS}
   .picker>.panel{flex:1 0 100%;display:none;margin:8px 0 0}
   #app-claude:checked~#panel-claude{display:block}#app-chatgpt:checked~#panel-chatgpt{display:block}#app-gemini:checked~#panel-gemini{display:block}#app-code:checked~#panel-code{display:block}#app-editor:checked~#panel-editor{display:block}#app-other:checked~#panel-other{display:block}
   .method h3{margin:0 0 18px;font-size:1.2rem}
+  .mpick{margin-top:22px}
+  #mp-link,#mp-npx{margin-top:18px}
+  @supports selector(:has(*)){.connect:has(#method-link:checked) #mp-npx,.connect:has(#method-npx:checked) #mp-link{display:none}}
+  .ftable{margin-top:56px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--drop);overflow:hidden}
+  .ftable .fbar{margin:0;padding:14px 22px;font-size:1.05rem;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--line) 30%,var(--card))}
+  .fcells{display:grid;grid-template-columns:1fr 1fr}
+  .fcell{padding:20px 22px}
+  .fcell:nth-child(odd){border-right:1px solid var(--line)}
+  .fcell:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .fcell h3{margin:0 0 8px;font-size:1.1rem}
+  .fcell p{margin:2px 0;font-size:1.0625rem}
+  .fcell .ftools{margin-top:12px;color:var(--mut);font:600 .95rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+  @media(max-width:640px){.fcells{grid-template-columns:1fr}.fcell{border-right:0!important;border-bottom:1px solid var(--line)}.fcell:last-child{border-bottom:0}}
   /* Numbered steps: big numbers, one action each, "what you see" on its own line */
   .steps{gap:26px}
   .steps .n{width:44px;height:44px;font-size:1.15rem;background:var(--btn-a);color:var(--on-g);border:0}
@@ -1118,63 +1137,23 @@ ${GLASS_CSS}
     </div>
   </header>
 
-  <p style="display:flex;gap:9px;flex-wrap:wrap"><span class="pill"><span class="dot"></span> ${t.running}</span>${
-    CHANGELOG[0] ? `<span class="pill">v${CHANGELOG[0].v}</span>` : ""
-  }</p>
-
-  <p class="lead">${t.leadPre}<b class="grad">${t.leadGrad}</b>${t.leadPost}</p>
-
   <div class="cta-row">
     <a class="btn" href="#connect">${icon("rocket")} ${t.ctaStart}</a>
     <a class="btn ghost" href="${GITHUB_URL}">${icon("star")} ${t.ctaStar}</a>
   </div>
 
-  <nav class="nav" aria-label="${L === "en" ? "Sections" : "Mục lục"}">
-    ${t.nav.map((n) => `<a href="${n.href}">${n.label}</a>`).join("\n    ")}
-  </nav>
 
   <main id="main" tabindex="-1">
-  <h2 id="flow">${t.flowH2}</h2>
-  ${sceneHtml(L)}
-
-  <h2>${t.howH2}</h2>
-  <div class="grid">
-    ${t.how
-      .map(
-        (h) =>
-          `<div class="glass card">${tile(h.icon)}<h3>${h.t}</h3><p>${h.d}</p></div>`,
-      )
-      .join("\n    ")}
-  </div>
-
-  <h2 id="build">${t.buildH2}</h2>
-  <ul class="uses">
-    ${t.uses
-      .map(
-        (u) =>
-          `<li class="glass">${tile(u.icon)}<div><b>${u.t}</b><span>${u.e}</span></div></li>`,
-      )
-      .join("\n    ")}
-  </ul>
-
-  <h2 id="clone">${t.cloneH2}</h2>
-  <p class="flow-cap" style="margin-bottom:16px">${t.cloneSub}</p>
-  <div class="grid">
-    ${t.clone
-      .map(
-        (c) =>
-          `<div class="glass card">${tile(c.icon)}<h3>${c.t}</h3><p>${c.d}</p></div>`,
-      )
-      .join("\n    ")}
-  </div>
-  <p class="flow-cap">${t.cloneCap}</p>
-
+  <section class="connect">
   <h2 id="connect">${t.connectH2}</h2>
   <div id="guide-video">${guideVideoHtml(lang)}</div>
-  <p class="flow-cap">${t.connectSub}</p>
+  <!-- Two methods, kept in step with the two video tabs (script below). Without JS or :has(), the link method shows. -->
+  <fieldset class="picker mpick">
+    <legend>${t.methodQ}</legend>
+    ${t.methods.map((m, i) => `<input type="radio" name="method" id="method-${i ? "npx" : "link"}"${i ? "" : " checked"}><label for="method-${i ? "npx" : "link"}">${m}</label>`).join("\n    ")}
+  </fieldset>
 
-  <!-- App picker: native radios + :checked, so it works without JS (first panel
-       shown by default) and by keyboard (Tab into the group, arrows to switch). -->
+  <div id="mp-link">
   <fieldset class="picker">
     <legend>${t.pickQ}</legend>
     ${t.apps.map((a, i) => `<input type="radio" name="app" id="app-${a.id}"${i === 0 ? " checked" : ""}><label for="app-${a.id}">${a.tab}</label>`).join("\n    ")}
@@ -1197,61 +1176,26 @@ ${GLASS_CSS}
     </ul>
   </div>
 
-  <details class="glass adv">
-    <summary>${t.advSummary}</summary>
+  </div>
+
+  <div id="mp-npx" class="glass card method">
+    <h3>${t.npxH}</h3>
     <ol class="steps">
       ${steps(t.advSteps.map(fill))}
     </ol>
-  </details>
-
-  <h2 id="video">${t.videoH2}</h2>
-  <p class="flow-cap" style="margin-bottom:16px">${t.videoSub}</p>
-  <div class="grid">
-    ${VIDEO_GUIDES.map(
-      (v) =>
-        `<div class="glass card vid"><div class="vid-head">${tile(v.icon)}<h3>${v.app}</h3></div>${
-          v.youtube
-            ? `<button type="button" class="vid-play" data-yt="${v.youtube}" data-title="${v.app} — ${t.videoCta}" aria-label="${v.app} — ${t.videoCta}"><img src="https://i.ytimg.com/vi/${v.youtube}/hqdefault.jpg" alt="" loading="lazy"><span class="pbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>`
-            : `<div class="vid-soon">${icon("clock")}<span>${t.videoSoon}</span></div>`
-        }</div>`,
-    ).join("\n    ")}
   </div>
+  </section>
 
-  <h2>${t.afterH2}</h2>
-  <ul class="feat">
-    ${t.examples
-      .map(
-        (e) =>
-          `<li class="glass">${tile(e.icon)} <span>${e.t}</span></li>`,
-      )
-      .join("\n    ")}
-  </ul>
-
-  ${
-    CHANGELOG.length
-      ? `<h2>${t.newH2}</h2>
-  <div class="glass cl-wrap">
-    <ul class="cl">
-      ${CHANGELOG.map(
-        (c, i) =>
-          `<li class="${i === 0 ? "is-new" : ""}"><span class="v">v${c.v}${
-            i === 0 ? ` <span class="new">${t.newBadge}</span>` : ""
-          }${clTag(c.type, L)}<span class="date">${c.d}</span></span><p class="t">${L === "en" ? c.en : c.vi}</p></li>`,
-      ).join("\n      ")}
-    </ul>
-    <a class="cl-more" href="${GITHUB_URL}/blob/main/${L === "en" ? "CHANGELOG.md" : "CHANGELOG.vi.md"}">${t.clMore} ${icon("arrow")}</a>
-  </div>`
-      : ""
-  }
+  <section class="ftable" aria-labelledby="fbar">
+    <h2 class="fbar" id="fbar">${t.fbar}</h2>
+    <div class="fcells">
+      ${t.fcells.map((c) => `<div class="fcell"><h3>${c.t}</h3>${c.l.map((x) => `<p>${x}</p>`).join("")}<p class="ftools">${c.tools}</p></div>`).join("\n      ")}
+    </div>
+  </section>
 
   <h2 id="faq">${t.faqH2}</h2>
   ${faq.map((f) => `<details class="glass"><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n  ")}
 
-  <div class="glass star">
-    <h2>${icon("star")} ${t.starH2}</h2>
-    <p>${t.starP}</p>
-    <a class="btn" href="${GITHUB_URL}">${icon("github")} ${t.starBtn}</a>
-  </div>
 
   </main>
 
@@ -1260,15 +1204,10 @@ ${GLASS_CSS}
     <a href="${DOCS_URL}">${icon("book")} ${t.footGuide}</a>
     <a href="${GITHUB_URL}">${icon("github")} GitHub</a>
     <a href="${NPM_URL}">${icon("package")} npm</a>
-    <a href="${selfPath === "/" ? "/health" : "/health"}">Health</a>
+    <a href="/health">Health</a>
+    ${CHANGELOG[0] ? `<span>v${CHANGELOG[0].v}</span>` : ""}
   </footer>
 
-  <div class="modal" id="vmodal" role="dialog" aria-modal="true" aria-label="${t.videoH2}">
-    <div class="modal-box">
-      <button type="button" class="modal-x" id="vclose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      <iframe id="vframe" title="${t.videoH2}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-  </div>
 
 </div>
 <p class="sr" id="live" aria-live="polite"></p>
@@ -1316,49 +1255,12 @@ ${GLASS_CSS}
   // on (re)load — applying it globally animates that restore into a jerky scroll.
   window.addEventListener('load',function(){requestAnimationFrame(function(){html.classList.add('smooth');});});
 
-  // Video lightbox — clicking a card poster opens the YouTube embed in a modal.
-  // The iframe src is only set on open (no YouTube network/tracking until the
-  // user clicks) and cleared on close (which stops playback). Esc, the backdrop
-  // and the × button all close it; focus is restored to the trigger on close.
-  var modal=document.getElementById('vmodal'),vframe=document.getElementById('vframe'),
-      vclose=document.getElementById('vclose'),lastFocus=null;
-  function openVideo(id,title){
-    if(!modal||!vframe||!id)return;
-    vframe.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
-    if(title)vframe.title=title;
-    lastFocus=document.activeElement;
-    modal.classList.add('open');document.body.style.overflow='hidden';
-    if(vclose)vclose.focus();
-  }
-  function closeVideo(){
-    if(!modal||!modal.classList.contains('open'))return;
-    modal.classList.remove('open');vframe.src='';document.body.style.overflow='';
-    if(lastFocus&&lastFocus.focus)lastFocus.focus();
-  }
-  document.querySelectorAll('.vid-play').forEach(function(b){
-    b.addEventListener('click',function(){openVideo(b.getAttribute('data-yt'),b.getAttribute('data-title')||'');});
-  });
-  if(vclose)vclose.addEventListener('click',closeVideo);
-  if(modal)modal.addEventListener('click',function(e){if(e.target===modal)closeVideo();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeVideo();});
-
-  // Sticky-nav scrollspy — highlight the link for the section currently on screen.
-  var navLinks={};
-  document.querySelectorAll('.nav a').forEach(function(a){navLinks[a.getAttribute('href').slice(1)]=a;});
-  var spySecs=[].slice.call(document.querySelectorAll('h2[id]'));
-  var spyTick=false;
-  function spy(){
-    spyTick=false;var cur=null;
-    spySecs.forEach(function(s){if(s.getBoundingClientRect().top<=96)cur=s.id;});
-    Object.keys(navLinks).forEach(function(id){navLinks[id].classList.toggle('active',id===cur);});
-  }
-  if(spySecs.length&&Object.keys(navLinks).length){
-    window.addEventListener('scroll',function(){if(!spyTick){spyTick=true;requestAnimationFrame(spy);}},{passive:true});
-    spy();
-  }
+  // Connect method <-> video tab, both ways. Setting .checked fires no change event, so no loop.
+  var mr=[document.getElementById('method-link'),document.getElementById('method-npx')];
+  mr.forEach(function(r,i){if(r)r.addEventListener('change',function(){var tab=document.getElementById('gvid-tab'+i);if(r.checked&&tab&&tab.getAttribute('aria-selected')!=='true')tab.click();});});
+  document.addEventListener('gvid:pick',function(e){var r=mr[e.detail&&e.detail.index];if(r)r.checked=true;});
 })();
 </script>
-<script>${SCENE_JS}</script>
 </body></html>`;
 }
 

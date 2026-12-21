@@ -112,6 +112,7 @@ var tabs=[].slice.call(document.querySelectorAll('.gvid-tab')),panel=document.ge
 function pick(el,focus){if(el.getAttribute('aria-selected')==='true'){if(focus)el.focus();return;}
 tabs.forEach(function(x){var on=x===el;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;});
 panel.setAttribute('aria-labelledby',el.id);if(focus)el.focus();
+document.dispatchEvent(new CustomEvent('gvid:pick',{detail:{index:tabs.indexOf(el)}}));
 var n=el.getAttribute('data-v'),play=!v.paused||!reduce;v.pause();cap.textContent='';
 v.querySelectorAll('source,track').forEach(function(x){x.remove();});
 v.poster='/guide/'+n+'.jpg';

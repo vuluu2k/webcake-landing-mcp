@@ -1,4 +1,4 @@
-// The marketing page must describe the current install and carry the 4-stop scene.
+// The marketing page must describe the current install: two connect methods and the feature grid.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { guideHtml } from "../dist/web-guide.js";
@@ -11,10 +11,12 @@ for (const lang of ["vi", "en"]) {
     assert.doesNotMatch(html, /Follow the prompts|Làm theo hướng dẫn hiện ra|--env prod/);
   });
 
-  test(`${lang}: the scene names the four stops and its steps work without three.js`, () => {
-    assert.match(html, /id="scene"/);
-    assert.ok(html.includes("<b>Webcake MCP</b>"));
-    assert.equal((html.match(/class="sc-step"/g) || []).length, 5);
-    assert.match(html, /three@\d+\.\d+\.\d+\/build\/three\.module\.min\.js/); // pinned, never "latest"
+  test(`${lang}: two connect methods (link first, checked without JS) and the 2x2 feature grid`, () => {
+    assert.match(html, /id="method-link" checked/);
+    assert.match(html, /id="method-npx"/);
+    assert.ok(html.includes("npx -y webcake-landing-mcp install"));
+    assert.equal((html.match(/class="fcell"/g) || []).length, 4);
+    assert.ok(html.includes("clone_page · ingest_url · ingest_html · review_clone"));
+    assert.doesNotMatch(html, /id="scene"/); // the 3D section was removed for the shorter page
   });
 }
