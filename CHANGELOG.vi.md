@@ -6,6 +6,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.0] - 2026-12-21
+
+### Added
+- Trang hướng dẫn có mục "Cách hoạt động" kèm sơ đồ luồng Bạn → AI → MCP → Webcake.
+
+### Changed
+- Video cài đặt lấp đầy khung hình, phụ đề rộng hơn và nằm ở giữa.
+
 ## [1.27.0] - 2026-12-21
 
 ### Added
