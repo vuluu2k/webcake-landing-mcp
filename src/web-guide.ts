@@ -45,51 +45,17 @@ export function normalizeLang(input: string | undefined | null): Lang {
  * dropped into the soft tiles. Self-contained: no external icon font.
  */
 const ICONS: Record<string, string> = {
-  check: '<path d="M20 6 9 17l-5-5"/>',
-  brain:
-    '<path d="M12 5a3 3 0 1 0-5.997.142 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.142 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>',
-  wand: '<path d="m9.5 14.5 5-5"/><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/>',
-  check2:
-    '<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
-  magnet:
-    '<path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/>',
-  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
-  ticket:
-    '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/>',
-  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
-  phone:
-    '<rect width="14" height="20" x="5" y="2" rx="2.5"/><path d="M12 18h.01"/>',
-  flame:
-    '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-  terminal:
-    '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
-  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
   github:
     '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
   rocket:
     '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
-  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
   package:
     '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
-  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-  clock:
-    '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   globe:
     '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
-  bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
-  server:
-    '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/>',
-  window:
-    '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20"/><path d="M6 6.5h.01"/><path d="M9 6.5h.01"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
-  image:
-    '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
-  figma:
-    '<path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"/><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"/><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"/><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"/><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"/>',
 };
 function icon(name: string): string {
   return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] ?? ""}</svg>`;
@@ -169,23 +135,9 @@ const FAQ: Record<Lang, Array<{ q: string; a: string }>> = {
 //    with live values at render time. ─────────────────────────
 type Strings = {
   sub: string;
-  running: string;
-  leadPre: string;
-  leadGrad: string;
-  leadPost: string;
   ctaStart: string;
   ctaStar: string;
-  flowH2: string;
-  howH2: string;
-  how: Array<{ icon: string; t: string; d: string }>;
-  buildH2: string;
-  uses: Array<{ icon: string; t: string; e: string }>;
-  cloneH2: string;
-  cloneSub: string;
-  clone: Array<{ icon: string; t: string; d: string }>;
-  cloneCap: string;
   connectH2: string;
-  connectSub: string;
   pickQ: string; // "which app do you use?" — the radio group's legend
   urlLabel: string;
   apps: Array<{ id: string; tab: string; h: string; steps: string[]; note?: string }>;
@@ -196,118 +148,22 @@ type Strings = {
   fbar: string;
   fcells: Array<{ t: string; l: [string, string, string]; tools: string }>;
   trouble: string[];
-  advSummary: string;
   advSteps: string[];
   copy: string;
   copied: string;
   skip: string;
   footConn: string;
-  videoH2: string;
-  videoSub: string;
-  videoCta: string;
-  videoSoon: string;
-  afterH2: string;
-  examples: Array<{ icon: string; t: string }>;
-  newH2: string;
-  newBadge: string;
-  clMore: string;
   faqH2: string;
-  starH2: string;
-  starP: string;
-  starBtn: string;
   footGuide: string;
   switchLabel: string; // name of the OTHER language, shown on the toggle
-  nav: Array<{ href: string; label: string }>; // sticky section-nav links
 };
 
 const T: Record<Lang, Strings> = {
   vi: {
     sub: "Để AI tự dựng & sửa landing page Webcake cho bạn, chỉ bằng lời nói",
-    running: "Đang hoạt động",
-    leadPre:
-      "Bạn gõ yêu cầu, AI (như Claude, Cursor…) tự dựng cả trang landing page rồi ",
-    leadGrad: "lưu thẳng vào tài khoản Webcake",
-    leadPost:
-      " của bạn. Không cần kéo thả, không cần cài đặt phức tạp — kết nối một lần là xong.",
     ctaStart: "Bắt đầu ngay",
     ctaStar: "Tặng sao trên GitHub",
-    flowH2: "Mọi thứ diễn ra thế nào",
-    howH2: "Vì sao bạn không cần biết kỹ thuật",
-    how: [
-      {
-        icon: "brain",
-        t: "AI lo phần dựng trang",
-        d: "AI tự sắp xếp chữ, hình ảnh, nút bấm, biểu mẫu… theo đúng chuẩn của Webcake. Bạn không phải đụng tới.",
-      },
-      {
-        icon: "check2",
-        t: "Hệ thống tự kiểm tra",
-        d: "Trang được dựng và kiểm tra tự động trước khi lưu, nên hiếm khi lỗi — bạn không cần biết gì về kỹ thuật.",
-      },
-      {
-        icon: "edit",
-        t: "Bạn chỉ việc xem lại",
-        d: "Mở trang trong trình chỉnh sửa Webcake, sửa vài chỗ nếu thích, bấm lưu là trang hiển thị. Vậy là xong.",
-      },
-    ],
-    buildH2: "Bạn có thể tạo những gì",
-    uses: [
-      {
-        icon: "magnet",
-        t: "Trang thu khách tiềm năng",
-        e: '"Trang đăng ký nhận tin cho ứng dụng — phần đầu nổi bật, 3 lợi ích, ô nhập email."',
-      },
-      {
-        icon: "cart",
-        t: "Bán hàng (COD / online)",
-        e: '"Trang bán một sản phẩm — ảnh, giá, lựa chọn mẫu mã, form đặt hàng."',
-      },
-      {
-        icon: "ticket",
-        t: "Sự kiện / hội thảo",
-        e: '"Trang đăng ký tham gia — đồng hồ đếm ngược, lịch trình, form đăng ký."',
-      },
-      {
-        icon: "mail",
-        t: "Thiệp mời",
-        e: '"Thiệp cưới — tên cô dâu chú rể, ngày giờ, bản đồ, form xác nhận tham dự."',
-      },
-      {
-        icon: "phone",
-        t: "Giới thiệu ứng dụng",
-        e: '"Ảnh điện thoại, danh sách tính năng, nút tải trên App Store và Google Play."',
-      },
-      {
-        icon: "flame",
-        t: "Sale chớp nhoáng",
-        e: '"Đồng hồ đếm ngược cỡ lớn, lưới sản phẩm giảm giá, nút Mua luôn nổi."',
-      },
-    ],
-    cloneH2: "Thấy trang nào đẹp? Copy về trong 1 nốt nhạc 🔥",
-    cloneSub:
-      "Đừng ngồi dựng lại từ đầu cho mệt. Một trang web bạn mê, một bản Figma, hay vài màn hình vẽ bằng Google Stitch — quăng cho AI là có ngay landing page Webcake của riêng bạn. Nhanh đến mức bạn sẽ muốn khoe.",
-    clone: [
-      {
-        icon: "link",
-        t: "Copy nguyên một trang web",
-        d: "Dán cái link, hết. AI bê nguyên bố cục, màu mè, chữ nghĩa, hình ảnh về Webcake — y như bản gốc, mà giờ là của bạn để sửa thả ga.",
-      },
-      {
-        icon: "image",
-        t: "Google Stitch → trang thật",
-        d: "Vẽ ý tưởng trong Google Stitch xong là xong việc của bạn. AI biến mấy màn hình đó thành trang Webcake chạy thật, bấm sửa được luôn.",
-      },
-      {
-        icon: "figma",
-        t: "Figma lên sóng tức thì",
-        d: "File Figma đẹp long lanh để đó làm gì? AI đọc thiết kế, dựng lại đúng bố cục - màu - chữ trên Webcake. Khỏi kéo thả lại từng li từng tí.",
-      },
-    ],
-    cloneCap:
-      "Ảnh trong mẫu được AI tự tải về, lưu thẳng trên Webcake — trang của bạn không sợ chết link, không phụ thuộc vào ai. Xem trước, chỉnh vài câu chữ, bấm đăng. Xong một trang trước khi ly cà phê kịp nguội. ☕",
     connectH2: "Kết nối với ứng dụng AI của bạn",
-    connectSub:
-      "Không cần dán mã hay mật khẩu nào. Bạn chỉ thêm đường link kết nối, bấm nút Kết nối, rồi đăng nhập WebCake như mọi khi.",
     pickQ: "Bạn dùng app nào?",
     urlLabel: "Đường link kết nối",
     apps: [
@@ -403,7 +259,6 @@ const T: Record<Lang, Strings> = {
       "Đăng nhập <b>webcake.io</b> trên trình duyệt trước, rồi bấm Kết nối lần nữa.",
       "Kiểm tra đường link: phải kết thúc bằng <code class=\"inl\">/mcp</code>, không thêm gì phía sau.",
     ],
-    advSummary: "Nâng cao: cài bằng một dòng lệnh trên máy tính",
     advSteps: [
       "<b>Cài Node.js</b> (miễn phí) tại <b>nodejs.org</b> nếu máy chưa có.<span class=\"ok\">Cài xong, không cần mở gì thêm.</span>",
       "Mở cửa sổ gõ lệnh (Terminal), <b>dán dòng này</b> rồi nhấn Enter:<pre>npx -y webcake-landing-mcp install</pre><span class=\"ok\">Trình duyệt tự mở trang WebCake.</span>",
@@ -414,132 +269,15 @@ const T: Record<Lang, Strings> = {
     copied: "Đã copy",
     skip: "Bỏ qua, tới nội dung chính",
     footConn: "Đường link kết nối",
-    videoH2: "Video hướng dẫn cài đặt",
-    videoSub:
-      "Xem video làm theo từng bước cho đúng ứng dụng AI bạn đang dùng.",
-    videoCta: "Xem video",
-    videoSoon: "Sắp có",
-    afterH2: "Kết nối xong, bạn chỉ cần nói",
-    examples: [
-      {
-        icon: "wand",
-        t: '"Dựng trang bán khóa học, tông màu xanh, có form đăng ký và nút Zalo."',
-      },
-      {
-        icon: "edit",
-        t: "\"Mở trang <i>sale-hè</i>, đổi tiêu đề thành 'Giảm 50%', đổi nút sang màu đỏ.\"",
-      },
-      {
-        icon: "clock",
-        t: '"Thêm phần đếm ngược và 3 lời nhận xét của khách vào cuối trang."',
-      },
-    ],
-    newH2: "Có gì mới",
-    newBadge: "MỚI",
-    clMore: "Xem tất cả thay đổi",
     faqH2: "Câu hỏi thường gặp",
-    starH2: "Thấy hữu ích? Tặng dự án một ngôi sao nhé",
-    starP:
-      "Đây là dự án miễn phí, mã nguồn mở — mỗi ngôi sao là một lời động viên để dự án tiếp tục phát triển và giúp nhiều người biết đến hơn.",
-    starBtn: "Tặng sao trên GitHub",
     footGuide: "Hướng dẫn",
     switchLabel: "English",
-    nav: [
-      { href: "#flow", label: "Cách hoạt động" },
-      { href: "#build", label: "Tạo được gì" },
-      { href: "#clone", label: "Copy trang" },
-      { href: "#connect", label: "Kết nối" },
-      { href: "#video", label: "Video" },
-      { href: "#faq", label: "Hỏi đáp" },
-    ],
   },
   en: {
     sub: "Let AI build & edit your Webcake landing pages, just by talking to it",
-    running: "Up and running",
-    leadPre:
-      "You type what you want, AI (like Claude or Cursor) builds the whole landing page and ",
-    leadGrad: "saves it straight to your Webcake account",
-    leadPost:
-      ". No drag-and-drop, no complicated setup — connect once and you're done.",
     ctaStart: "Get started",
     ctaStar: "Star on GitHub",
-    flowH2: "How it all happens",
-    howH2: "Why you don't need to be techy",
-    how: [
-      {
-        icon: "brain",
-        t: "AI does the building",
-        d: "The AI arranges the text, images, buttons and forms the way Webcake expects. You never have to touch any of it.",
-      },
-      {
-        icon: "check2",
-        t: "It checks itself",
-        d: "Every page is built and checked automatically before it's saved, so things rarely break — no technical know-how needed.",
-      },
-      {
-        icon: "edit",
-        t: "You just review",
-        d: "Open the page in the Webcake editor, tweak anything you like, hit save and it goes live. That's it.",
-      },
-    ],
-    buildH2: "What you can build",
-    uses: [
-      {
-        icon: "magnet",
-        t: "Lead-capture page",
-        e: '"A waitlist for an app — a bold header, 3 benefits, an email box."',
-      },
-      {
-        icon: "cart",
-        t: "Sell products (COD / online)",
-        e: '"A one-product page — photos, price, options, an order form."',
-      },
-      {
-        icon: "ticket",
-        t: "Event / webinar",
-        e: '"A sign-up page — a countdown, the agenda, a registration form."',
-      },
-      {
-        icon: "mail",
-        t: "Invitation",
-        e: '"A wedding invite — names, date, a map, an RSVP form."',
-      },
-      {
-        icon: "phone",
-        t: "App promo",
-        e: '"Phone photos, a feature list, App Store and Google Play buttons."',
-      },
-      {
-        icon: "flame",
-        t: "Flash sale",
-        e: '"A big countdown, a grid of discounted products, a Buy button that follows you."',
-      },
-    ],
-    cloneH2: "See a page you love? Steal it in seconds 🔥",
-    cloneSub:
-      "Stop building from scratch. A website you're obsessed with, a Figma file, a few screens from Google Stitch — throw it at the AI and walk away with a Webcake landing page that's yours. So fast you'll want to brag about it.",
-    clone: [
-      {
-        icon: "link",
-        t: "Clone a whole website",
-        d: "Drop the link. Done. The AI lifts the layout, colors, copy and images straight onto Webcake — same vibe as the original, now yours to remix.",
-      },
-      {
-        icon: "image",
-        t: "Google Stitch → live page",
-        d: "Sketch the idea in Google Stitch and your job's over. The AI turns those screens into a real, editable Webcake page you can ship.",
-      },
-      {
-        icon: "figma",
-        t: "Figma, live in a snap",
-        d: "That gorgeous Figma file shouldn't just sit there. The AI reads it and rebuilds the layout, colors and text on Webcake — zero re-dragging.",
-      },
-    ],
-    cloneCap:
-      "The AI grabs every image and stores it on Webcake itself — no dead links, no depending on anyone else. Preview it, tweak a line or two, hit publish. A page done before your coffee gets cold. ☕",
     connectH2: "Connect your AI app",
-    connectSub:
-      "No codes or passwords to paste. You add the connection link, press Connect, then sign in to WebCake as usual.",
     pickQ: "Which app do you use?",
     urlLabel: "Connection link",
     apps: [
@@ -635,7 +373,6 @@ const T: Record<Lang, Strings> = {
       "Sign in to <b>webcake.io</b> in your browser first, then press Connect again.",
       "Check the link: it must end in <code class=\"inl\">/mcp</code>, with nothing after it.",
     ],
-    advSummary: "Advanced: install with one command on your computer",
     advSteps: [
       "<b>Install Node.js</b> (free) from <b>nodejs.org</b> if you don't have it.<span class=\"ok\">Once installed, nothing else to open.</span>",
       "Open a terminal, <b>paste this line</b> and press Enter:<pre>npx -y webcake-landing-mcp install</pre><span class=\"ok\">Your browser opens a WebCake page.</span>",
@@ -646,43 +383,9 @@ const T: Record<Lang, Strings> = {
     copied: "Copied",
     skip: "Skip to main content",
     footConn: "Connection link",
-    videoH2: "Video install guides",
-    videoSub: "Follow a step-by-step video for the AI app you use.",
-    videoCta: "Watch video",
-    videoSoon: "Coming soon",
-    afterH2: "Once connected, just say",
-    examples: [
-      {
-        icon: "wand",
-        t: '"Build a page to sell a course, green theme, with a sign-up form and a Zalo button."',
-      },
-      {
-        icon: "edit",
-        t: "\"Open the <i>summer-sale</i> page, change the headline to 'Save 50%', make the button red.\"",
-      },
-      {
-        icon: "clock",
-        t: '"Add a countdown and 3 customer reviews to the bottom of the page."',
-      },
-    ],
-    newH2: "What's new",
-    newBadge: "NEW",
-    clMore: "See all changes",
     faqH2: "FAQ",
-    starH2: "Find it useful? Give the project a star",
-    starP:
-      "It's a free, open-source project — every star is a little encouragement to keep it growing and helps more people find it.",
-    starBtn: "Star on GitHub",
     footGuide: "Docs",
     switchLabel: "Tiếng Việt",
-    nav: [
-      { href: "#flow", label: "How it works" },
-      { href: "#build", label: "What you build" },
-      { href: "#clone", label: "Clone a page" },
-      { href: "#connect", label: "Connect" },
-      { href: "#video", label: "Videos" },
-      { href: "#faq", label: "FAQ" },
-    ],
   },
 };
 
@@ -711,15 +414,6 @@ function loadChangelog(): ChangelogEntry[] {
   }
 }
 // English Keep-a-Changelog section names → short Vietnamese tags (en uses the raw name).
-const CL_TYPE_VI: Record<string, string> = {
-  Added: "Thêm mới",
-  Changed: "Cải tiến",
-  Fixed: "Sửa lỗi",
-  Removed: "Gỡ bỏ",
-  Deprecated: "Ngừng dùng",
-  Security: "Bảo mật",
-  Internal: "Nội bộ",
-};
 
 function steps(items: string[]): string {
   return items
@@ -864,26 +558,11 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
   .iconbtn svg{width:17px;height:17px}
   h1{font-size:1.78rem;margin:0;font-weight:800;letter-spacing:-.02em}
   .sub{color:var(--mut);margin:3px 0 0;font-size:.98rem}
-  .lead{font-size:1.16rem;margin:20px 0 18px;max-width:60ch}
-  .lead b{color:var(--ink)}
-  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:.82rem;font-weight:600;
-    color:var(--g7);background:rgba(29,185,84,.10);border:1px solid var(--line)}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(29,185,84,.5);animation:pulse 2s infinite}
-  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(29,185,84,0)}100%{box-shadow:0 0 0 0 rgba(29,185,84,0)}}
   h2{font-size:1.32rem;margin:46px 0 16px;font-weight:800;letter-spacing:-.01em;scroll-margin-top:72px}
-  .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;color:var(--ic-fg);
-    background:rgba(29,185,84,.11);border:1px solid var(--line);transition:transform .2s ease}
-  .ic .i{width:22px;height:22px}
-  .grid{display:grid;gap:16px;grid-template-columns:1fr 1fr 1fr}
-  @media(max-width:720px){.grid{grid-template-columns:1fr}}
   .card{padding:22px}
-  .card .ic{margin-bottom:14px}
+  
   .card h3{margin:0 0 6px;font-size:1.04rem}
   .card p{color:var(--mut);font-size:.93rem;margin:0}
-  .tag{display:inline-flex;align-items:center;gap:9px;font-size:.82rem;font-weight:800;color:var(--g7);
-    text-transform:uppercase;letter-spacing:.04em;flex-wrap:wrap}
-  .tag .ic{width:30px;height:30px;border-radius:9px}
-  .tag .ic .i{width:16px;height:16px}
   pre{margin:0;background:var(--code);color:#e8f0ec;border-radius:11px;padding:12px 14px;overflow-x:auto;
     border:1px solid rgba(255,255,255,.06);font:600 .82rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
   /* Copy button injected onto every <pre> by the inline script */
@@ -895,11 +574,8 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
   .copy:hover{background:rgba(255,255,255,.13);color:#fff}
   .copy svg{width:15px;height:15px}
   .copy.done{color:#5ee08a;border-color:rgba(94,224,138,.55)}
-  .feat{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-  .feat li{display:flex;gap:13px;align-items:center;font-size:.97rem;padding:13px 16px}
-  .feat li b{color:var(--ink)}
   .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 6px}
-  .flow-cap{color:var(--mut);font-size:.9rem;margin:2px 2px 0;max-width:68ch}
+  
   .btn{display:inline-flex;align-items:center;gap:9px;padding:11px 19px;border-radius:11px;cursor:pointer;
     background:var(--g);color:#fff;text-decoration:none;font-weight:700;font-size:.93rem;
     box-shadow:0 4px 12px -4px rgba(29,185,84,.5);transition:transform .15s ease,background .15s ease}
@@ -907,61 +583,10 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
   .btn:hover{transform:translateY(-1px);background:var(--btn-hover)}
   .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
   .btn.ghost:hover{border-color:var(--g);background:var(--card)}
-  /* Video-guide cards: a 16:9 clickable poster (YouTube thumbnail + play badge)
-     that opens the video in the modal below, or a matching "coming soon"
-     placeholder — so every card lines up to the same height. */
-  .vid-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
-  .vid-head .ic{margin-bottom:0}
-  .vid-head h3{margin:0;font-size:1.04rem}
-  .vid-play,.vid-soon{aspect-ratio:16/9;border-radius:12px;overflow:hidden;width:100%}
-  .vid-play{position:relative;display:block;padding:0;cursor:pointer;background:#000;
-    border:1px solid var(--line);transition:transform .2s ease,box-shadow .2s ease}
-  .vid-play:hover{transform:translateY(-2px);box-shadow:0 12px 28px -14px rgba(16,40,30,.5)}
-  .vid-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border:0}
-  .vid-play::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18);transition:background .2s ease}
-  .vid-play:hover::after{background:rgba(0,0,0,.04)}
-  .vid-play .pbtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;
-    border-radius:50%;background:rgba(29,185,84,.92);display:grid;place-items:center;z-index:1;
-    box-shadow:0 6px 18px -4px rgba(0,0,0,.5);transition:transform .2s ease,background .2s ease}
-  .vid-play:hover .pbtn{transform:translate(-50%,-50%) scale(1.08);background:var(--g)}
-  .vid-play .pbtn svg{width:23px;height:23px;color:#fff;margin-left:3px}
-  .vid-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-    color:var(--mut);font-size:.9rem;font-weight:600;background:rgba(29,185,84,.05);border:1px dashed var(--line)}
-  .vid-soon .i{width:24px;height:24px}
-  /* Video modal (lightbox): a single overlay reused for every card's video. */
-  .modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
-    padding:24px;background:rgba(4,10,7,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  .modal.open{display:flex}
-  .modal-box{position:relative;width:min(960px,100%);aspect-ratio:16/9;background:#000;border-radius:14px;
-    overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}
-  .modal-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .modal-x{position:absolute;top:-13px;right:-13px;width:38px;height:38px;border-radius:50%;cursor:pointer;
-    background:var(--g);color:#fff;border:2px solid #fff;display:grid;place-items:center;z-index:2;
-    box-shadow:0 4px 14px -2px rgba(0,0,0,.5)}
-  .modal-x svg{width:18px;height:18px}
-  @media(max-width:640px){.modal{padding:14px}.modal-x{top:-11px;right:-11px;width:34px;height:34px}}
-  /* Sticky section nav — pins to the top once you scroll past the hero so the
-     reader can jump to any section; horizontally scrollable on narrow screens. */
-  .nav{position:sticky;top:0;z-index:60;display:flex;gap:6px;align-items:center;overflow-x:auto;
-    margin:18px -20px 6px;padding:9px 20px;background:var(--navbg);border-bottom:1px solid var(--line);
-    scrollbar-width:none}
-  .nav::-webkit-scrollbar{display:none}
-  .nav a{flex:0 0 auto;font-size:.84rem;font-weight:600;color:var(--mut);text-decoration:none;
-    padding:7px 13px;border-radius:999px;white-space:nowrap;transition:color .15s ease,background .15s ease}
-  .nav a:hover{color:var(--g7);background:rgba(29,185,84,.10)}
-  .nav a.active{color:var(--g7);background:rgba(29,185,84,.13)}
-  .uses{display:grid;gap:14px;grid-template-columns:1fr 1fr;padding:0;margin:0;list-style:none}
-  @media(max-width:640px){.uses{grid-template-columns:1fr}}
-  .uses li{display:flex;gap:13px;padding:16px 18px;align-items:flex-start;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
-  .uses li:hover{transform:translateY(-3px);border-color:rgba(29,185,84,.4);box-shadow:0 10px 26px -14px rgba(16,40,30,.4)}
-  .uses b{display:block;font-size:.96rem;margin-bottom:2px}
-  .uses span{color:var(--mut);font-size:.88rem}
   .card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
   .card:hover{transform:translateY(-3px);box-shadow:0 10px 26px -14px rgba(16,40,30,.4)}
   .card:hover,.method:hover{border-color:rgba(29,185,84,.32)}
   .method{margin-bottom:16px;padding:24px}
-  .method>.tag{margin-bottom:4px}
-  .msub{color:var(--mut);font-size:.92rem;margin:.5rem 0 1.2rem}
   .steps{list-style:none;margin:0;padding:0;display:grid;gap:18px;position:relative}
   .steps li{display:flex;gap:14px;align-items:flex-start;position:relative}
   /* Faint connector between step numbers → reads as an intentional stepper */
@@ -978,8 +603,6 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
     overflow-wrap:anywhere;word-break:break-word}
   .note{font-size:.86rem;color:var(--mut);margin-top:10px}
   .note + pre,.note + .codewrap{margin-top:9px}
-  .tip{margin-top:16px;background:rgba(29,185,84,.06);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
-  .tip .note{margin:0}
   details{padding:2px 18px;margin-bottom:11px}
   details summary{cursor:pointer;font-weight:600;padding:15px 0;list-style:none;display:flex;align-items:center;gap:10px}
   details summary::-webkit-details-marker{display:none}
@@ -987,37 +610,10 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
     border-bottom:2.5px solid var(--g7);transform:rotate(45deg);transition:transform .25s ease}
   details[open] summary::after{transform:rotate(-135deg)}
   details p{color:var(--mut);font-size:.92rem;margin:0 0 16px;padding-left:0}
-  .star{margin-top:48px;text-align:center;padding:38px 24px;overflow:hidden;position:relative}
-  .star::before{content:"";position:absolute;inset:-40% 0 auto;height:70%;
-    background:radial-gradient(closest-side,rgba(29,185,84,.10),transparent);pointer-events:none}
-  .star h2{margin:0 0 6px;position:relative;display:inline-flex;align-items:center;gap:9px;justify-content:center}
-  .star h2 .i{color:var(--g7)}
-  .star p{color:var(--mut);max-width:48ch;margin:0 auto 18px;position:relative}
-  .star .btn{position:relative}
   footer{margin-top:42px;padding:20px 22px;color:var(--mut);font-size:.86rem;
     display:flex;gap:18px;flex-wrap:wrap;align-items:center}
   footer a{color:var(--g7);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
   footer a:hover{text-decoration:underline}
-  .cl-wrap{padding:24px 26px 12px}
-  .cl{position:relative;margin:0;padding:0 0 0 24px;list-style:none}
-  .cl::before{content:"";position:absolute;left:6px;top:8px;bottom:14px;width:2px;
-    background:linear-gradient(var(--g),rgba(29,185,84,.08))}
-  .cl li{position:relative;padding:0 0 18px}
-  .cl li:last-child{padding-bottom:0}
-  .cl li::before{content:"";position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;
-    background:var(--card);border:2.5px solid var(--g);box-sizing:border-box}
-  .cl li.is-new::before{box-shadow:0 0 0 0 rgba(29,185,84,.5);animation:ring 2s infinite}
-  @keyframes ring{70%{box-shadow:0 0 0 8px rgba(29,185,84,0)}100%{box-shadow:0 0 0 0 rgba(29,185,84,0)}}
-  .cl .v{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.97rem;flex-wrap:wrap}
-  .cl-tag{font-size:.68rem;font-weight:700;color:var(--g7);background:rgba(29,185,84,.12);
-    border:1px solid var(--line);padding:1px 8px;border-radius:999px;margin-left:8px}
-  .cl .date{color:var(--mut);font-size:.79rem;margin-left:8px;font-weight:500}
-  .cl .t{color:var(--mut);font-size:.91rem;margin:3px 0 0;max-width:62ch}
-  .new{font-size:.64rem;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--g);
-    padding:2px 7px;border-radius:999px;animation:blink 1.8s ease-in-out infinite}
-  @keyframes blink{50%{opacity:.55}}
-  .cl-more{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:.86rem;font-weight:600;color:var(--g7);text-decoration:none}
-  .cl-more:hover{gap:9px}
   @media(max-width:640px){
     .wrap{padding:30px 15px 56px}
     /* Header: logo + controls on the top row, title drops to its own full line */
@@ -1025,13 +621,11 @@ export function guideHtml(origin: string, lang: Lang = "vi"): string {
     .hgrow{order:2;flex:1 1 100%}
     h1{font-size:1.4rem}
     h2{font-size:1.2rem;margin:34px 0 14px}
-    .lead{font-size:1.05rem}
+    
     .method{padding:18px 15px}
     .card{padding:18px}
-    .tip{padding:11px 12px}
-    .cl-wrap{padding:18px 16px 10px}
     .langsw{padding:6px 10px}
-    .uses li,.feat li{padding:14px}
+    
   }
 ${GLASS_CSS}
   /* ── Accessibility layer (WCAG 2.2 AAA where practical). Comes after GLASS_CSS
@@ -1043,23 +637,21 @@ ${GLASS_CSS}
   :root[data-theme="dark"]{--g7:#6fe79a;--ic-fg:#6fe79a;--btn-a:#4ade80;--btn-b:#4ade80;--on-g:#04241a;--focus:#fff}
   html{font-size:17px}
   body{line-height:1.6}
-  p,li,.uses span,.card p{max-width:70ch}
-  .lead,.card p,.uses span,.steps .body,details p,.msub,.flow-cap,.note,.cl .t,.sc-dw p,.feat li,.trouble li{font-size:1rem;line-height:1.6}
-  .sub,.uses b,.card h3{font-size:1.05rem}
-  .cl .date,.sc-tag small{font-size:.88rem}
-  .grad{color:var(--ink);text-decoration:underline 3px var(--g);text-underline-offset:.2em;text-decoration-skip-ink:none}
+  p,li,.card p{max-width:70ch}
+  .card p,.steps .body,details p,.note,.trouble li{font-size:1rem;line-height:1.6}
+  .sub,.card h3{font-size:1.05rem}
   html :is(a,button,summary,input,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
   main:focus{outline:none}
   .picker>input:focus-visible+label{outline:3px solid var(--focus);outline-offset:3px}
   /* Targets >= 44x44 */
   .btn{min-height:48px;padding:12px 22px;font-size:1rem}
   .iconbtn{width:44px;height:44px}
-  .langsw,.nav a,footer a,.cl-more,.sc-ctl,.sc-step{min-height:44px;display:inline-flex;align-items:center}
-  .sc-step{display:flex}
+  .langsw,footer a{min-height:44px;display:inline-flex;align-items:center}
+  
   .langsw{font-size:.9rem;padding:8px 14px}
-  .nav a{font-size:.94rem;padding:8px 14px}
+  
   details summary{min-height:48px}
-  .modal-x{width:44px;height:44px}
+  
   /* Copy button: below its code box, with a visible label (no icon-only target) */
   .codewrap{display:grid;gap:10px;justify-items:start}
   .codewrap pre{padding-right:14px;width:100%}
@@ -1108,17 +700,11 @@ ${GLASS_CSS}
   .ok{display:block;margin-top:6px;color:var(--mut)}
   .ok::before{content:"\\2713  ";color:var(--g7);font-weight:900}
   .trouble{margin:0;padding-left:1.3em;display:grid;gap:10px}
-  .adv{padding:2px 22px}
-  .adv .steps{margin:4px 0 20px}
   .method>.note{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
   .picker+.method{margin-top:18px}
   /* Reduced motion: no 3D scene, no animation; the scene's steps become a plain list. */
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-    .js .sc.on .sc-stage{display:none}
-    .js .sc.on .sc-panel{position:static;width:auto;margin-top:0}
-    .js .sc.on li:not(.cur) .sc-dw{grid-template-rows:1fr}
-    .js .sc.on .sc-ctl{display:none}
   }
 </style></head>
 <body>
