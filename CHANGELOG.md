@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.25.0] - 2026-12-21
+
+### Added
+- The guide page has two install videos behind tabs: "Connect with a link" shows real recordings of adding the connector in Claude, ChatGPT and Gemini plus Claude Code, and "Install with npx" walks through the one-line install. Each has Vietnamese and English captions, chapters and its own poster, with a natural ElevenLabs voice.
+
+### Changed
+- The guide page now has a calm, solid look: plain background, solid cards with a thin border, a solid menu bar and a smaller 3D illustration, with no frosted glass, glow or grid effects; text contrast stays at 7:1 or more.
+- The Claude and ChatGPT steps follow the apps' current screens (Claude: Plugins → Add → Add custom connector → Server URL → Name → Add), and the button on the WebCake sign-in page is called "Connect" everywhere.
+
 ## [1.24.0] - 2026-12-21
 
 ### Added
