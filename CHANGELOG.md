@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.0] - 2026-12-21
+
+### Added
+- The guide page offers two ways to connect as equal choices, "Connect with a link" and "Install with npx", and picking one also switches the install video (and the other way round). A 2×2 table sums up what the server does: building landing pages, copying an existing page, images and content, and checking and publishing, each with its tool names.
+
+### Changed
+- The guide page is much shorter: a one-line intro, the video and connect steps, the feature table, the FAQ and the footer. The 3D scene, the section menu and the long sections are gone, and the npx install is no longer hidden under "Advanced".
+
 ## [1.25.0] - 2026-12-21
 
 ### Added

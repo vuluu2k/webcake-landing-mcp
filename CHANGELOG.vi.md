@@ -6,6 +6,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.0] - 2026-12-21
+
+### Added
+- Trang hướng dẫn có hai cách kết nối ngang hàng, "Kết nối bằng đường link" và "Cài bằng lệnh npx"; chọn cách nào thì video hướng dẫn chuyển theo, và ngược lại. Bảng 2×2 tóm tắt việc server làm được: dựng landing page, sao chép trang có sẵn, hình ảnh và nội dung, kiểm tra và xuất bản, kèm tên công cụ.
+
+### Changed
+- Trang hướng dẫn ngắn hơn hẳn: một câu giới thiệu, video và các bước kết nối, bảng tính năng, câu hỏi thường gặp và chân trang. Bỏ cảnh 3D, thanh menu mục và các phần dài; cách cài bằng npx không còn nằm ẩn trong mục "Nâng cao".
+
 ## [1.25.0] - 2026-12-21
 
 ### Added
