@@ -6,6 +6,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.0] - 2026-12-21
+
+### Added
+- Trang hướng dẫn tại `/` mở đầu bằng video hướng dẫn cài đặt có giọng đọc tiếng Việt, phụ đề tiếng Việt và tiếng Anh, chia chương Claude, ChatGPT và Gemini. Video tự chạy không tiếng, phụ đề hiện dưới hình, và nút lớn "Bật tiếng" phát lại từ đầu kèm giọng đọc; các file được phục vụ ở `/guide/` có hỗ trợ tua.
+
+### Changed
+- Kết nối không còn phải copy token hay link `?jwt=`: trang hướng dẫn và README chỉ cách chọn app (Claude web hoặc máy tính, ChatGPT, Gemini, Claude Code, Cursor, VS Code hoặc app khác), thêm đường link kết nối, bấm Kết nối rồi đăng nhập WebCake. Lệnh cài một dòng bằng `npx` chuyển vào mục "Nâng cao".
+- Trang hướng dẫn dễ đọc hơn: chữ tương phản ít nhất 7:1, viền focus rõ, nút bấm 44px, không dùng riêng màu để truyền thông tin, và không tải cảnh 3D khi hệ thống bật giảm chuyển động.
+
 ## [1.23.0] - 2026-12-21
 
 ### Added

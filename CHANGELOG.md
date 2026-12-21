@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.0] - 2026-12-21
+
+### Added
+- The guide page at `/` opens with a narrated install video (Vietnamese voice, captions in Vietnamese and English, chapters for Claude, ChatGPT and Gemini). It starts muted with captions shown under the picture, and a large "Turn on sound" button replays it with the voice; the files are served from `/guide/` with range requests so the video can be seeked.
+
+### Changed
+- Connecting no longer involves copying a token or a `?jwt=` link: the guide page and README now walk through picking your app (Claude web or desktop, ChatGPT, Gemini, Claude Code, Cursor, VS Code or another app), adding the connection link, pressing Connect and signing in to WebCake. The one-line `npx` install moved under an "Advanced" section.
+- The guide page is easier to read: text contrast of at least 7:1, a clear focus ring, 44px touch targets, nothing shown by colour alone, and no 3D scene when the system asks for reduced motion.
+
 ## [1.23.0] - 2026-12-21
 
 ### Added
