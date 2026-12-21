@@ -25,7 +25,7 @@
  */
 import { readFileSync } from "node:fs";
 import { guideVideoHtml } from "./guide-video.js";
-import { featuresHtml, changelogHtml, FEATURES_CSS, type FeatureCell, type ChangelogEntry } from "./guide-features.js";
+import { featuresHtml, howHtml, changelogHtml, FEATURES_CSS, type FeatureCell, type ChangelogEntry } from "./guide-features.js";
 import { ICON_SVG } from "./branding.js";
 
 const GITHUB_URL = "https://github.com/vuluu2k/webcake-landing-mcp";
@@ -159,6 +159,10 @@ type Strings = {
   footConn: string;
   faqH2: string;
   footGuide: string;
+  howH2: string;
+  howAria: string;
+  howNodes: { t: string; s: string; icon: string }[];
+  howSteps: { t: string; d: string }[];
   switchLabel: string; // name of the OTHER language, shown on the toggle
 };
 
@@ -280,6 +284,21 @@ const T: Record<Lang, Strings> = {
     footConn: "Đường link kết nối",
     faqH2: "Câu hỏi thường gặp",
     footGuide: "Hướng dẫn",
+    howH2: "Cách hoạt động",
+    howAria: "Luồng từ bạn đến cửa hàng của bạn",
+    howNodes: [
+      { t: "Bạn", s: "ý tưởng của bạn", icon: "you" },
+      { t: "Trợ lý AI", s: "Claude · Cursor · Codex…", icon: "ai" },
+      { t: "Webcake MCP", s: "cầu nối thông minh", icon: "plug" },
+      { t: "Webcake", s: "trang web thật", icon: "page" },
+    ],
+    howSteps: [
+      { t: "Bạn nói điều mình muốn", d: "Nhắn như nhắn đồng nghiệp: “Làm trang bán áo thun, tông cam ấm.”" },
+      { t: "AI tìm đúng công cụ qua MCP", d: "MCP cho AI biết Webcake làm được gì và phải yêu cầu thế nào." },
+      { t: "Webcake làm bằng tài khoản của bạn", d: "Bạn chỉ bấm Kết nối một lần. AI không biết mật khẩu của bạn." },
+      { t: "Trang được dựng từng phần", d: "Ảnh lớn, sản phẩm, nút đặt hàng lần lượt được lưu. Đây là trang thật, bạn vẫn sửa được." },
+      { t: "AI gửi link cho bạn xem", d: "Chưa ưng chỗ nào thì nói tiếp, AI sửa đúng chỗ đó." },
+    ],
     switchLabel: "English",
   },
   en: {
@@ -399,6 +418,21 @@ const T: Record<Lang, Strings> = {
     footConn: "Connection link",
     faqH2: "FAQ",
     footGuide: "Docs",
+    howH2: "How it works",
+    howAria: "The flow from you to your store",
+    howNodes: [
+      { t: "You", s: "your idea", icon: "you" },
+      { t: "AI assistant", s: "Claude · Cursor · Codex…", icon: "ai" },
+      { t: "Webcake MCP", s: "the smart bridge", icon: "plug" },
+      { t: "Webcake", s: "a real page", icon: "page" },
+    ],
+    howSteps: [
+      { t: "You say what you want", d: "Type like messaging a colleague: “Make a T-shirt sales page in warm orange.”" },
+      { t: "The AI finds the right tool through MCP", d: "MCP tells the AI what Webcake can do and how to ask for it." },
+      { t: "Webcake works on your account", d: "You click Connect once. The AI never sees your password." },
+      { t: "The page goes up section by section", d: "The big image, products and order button are saved one by one. It is a real page you can keep editing." },
+      { t: "The AI sends you the link", d: "Not quite right? Say so and it changes just that part." },
+    ],
     switchLabel: "Tiếng Việt",
   },
 };
@@ -761,6 +795,7 @@ ${PAGE_CSS}
 
   <main id="main" tabindex="-1">
   ${featuresHtml({ eyebrow: t.fEyebrow, h2: t.fH2, cells: t.fcells, more: t.fMore, cta: t.fCta })}
+  ${howHtml({ h2: t.howH2, aria: t.howAria, nodes: t.howNodes, steps: t.howSteps })}
 
   <section class="connect">
   <h2 id="connect">${t.connectH2}</h2>

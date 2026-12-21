@@ -86,8 +86,8 @@ export function guideVideoHtml(lang: "vi" | "en"): string {
 .gvid-tab[aria-selected="true"]{background:var(--btn-a,#065a43);border-color:var(--btn-a,#065a43);color:var(--on-g,#fff)}
 .gvid-tab:focus-visible{outline:3px solid var(--g7,currentColor);outline-offset:2px}
 .gvid video{display:block;width:100%;height:auto;border-radius:8px;background:#0b1220}
-.gvid-cap{display:none;min-height:3.2em;margin:10px 0 0;padding:8px 14px;border-radius:8px;background:var(--code,#0b1220);color:#fff;font-size:1.1rem;line-height:1.45;text-align:center}
-.gvid.live .gvid-cap{display:block}
+.gvid-cap{display:none;box-sizing:border-box;width:100%;max-width:none;min-height:3.2em;margin:10px 0 0;padding:8px 14px;border-radius:8px;background:var(--code,#0b1220);color:#fff;font-size:1.1rem;line-height:1.45;text-align:center}
+.gvid.live .gvid-cap{display:flex;align-items:center;justify-content:center}
 .gvid figcaption{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:12px}
 .gvid figcaption button{min-height:48px;padding:0 20px;font-size:1.05rem;font-weight:700;cursor:pointer;box-shadow:none}
 </style>

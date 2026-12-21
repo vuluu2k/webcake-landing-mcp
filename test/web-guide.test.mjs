@@ -18,6 +18,9 @@ for (const lang of ["vi", "en"]) {
     assert.equal((html.match(/class="fcell"/g) || []).length, 4);
     assert.equal((html.match(/<svg class="fart"/g) || []).length, 4);
     assert.match(html, /href="#connect">(Cài ngay|Install now)</);
+    assert.match(html, /id="how"/);
+    assert.equal((html.match(/class="hnode"/g) || []).length, 4);
+    assert.equal((html.match(/<ol class="hsteps">(<li>.*?<\/li>){5}<\/ol>/g) || []).length, 1);
     assert.match(html, /id="whatsnew"/);
     assert.ok(html.includes("<code>review_clone</code>"));
     assert.doesNotMatch(html, /id="scene"/); // the 3D section was removed for the shorter page

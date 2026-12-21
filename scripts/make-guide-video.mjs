@@ -193,13 +193,13 @@ const popup = (p, loggedIn, cls = "") => `<div class="pop ${cls}" data-on="${p}.
 const sidebarChats = (titles) => `<div class="sec">Gần đây</div>${titles.map((t) => `<div class="it chat">${t}</div>`).join("")}`;
 const answer = `<p>Website của bạn đang có ${P.pages.length} trang:</p><ul>${P.pages.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 
-const BOX = "left:70px;top:96px;width:1140px;height:506px";
+const BOX = "left:16px;top:84px;width:1248px;height:628px";
 // Real recorded frames (captured in a real Chrome, personal data masked; --real <dir>, default WORK/real).
 // One <img> per state, toggled by flags like the mock UI; .hot = invisible click targets in image pixels,
 // .wipe = the filled frame revealed left→right over a field (typing), .blur = hides another connector's name.
 const REAL = resolve(opt("real", join(WORK, "real")));
 const LANDING = pkg === "webcake-landing-mcp";
-const RBOX = "left:40px;top:96px;width:1200px;height:520px";
+const RBOX = "left:16px;top:84px;width:1248px;height:628px";
 const pct = (v, of) => `${((v / of) * 100).toFixed(3)}%`;
 const at4 = ([x, y, w, h], W, H) => `left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}`;
 const src = (f) => pathToFileURL(join(REAL, `${f}.png`)).href;
@@ -366,14 +366,14 @@ if (opt("claude-clip")) {
     execFileSync(FFMPEG, ["-y", "-v", "error", "-i", video, "-filter_complex", g, "-map", "[out]", "-q:v", "3", join(dir, "%05d.jpg")]);
     writeFileSync(join(dir, "done"), "");
   }
-  const s = Math.min(1200 / W, 520 / H), bw = Math.round(W * s), bh = Math.round(H * s);
+  const s = Math.max(1248 / W, 628 / H), bw = Math.round(W * s), bh = Math.round(H * s);
   const hots = spec.beats.flatMap((b, i) => [...(b.clicks || []).map((c, n) => `<i class="hot" id="cc-${i}-${n}" style="${at4([c.x - 22, c.y - 22, 44, 44], W, H)}"></i>`),
     ...(b.focus ? [`<i class="hot" id="cc-${i}-f" style="${at4(b.focus[2] ? b.focus : [b.focus[0] - 30, b.focus[1] - 30, 60, 60], W, H)}"></i>`] : [])]).join("");
   const link = P.link.replace(/^https?:\/\//, ""), sub = (x) => x && x.replaceAll("{link}", link);
   CLIP = {
     dir, n: readdirSync(dir).filter((f) => f.endsWith(".jpg")).length,
-    scene: `<section class="scene" id="s-claudeclip" data-real><div class="mwin" id="cc-win" style="left:${40 + (1200 - bw) / 2}px;top:${96 + (520 - bh) / 2}px;width:${bw}px;height:${bh}px;background:#000">
-      <img id="cc-img" style="position:absolute;inset:0;width:100%;height:100%" src="${pathToFileURL(join(dir, "00001.jpg")).href}">${hots}</div></section>`,
+    scene: `<section class="scene" id="s-claudeclip" data-real><div class="mwin" id="cc-win" style="left:16px;top:84px;width:1248px;height:628px;background:#000"><div style="position:absolute;left:${Math.round((1248 - bw) / 2)}px;top:${Math.round((628 - bh) / 2)}px;width:${bw}px;height:${bh}px">
+      <img id="cc-img" style="position:absolute;inset:0;width:100%;height:100%" src="${pathToFileURL(join(dir, "00001.jpg")).href}">${hots}</div></div></section>`,
     beats: spec.beats.map((b, i) => (b.variant && b.variant !== (LANDING ? "landing" : "storefront") ? null : { scene: "claudeclip", badge: b.badge, act: sub(b.act), cap: sub(b.cap), en: sub(b.en), clip: [b.from, b.to, b.speed || 1], hold: b.hold,
       do: [...(b.clicks || []).map((c, n) => ({ at: (c.t - b.from) / (b.speed || 1), ring: `#cc-${i}-${n}`, click: `#cc-${i}-${n}` })),
         ...(b.focus?.[2] ? [{ at: 0.4, ring: `#cc-${i}-f`, stay: true }] : [])],
@@ -476,8 +476,8 @@ body{width:1280px;height:720px;overflow:hidden;color:#fff;font-family:-apple-sys
 #head{position:absolute;left:0;right:0;top:0;height:92px;padding:18px 48px 0;display:flex;align-items:flex-start;gap:18px;z-index:5;background:linear-gradient(rgba(8,11,22,.9) 62%,rgba(8,11,22,0))}
 #badge{flex:none;background:#FFD591;color:#0E1F18;font-weight:800;font-size:25px;padding:9px 18px;border-radius:13px}
 #act{font-size:29px;font-weight:700;line-height:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-#foot{position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(rgba(8,11,22,0),rgba(8,11,22,.55));z-index:4}
-#view{position:absolute;left:0;top:0;width:1280px;height:616px;overflow:hidden}
+#foot{display:none;position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(rgba(8,11,22,0),rgba(8,11,22,.55));z-index:4}
+#view{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden}
 #zoom{position:absolute;inset:0;transform-origin:0 0}
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden}
 #brandbg{position:absolute;inset:0;opacity:0;overflow:hidden;background:linear-gradient(160deg,#0b3f31 0%,#07261e 52%,#04140f 100%)}
@@ -634,14 +634,14 @@ window.render=function(t){
   for(const w of WIPES){const el=$(w.sel),[x0,y0,x1,y1]=el.dataset.box.split(',').map(Number),q=cl((t-w.a)/w.d);el.style.clipPath='inset('+y0+'% '+(100-(x0+(x1-x0)*q))+'% '+(100-y1)+'% '+x0+'%)';sig.push(q.toFixed(3))}
   zoomEl.style.transform='none';
   // focus on the target, but keep its start (left edge, and top below the caption bar) on screen
-  const camOf=(bb)=>{if(!bb||!bb.cam)return null;const r=rect(bb.cam[0]),kk=bb.cam[1];return{k:kk,x:Math.min(r.cx+(bb.cam[2]||0)*1280,(r.x*kk-30)/(kk-1)),y:Math.min(r.cy+(bb.cam[3]||0)*616,(r.y*kk-104)/(kk-1))}};
+  const camOf=(bb)=>{if(!bb||!bb.cam)return null;const r=rect(bb.cam[0]),kk=bb.cam[1];return{k:kk,x:Math.min(r.cx+(bb.cam[2]||0)*1280,(r.x*kk-30)/(kk-1)),y:Math.min(r.cy+(bb.cam[3]||0)*720,(r.y*kk-104)/(kk-1))}};
   const c1=camOf(b),c0=i>0&&BEATS[i-1].scene===b.scene?camOf(BEATS[i-1]):null,zp=ease((t-b.t0)/.9);
   const A=c0||{k:1,...(c1||{x:640,y:308})},Bz=c1||{k:1,x:A.x,y:A.y},Az=c0?A:{...A,x:Bz.x,y:Bz.y};
   const k=lerp(Az.k,Bz.k,zp);let fx=lerp(Az.x,Bz.x,zp),fy=lerp(Az.y,Bz.y,zp);
   // zoomed in, keep the scene's main window filling the frame: never pan past its edges (+16 px)
-  const mw=scenes[b.scene].querySelector('.mwin'),W=mw?rect('#'+mw.id):{x:0,y:0,w:1280,h:616};
+  const mw=scenes[b.scene].querySelector('.mwin'),W=mw?rect('#'+mw.id):{x:0,y:0,w:1280,h:720};
   const fit=(f,lo,hi)=>lo<=hi?Math.min(hi,Math.max(lo,f)):(lo+hi)/2;
-  const tx=k<=1.001?0:fit(fx*(1-k),1280-(W.x+W.w+16)*k,-(W.x-16)*k),ty=k<=1.001?0:fit(fy*(1-k),616-(W.y+W.h+16)*k,-(W.y-16)*k);
+  const tx=k<=1.001?0:fit(fx*(1-k),1280-(W.x+W.w+16)*k,-(W.x-16)*k),ty=k<=1.001?0:fit(fy*(1-k),720-(W.y+W.h+16)*k,-(W.y-16)*k);
   sig.push(k.toFixed(4),tx.toFixed(1),ty.toFixed(1));
   const isApp=!!scenes[b.scene].querySelector('.mwin')&&!scenes[b.scene].hasAttribute('data-real');
   let m=null;for(const x of MOVES)if(x.a<=t)m=x;let p=HOME;

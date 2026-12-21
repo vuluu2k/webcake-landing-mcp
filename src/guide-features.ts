@@ -61,6 +61,25 @@ export function featuresHtml(o: { eyebrow: string; h2: string; cells: FeatureCel
   </section>`;
 }
 
+const HOW_ICON: Record<string, string> = {
+  you: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  ai: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  plug: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/>',
+  store: '<path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>',
+  page: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 14h8"/>',
+};
+
+/** "How it works": the 4 hops (you -> AI -> MCP -> your site) as a flow with a travelling light, then the steps. */
+export function howHtml(o: { h2: string; eyebrow?: string; aria: string; nodes: { t: string; s: string; icon: string }[]; steps: { t: string; d: string }[] }): string {
+  const node = (n: { t: string; s: string; icon: string }) =>
+    `<li class="hnode"><span class="hico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOW_ICON[n.icon] ?? ""}</svg></span><b>${n.t}</b><span>${n.s}</span></li>`;
+  return `<section class="how" aria-labelledby="how">
+    ${o.eyebrow ? `<span class="feyebrow">${o.eyebrow}</span>` : ""}<h2 id="how">${o.h2}</h2>
+    <ol class="hflow" aria-label="${o.aria}">${o.nodes.map(node).join('<li class="hlink" aria-hidden="true"><i></i></li>')}</ol>
+    <ol class="hsteps">${o.steps.map((x) => `<li><b>${x.t}</b><span>${x.d}</span></li>`).join("")}</ol>
+  </section>`;
+}
+
 const TYPE_VI: Record<string, string> = { Added: "Thêm mới", Changed: "Thay đổi", Fixed: "Sửa lỗi", Removed: "Gỡ bỏ", Security: "Bảo mật", Deprecated: "Ngừng dùng" };
 
 export function changelogHtml(entries: ChangelogEntry[], lang: "vi" | "en", repo: string): string {
@@ -130,5 +149,31 @@ export const FEATURES_CSS = `
   .wn-list p{margin:4px 0 0;max-width:72ch}
   .wn-all{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:var(--g7);font-weight:700;text-decoration:none}
   .wn-all:hover{text-decoration:underline}
-  @media(prefers-reduced-motion:reduce){.fart *{animation:none!important}}
+  @media(prefers-reduced-motion:reduce){.fart *{animation:none!important}.hlink i{animation:none!important;left:50%!important;top:50%!important;opacity:1}}
+  .how{margin-top:64px}
+  .hflow{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;max-width:none}
+  .hflow li{max-width:none}
+  .hnode{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:20px 12px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--drop)}
+  .hnode b{font-size:1.0625rem;line-height:1.3}
+  .hnode span:not(.hico){font-size:.9375rem;color:var(--mut);line-height:1.4}
+  .hico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:8px;color:#fff;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 8px 18px -10px var(--g2)}
+  .hico svg{width:26px;height:26px}
+  .hnode:last-child .hico{color:#0a5a45;background:linear-gradient(135deg,#FFD591,#ffbf66)}
+  .hlink{flex:0 0 56px;position:relative;align-self:center;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+  .hlink i{position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 25%,transparent),0 0 14px var(--g);animation:h-run 2.4s ease-in-out infinite}
+  .hlink:nth-child(4) i{animation-delay:.8s}.hlink:nth-child(6) i{animation-delay:1.6s}
+  @keyframes h-run{0%{left:0;opacity:0}15%,85%{opacity:1}100%{left:100%;opacity:0}}
+  .hsteps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;counter-reset:hs}
+  .hsteps li{counter-increment:hs;position:relative;padding-left:48px;max-width:70ch;display:grid;gap:2px}
+  .hsteps li::before{content:counter(hs);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--g7);border:1.5px solid var(--g7);font:800 .9375rem/1 inherit}
+  .hsteps b{font-size:1.0625rem;line-height:1.4;padding-top:3px}
+  .hsteps span{color:var(--mut);font-size:1rem}
+  @media(max-width:760px){
+    .hflow{flex-direction:column;align-items:stretch}
+    .hnode{display:grid;grid-template-columns:52px 1fr;column-gap:14px;row-gap:0;text-align:left;align-items:center;padding:14px 16px}
+    .hnode .hico{margin:0;grid-row:1/3}
+    .hlink{flex:0 0 36px;width:2px;height:36px;align-self:center;background:repeating-linear-gradient(180deg,var(--line) 0 6px,transparent 6px 10px)}
+    .hlink i{left:50%;top:0;margin:-5px 0 0 -5px;animation-name:h-run-v}
+  }
+  @keyframes h-run-v{0%{top:0;opacity:0}15%,85%{opacity:1}100%{top:100%;opacity:0}}
 `;
