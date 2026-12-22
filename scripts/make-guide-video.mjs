@@ -193,13 +193,13 @@ const popup = (p, loggedIn, cls = "") => `<div class="pop ${cls}" data-on="${p}.
 const sidebarChats = (titles) => `<div class="sec">Gần đây</div>${titles.map((t) => `<div class="it chat">${t}</div>`).join("")}`;
 const answer = `<p>Website của bạn đang có ${P.pages.length} trang:</p><ul>${P.pages.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 
-const BOX = "left:16px;top:84px;width:1248px;height:628px";
+const BOX = "left:0;top:0;width:1280px;height:720px";
 // Real recorded frames (captured in a real Chrome, personal data masked; --real <dir>, default WORK/real).
 // One <img> per state, toggled by flags like the mock UI; .hot = invisible click targets in image pixels,
 // .wipe = the filled frame revealed left→right over a field (typing), .blur = hides another connector's name.
 const REAL = resolve(opt("real", join(WORK, "real")));
 const LANDING = pkg === "webcake-landing-mcp";
-const RBOX = "left:16px;top:84px;width:1248px;height:628px";
+const RBOX = "left:0;top:0;width:1280px;height:720px";
 const pct = (v, of) => `${((v / of) * 100).toFixed(3)}%`;
 const at4 = ([x, y, w, h], W, H) => `left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}`;
 const src = (f) => pathToFileURL(join(REAL, `${f}.png`)).href;
@@ -317,7 +317,7 @@ ${card("title", "Hướng dẫn cài đặt", `Cài bằng<br><span class="hl">m
 <section class="scene" id="s-mac">
   <div class="spot" data-on="n.spot" data-off="n.term"><div class="spot-in"><span class="sg">⌕</span>${field("n-spot", "Tìm kiếm Spotlight", "bare spotf")}</div>
     <div class="spot-res" data-on="n.spotres"><span class="tico">&gt;_</span><b>Terminal</b><span class="muted">Ứng dụng</span></div></div>
-  <div data-on="n.term">${terminal("n-win", "left:110px;top:100px;width:1060px;height:500px", `<div class="tscreen tfill">
+  <div data-on="n.term">${terminal("n-win", "left:0;top:0;width:1280px;height:720px", `<div class="tscreen tfill">
     <div class="ln g">Last login: Sat Dec 20 09:12:44 on ttys001</div>
     <div class="ln"><span class="pr">~ %</span> <span class="field bare tcmd" id="n-cmd" data-ph=""></span></div>
     <div class="streamed" id="n-out1">${out(P.out1)}</div><div class="streamed" id="n-out2">${out(P.out2.slice(0, 4))}<div id="n-cfg">${out(P.out2.slice(4, 13))}</div>${out(P.out2.slice(13))}</div>
@@ -366,13 +366,13 @@ if (opt("claude-clip")) {
     execFileSync(FFMPEG, ["-y", "-v", "error", "-i", video, "-filter_complex", g, "-map", "[out]", "-q:v", "3", join(dir, "%05d.jpg")]);
     writeFileSync(join(dir, "done"), "");
   }
-  const s = Math.max(1248 / W, 628 / H), bw = Math.round(W * s), bh = Math.round(H * s);
+  const s = Math.max(1280 / W, 720 / H), bw = Math.round(W * s), bh = Math.round(H * s);
   const hots = spec.beats.flatMap((b, i) => [...(b.clicks || []).map((c, n) => `<i class="hot" id="cc-${i}-${n}" style="${at4([c.x - 22, c.y - 22, 44, 44], W, H)}"></i>`),
     ...(b.focus ? [`<i class="hot" id="cc-${i}-f" style="${at4(b.focus[2] ? b.focus : [b.focus[0] - 30, b.focus[1] - 30, 60, 60], W, H)}"></i>`] : [])]).join("");
   const link = P.link.replace(/^https?:\/\//, ""), sub = (x) => x && x.replaceAll("{link}", link);
   CLIP = {
     dir, n: readdirSync(dir).filter((f) => f.endsWith(".jpg")).length,
-    scene: `<section class="scene" id="s-claudeclip" data-real><div class="mwin" id="cc-win" style="left:16px;top:84px;width:1248px;height:628px;background:#000"><div style="position:absolute;left:${Math.round((1248 - bw) / 2)}px;top:${Math.round((628 - bh) / 2)}px;width:${bw}px;height:${bh}px">
+    scene: `<section class="scene" id="s-claudeclip" data-real><div class="mwin" id="cc-win" style="left:0;top:0;width:1280px;height:720px;background:#000"><div style="position:absolute;left:${Math.round((1280 - bw) / 2)}px;top:${Math.round((720 - bh) / 2)}px;width:${bw}px;height:${bh}px">
       <img id="cc-img" style="position:absolute;inset:0;width:100%;height:100%" src="${pathToFileURL(join(dir, "00001.jpg")).href}">${hots}</div></div></section>`,
     beats: spec.beats.map((b, i) => (b.variant && b.variant !== (LANDING ? "landing" : "storefront") ? null : { scene: "claudeclip", badge: b.badge, act: sub(b.act), cap: sub(b.cap), en: sub(b.en), clip: [b.from, b.to, b.speed || 1], hold: b.hold,
       do: [...(b.clicks || []).map((c, n) => ({ at: (c.t - b.from) / (b.speed || 1), ring: `#cc-${i}-${n}`, click: `#cc-${i}-${n}` })),
@@ -469,7 +469,7 @@ const VIDEOS = {
 
 // ---------- style + renderer (shared) ----------
 const CSS = `*{box-sizing:border-box;margin:0;padding:0}
-.sfull{position:absolute;inset:0;overflow:hidden}.shot{position:absolute;top:0;height:100%;left:50%;transform:translateX(-50%)}.shot>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sfull{position:absolute;inset:0;overflow:hidden}.shot{position:absolute;top:0;left:50%;transform:translateX(-50%);min-width:100%;min-height:100%}.shot>img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hot{position:absolute;pointer-events:none}.wipe{clip-path:inset(0 100% 0 0)}.blur{position:absolute;border-radius:10px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 body{width:1280px;height:720px;overflow:hidden;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;
   background:radial-gradient(1200px 700px at 15% 10%,#3b4fa8 0%,transparent 60%),radial-gradient(900px 700px at 90% 30%,#7a3e8e 0%,transparent 60%),radial-gradient(1000px 600px at 50% 110%,#11806f 0%,transparent 60%),#121a33}
@@ -521,6 +521,7 @@ body{width:1280px;height:720px;overflow:hidden;color:#fff;font-family:-apple-sys
 .termp{position:absolute;left:10px;top:40px;width:500px;height:290px;border-radius:16px;background:#0a1512;border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 8px rgba(255,255,255,.05);overflow:hidden}
 .tp-h{height:38px;background:#16241f;display:flex;align-items:center;padding:0 14px;position:relative}.tp-h em{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:13px;color:#9fb8ae}
 .tp-b{padding:20px 20px;font:600 17px/1.5 ui-monospace,Menlo,monospace;color:#e6f2ec}.tl{margin-bottom:12px;white-space:nowrap}.tl .pr{color:#6fe08a}.tl.ok u{text-decoration:none;color:#3FBB57;font-weight:900;margin-right:6px}
+.mwin[style*="width:1280px"]{border-radius:0;box-shadow:none}
 .mwin{position:absolute;border-radius:12px;overflow:hidden;background:#fff;color:#1d1d1f;box-shadow:0 0 0 .5px rgba(0,0,0,.35),0 30px 70px rgba(0,0,0,.45),0 8px 20px rgba(0,0,0,.25)}
 .lights{display:inline-flex;gap:8px;margin-right:10px}.lights i{width:12px;height:12px;border-radius:50%;display:block}.lights .r{background:#ff5f57}.lights .y{background:#febc2e}.lights .g{background:#28c840}
 .tabstrip{height:40px;background:#dee1e6;display:flex;align-items:flex-end;padding:0 10px 0 14px;gap:4px}.tabstrip .lights{align-self:center}
