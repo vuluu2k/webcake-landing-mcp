@@ -6,6 +6,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.1] - 2026-12-22
+
+### Changed
+- Cả hai video cài đặt trên trang hướng dẫn nét hơn, ở độ phân giải 1920×1080.
+- Cửa sổ trình duyệt, ứng dụng và Terminal trong video cài đặt phủ kín khung hình, không còn nền lộ ra xung quanh.
+- Đoạn quay Claude trong video cài đặt chỉ làm mờ thông tin cá nhân, nên danh sách plugin và mục Webcake hiện rõ.
+
+### Fixed
+- Các chấm mốc thời gian trong mục "Có gì mới" của trang hướng dẫn nằm đúng giữa đường kẻ.
+
 ## [1.28.0] - 2026-12-21
 
 ### Added
