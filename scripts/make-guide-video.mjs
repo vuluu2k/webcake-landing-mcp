@@ -280,21 +280,21 @@ ${card("card-chatgpt", "Cách 2", "ChatGPT", "Chỉ trên web chatgpt.com (máy 
 <section class="scene" id="s-chatgpt">${browser("gx-win", RBOX,
   stackSpans([["Plugin | ChatGPT", "", "gx.web"], ["Webcake", "gx.web", "gx.list"], ["Plugin | ChatGPT", "gx.list", "gx.det"], [`${esc(N)} | ChatGPT Plugin`, "gx.det"]]),
   stackSpans([["chatgpt.com/plugins", "", "gx.web"], [WEBURL, "gx.web", "gx.list"], ["chatgpt.com/plugins", "gx.list", "gx.det"], ["chatgpt.com/plugins/plugin_…", "gx.det"]]), `
-  ${shot("g01", S1, "#000", "", "gx.menu", hot("gx-them", [942, 60, 83, 36], ...S1))}
-  ${shot("g02c", S1, "#000", "gx.menu", "gx.dlg", hot("gx-add", [784, 186, 236, 32], ...S1))}
+  ${shot("g01", S1, "#000", "", "gx.menu", hot("gx-them", [942, 60, 83, 36], ...S1) + hot("gx-v1", [560, 30, 500, 230], ...S1))}
+  ${shot("g02c", S1, "#000", "gx.menu", "gx.dlg", hot("gx-add", [784, 186, 236, 32], ...S1) + hot("gx-v2", [560, 30, 500, 230], ...S1))}
   ${shot("g03", S2, "#000", "gx.dlg", "gx.tick", wipe("gw-name", LANDING ? "g04L" : "g04", [434, 160, 549, 39], ...S2) + wipe("gw-url", LANDING ? "g04L" : "g04", [434, 326, 549, 39], ...S2)
-    + hot("gx-name", [434, 162, 549, 35], ...S2) + hot("gx-url", [434, 328, 549, 35], ...S2) + hot("gx-auth", [434, 403, 549, 36], ...S2) + hot("gx-tick", [445, 667, 28, 28], ...S2))}
-  ${shot(LANDING ? "g05L" : "g05", S2, "#000", "gx.tick", "gx.card", hot("gx-create", [812, 709, 171, 36], ...S2))}
-  ${shot("g06", S2, "#000", "gx.card", "gx.web", hot("gx-cont", [570, 440, 288, 44], ...S2))}
+    + hot("gx-name", [434, 162, 549, 35], ...S2) + hot("gx-url", [434, 328, 549, 35], ...S2) + hot("gx-auth", [434, 403, 549, 36], ...S2) + hot("gx-tick", [445, 667, 28, 28], ...S2) + hot("gx-vf", [400, 120, 630, 340], ...S2) + hot("gx-vt", [400, 500, 630, 253], ...S2))}
+  ${shot(LANDING ? "g05L" : "g05", S2, "#000", "gx.tick", "gx.card", hot("gx-create", [812, 709, 171, 36], ...S2) + hot("gx-vt2", [400, 500, 630, 253], ...S2))}
+  ${shot("g06", S2, "#000", "gx.card", "gx.web", hot("gx-cont", [570, 440, 288, 44], ...S2) + hot("gx-vc", [500, 220, 430, 320], ...S2))}
   ${shot("g07g", S2, "#f4f8f6", "gx.web", "gx.list", hot("gx-kn", [537, 521, 354, 42], ...S2) + hot("gx-card", [505, 125, 418, 520], ...S2))}
-  ${shot("g08", S2, "#000", "gx.list", "gx.det", blur([530, 595, 380, 62], ...S2) + blur([935, 595, 380, 62], ...S2) + hot("gx-entry", [538, 676, 360, 50], ...S2))}
-  ${shot("g09", S1, "#000", "gx.det", "", hot("gx-title", [276, 72, 290, 60], ...S1))}`, "dark")}</section>
+  ${shot("g08", S2, "#000", "gx.list", "gx.det", blur([530, 595, 380, 62], ...S2) + blur([935, 595, 380, 62], ...S2) + hot("gx-entry", [538, 676, 360, 50], ...S2) + hot("gx-ve", [500, 520, 840, 233], ...S2))}
+  ${shot("g09", S1, "#000", "gx.det", "", hot("gx-title", [276, 72, 290, 60], ...S1) + hot("gx-vd", [250, 40, 800, 330], ...S1))}`, "dark")}</section>
 ${card("card-gemini", "Cách 3", "Gemini", "gemini.google.com", `<div class="warn"><b>⚠ Lưu ý:</b> Google hiện chỉ mở mục “Connectors → + Custom” cho một số tài khoản.<div data-on="m.alt" style="margin-top:8px">Không thấy nút <b>“+ Custom”</b>? → Dùng <b>Claude</b> hoặc <b>ChatGPT</b>.</div></div>`)}
 <section class="scene" id="s-gemini">${browser("mx-win", RBOX, "Google Gemini", stackSpans([["gemini.google.com/customize/connectors", "", "mx.dlg"], ["gemini.google.com/customize/connectors?mcp_url=…", "mx.dlg"]]), `
-  ${shot("m01", S1, "#0f0f0f", "", "mx.dlg", blur([235, 500, 330, 60], ...S1) + hot("mx-custom", [814, 124, 101, 36], ...S1))}
-  ${shot("m02", S1, "#0a0a0a", "mx.dlg", "mx.con", wipe("mw-url", "m03", [391, 252, 502, 50], ...S1) + hot("mx-url", [391, 254, 502, 46], ...S1) + hot("mx-next", [830, 472, 72, 46], ...S1))}
-  ${shot("m04", S3, "#0a0a0a", "mx.con", "mx.tick", hot("mx-tick", [519, 679, 26, 26], ...S3))}
-  ${shot("m05", S3, "#0a0a0a", "mx.tick", "", hot("mx-connect", [924, 739, 86, 44], ...S3))}`, "dark")}</section>
+  ${shot("m01", S1, "#0f0f0f", "", "mx.dlg", blur([235, 500, 330, 60], ...S1) + hot("mx-custom", [814, 124, 101, 36], ...S1) + hot("mx-v1", [230, 90, 720, 330], ...S1))}
+  ${shot("m02", S1, "#0a0a0a", "mx.dlg", "mx.con", wipe("mw-url", "m03", [391, 252, 502, 50], ...S1) + hot("mx-url", [391, 254, 502, 46], ...S1) + hot("mx-next", [830, 472, 72, 46], ...S1) + hot("mx-v2", [350, 140, 590, 410], ...S1))}
+  ${shot("m04", S3, "#0a0a0a", "mx.con", "mx.tick", hot("mx-tick", [519, 679, 26, 26], ...S3) + hot("mx-vt", [480, 560, 560, 245], ...S3))}
+  ${shot("m05", S3, "#0a0a0a", "mx.tick", "", hot("mx-connect", [924, 739, 86, 44], ...S3) + hot("mx-vt2", [480, 560, 560, 245], ...S3))}`, "dark")}</section>
 ${card("card-code", "Cách 4", "Claude Code", "Trong Terminal — một lệnh là xong")}
 <section class="scene" id="s-code">${terminal("k-win", BOX, `<div class="stack tfill">
   <div data-off="k.tui" class="tscreen"><div class="ln"><span class="pr">~ %</span> <span class="field bare tcmd" id="k-cmd" data-ph=""></span></div>
@@ -328,13 +328,13 @@ ${card("title", "Hướng dẫn cài đặt", `Cài bằng<br><span class="hl">m
 <section class="scene" id="s-desk">${appwin("d-win", BOX, "Claude", `<div class="cl">
     <div class="side warm"><div class="it strong">+ Đoạn chat mới</div><div class="it">✎ Đoạn chat</div>${sidebarChats(["Ý tưởng bài đăng cuối năm", "Mô tả sản phẩm áo len"])}<div class="grow"></div>
       <div class="user"><span class="avatar">MA</span><span><b>Minh Anh</b></span></div></div>
-    <div class="main"><div class="home"><h1 class="serif">Chào buổi chiều, Minh Anh</h1><div class="composer"><span class="ph">Hôm nay mình giúp gì được bạn?</span><span class="cbar"><i>+</i><i id="d-tools">⚙ Công cụ</i><b>↑</b></span></div></div>
+    <div class="main"><div class="home" id="d-home"><h1 class="serif">Chào buổi chiều, Minh Anh</h1><div class="composer"><span class="ph">Hôm nay mình giúp gì được bạn?</span><span class="cbar"><i>+</i><i id="d-tools">⚙ Công cụ</i><b>↑</b></span></div></div>
       <div class="menu wide" id="d-pop" data-on="d.tools" style="left:290px;top:250px"><div class="row2"><span class="grow">Tìm kiếm web</span>${toggle(true)}</div><div class="row2" id="d-row"><span class="grow"><b>${P.slug}</b><small>Máy chủ MCP trên máy bạn</small></span>${toggle(true)}</div></div></div></div>`)}</section>
 <section class="scene" id="s-cursor">${appwin("u-win", BOX, "Cursor Settings", `<div class="cl dark">
     <div class="side darkside"><div class="it">General</div><div class="it">Models</div><div class="it cur">MCP &amp; Tools</div><div class="it">Rules</div><div class="it">Beta</div></div>
-    <div class="main"><h2>MCP &amp; Tools</h2><p class="muted">Máy chủ MCP đã cài trên máy này.</p>
+    <div class="main"><div id="u-box" style="max-width:620px"><h2>MCP &amp; Tools</h2><p class="muted">Máy chủ MCP đã cài trên máy này.</p>
       <div class="row2" id="u-row"><span class="dot"></span><span class="grow"><b>${P.slug}</b><small>npx -y ${pkg}</small></span><span class="okl">Đã bật</span>${toggle(true)}</div>
-      <div class="row2"><span class="grow muted">+ Thêm máy chủ MCP</span></div></div></div>`, "darkapp")}</section>
+      <div class="row2"><span class="grow muted">+ Thêm máy chủ MCP</span></div></div></div></div>`, "darkapp")}</section>
 ${card("end", "Xong rồi!", "Giờ chỉ việc trò chuyện", "Câu đầu tiên nên hỏi trợ lý:", `<div data-on="e.q"><span class="quote">“Liệt kê các trang của tôi”</span></div><p class="tip" data-on="e.tip">Trợ lý xin phép dùng công cụ WebCake? → Bấm <b>“Cho phép” (Allow)</b>.</p>`)}`;
 
 // ---------- the two scripts: one beat = one spoken line + what happens on screen ----------
@@ -345,6 +345,7 @@ ${card("end", "Xong rồi!", "Giờ chỉ việc trò chuyện", "Câu đầu ti
 //   "beats": [{ "from": 0, "to": 4.5, "badge": "Claude · Bước 1/5", "act": "…", "cap": "…", "en": "…",
 //               "clicks": [{ "t": 2.1, "x": 140, "y": 980 }], "zoom": 1.6 }] }
 // A beat with "variant": "storefront" | "landing" is used only in that package's video (the add-link step recorded per link).
+// "view": [x,y,w,h] = the box the camera fits into the frame for that beat ("zoom" = its max, default 2.6);
 // "speed": 5 plays that segment 5× (slow typing); "focus": [x,y] zooms there without a click ([x,y,w,h]: and rings that box); "{link}" in act/cap/en = this package's link.
 // Masks are blurred into the frames (ffmpeg), clicks get the ring + ripple (the recording shows its own cursor),
 // each beat plays its segment from its start and holds the last frame while the narration runs on.
@@ -366,18 +367,19 @@ if (opt("claude-clip")) {
     execFileSync(FFMPEG, ["-y", "-v", "error", "-i", video, "-filter_complex", g, "-map", "[out]", "-q:v", "3", join(dir, "%05d.jpg")]);
     writeFileSync(join(dir, "done"), "");
   }
-  const s = Math.max(1280 / W, 720 / H), bw = Math.round(W * s), bh = Math.round(H * s);
+  const s = Math.min(1280 / W, 720 / H), bw = Math.round(W * s), bh = Math.round(H * s);
   const hots = spec.beats.flatMap((b, i) => [...(b.clicks || []).map((c, n) => `<i class="hot" id="cc-${i}-${n}" style="${at4([c.x - 22, c.y - 22, 44, 44], W, H)}"></i>`),
-    ...(b.focus ? [`<i class="hot" id="cc-${i}-f" style="${at4(b.focus[2] ? b.focus : [b.focus[0] - 30, b.focus[1] - 30, 60, 60], W, H)}"></i>`] : [])]).join("");
+    ...(b.focus ? [`<i class="hot" id="cc-${i}-f" style="${at4(b.focus[2] ? b.focus : [b.focus[0] - 30, b.focus[1] - 30, 60, 60], W, H)}"></i>`] : []),
+    ...(b.view ? [`<i class="hot" id="cc-${i}-v" style="${at4(b.view, W, H)}"></i>`] : [])]).join("");
   const link = P.link.replace(/^https?:\/\//, ""), sub = (x) => x && x.replaceAll("{link}", link);
   CLIP = {
     dir, n: readdirSync(dir).filter((f) => f.endsWith(".jpg")).length,
-    scene: `<section class="scene" id="s-claudeclip" data-real><div class="mwin" id="cc-win" style="left:0;top:0;width:1280px;height:720px;background:#000"><div style="position:absolute;left:${Math.round((1280 - bw) / 2)}px;top:${Math.round((720 - bh) / 2)}px;width:${bw}px;height:${bh}px">
+    scene: `<section class="scene" id="s-claudeclip" data-real><div class="mwin" id="cc-win" style="left:0;top:0;width:1280px;height:720px;background:#000"><div id="cc-box" data-bound style="position:absolute;left:${Math.round((1280 - bw) / 2)}px;top:${720 - bh}px;width:${bw}px;height:${bh}px">
       <img id="cc-img" style="position:absolute;inset:0;width:100%;height:100%" src="${pathToFileURL(join(dir, "00001.jpg")).href}">${hots}</div></div></section>`,
     beats: spec.beats.map((b, i) => (b.variant && b.variant !== (LANDING ? "landing" : "storefront") ? null : { scene: "claudeclip", badge: b.badge, act: sub(b.act), cap: sub(b.cap), en: sub(b.en), clip: [b.from, b.to, b.speed || 1], hold: b.hold,
       do: [...(b.clicks || []).map((c, n) => ({ at: (c.t - b.from) / (b.speed || 1), ring: `#cc-${i}-${n}`, click: `#cc-${i}-${n}` })),
         ...(b.focus?.[2] ? [{ at: 0.4, ring: `#cc-${i}-f`, stay: true }] : [])],
-      ...(b.zoom && (b.focus || b.clicks?.length) ? { cam: [b.focus ? `#cc-${i}-f` : `#cc-${i}-0`, b.zoom] } : {}) })).filter(Boolean),
+      ...(b.view ? { cam: [`#cc-${i}-v`, b.zoom || 2.6] } : b.zoom && (b.focus || b.clicks?.length) ? { cam: [b.focus ? `#cc-${i}-f` : `#cc-${i}-0`, b.zoom] } : {}) })).filter(Boolean),
   };
 }
 
@@ -398,8 +400,8 @@ const VIDEOS = {
     { scene: "claude", act: "Bấm “Add” (Thêm)", cap: "Bấm Thêm.", en: "Press Add.", do: [{ click: "#c-addbtn", set: "c.added" }], cam: ["#c-dialog", 1.3] },
     { scene: "claude", badge: "Claude · Bước 4/5", act: "Bấm “Connect” (Kết nối)", cap: "Giờ mình bấm Kết nối.", en: "Now press Connect.", do: [{ click: "#c-connect", set: "c.pop" }], cam: ["#c-row", 1.25] },
     { scene: "claude", act: "Đăng nhập WebCake (nếu được hỏi)", cap: "Trang WebCake mở ra. Nếu được hỏi, bạn đăng nhập trước nha.", en: "The WebCake page opens. If asked, sign in first.",
-      do: [{ click: "#c-wlogin", set: "c.wl", f: 0.85 }], cam: ["#c-card", 1.2] },
-    { scene: "claude", act: "Bấm “Kết nối”", cap: "Rồi bấm Kết nối.", en: "Then press Connect.", do: [{ click: "#c-wconnect", set: "c.done" }], cam: ["#c-card", 1.2] },
+      do: [{ click: "#c-wlogin", set: "c.wl", f: 0.85 }], cam: ["#c-card", 1.7] },
+    { scene: "claude", act: "Bấm “Kết nối”", cap: "Rồi bấm Kết nối.", en: "Then press Connect.", do: [{ click: "#c-wconnect", set: "c.done" }], cam: ["#c-card", 1.7] },
     { scene: "claude", badge: "Claude · Bước 5/5", act: "✓ Connected — đã kết nối", cap: "Vậy là xong rồi đó! Claude báo đã kết nối.", en: "And that's it! Claude shows it is connected.",
       do: [{ point: "#c-status", f: 0.1 }], cam: ["#c-status", 1.3] },
     { scene: "claude", act: "Hỏi: “Liệt kê các trang của tôi”", cap: "Giờ mở đoạn chat mới, hỏi thử: Liệt kê các trang của tôi.", en: "Now open a new chat and try: List my pages.", hold: 1.5,
@@ -407,37 +409,37 @@ const VIDEOS = {
 
     { ch: "ChatGPT", scene: "card-chatgpt", badge: "ChatGPT", act: "Chỉ trên web, trên máy tính", cap: "Cách thứ hai là ChatGPT. Bạn dùng trên trình duyệt máy tính nha, ứng dụng điện thoại chưa làm được.", en: "Option two is ChatGPT. Use it in a computer browser; the phone app can't do this yet." },
     { scene: "chatgpt", badge: "ChatGPT · Bước 1/5", act: "chatgpt.com/plugins → bấm “Thêm”", cap: "Bạn mở trang Plugin của ChatGPT, rồi bấm nút Thêm ở góc trên.", en: "Open ChatGPT's Plugins page, then press the Add button at the top.",
-      do: [{ click: "#gx-them", set: "gx.menu", f: 0.8 }], cam: ["#gx-them", 1.9] },
-    { scene: "chatgpt", act: "Chọn “Thêm server MCP tùy chỉnh”", cap: "Chọn Thêm server MCP tùy chỉnh.", en: "Choose Add custom MCP server.", do: [{ click: "#gx-add", set: "gx.dlg" }], cam: ["#gx-add", 1.9] },
+      do: [{ click: "#gx-them", set: "gx.menu", f: 0.8 }], cam: ["#gx-v1", 2.2] },
+    { scene: "chatgpt", act: "Chọn “Thêm server MCP tùy chỉnh”", cap: "Chọn Thêm server MCP tùy chỉnh.", en: "Choose Add custom MCP server.", do: [{ click: "#gx-add", set: "gx.dlg", f: 0.95 }], cam: ["#gx-v2", 2.2] },
     { scene: "chatgpt", badge: "ChatGPT · Bước 2/5", act: `Ô “Tên”: ${N}`, cap: "Ô Tên, bạn gõ một cái tên cho dễ nhớ.", en: "In the Name box, type a name that's easy to remember.",
-      do: [{ click: "#gx-name", wipe: "#gw-name", d: 1.3, f: 0.4 }], cam: ["#gx-name", 1.9] },
-    { scene: "chatgpt", act: "Dán đường link vào ô “Kết nối”", cap: "Rồi dán đường link vào ô Kết nối.", en: "Then paste the link into the Connection box.", do: [{ click: "#gx-url", wipe: "#gw-url", d: 0.35, f: 0.5 }], cam: ["#gx-url", 1.9] },
-    { scene: "chatgpt", act: "“Xác thực”: để nguyên OAuth", cap: "Phần Xác thực thì để nguyên OAuth nha.", en: "Leave Authentication set to OAuth.", do: [{ point: "#gx-auth", f: 0.2 }], cam: ["#gx-auth", 1.9] },
-    { scene: "chatgpt", badge: "ChatGPT · Bước 3/5", act: "Đánh dấu “Tôi hiểu và muốn tiếp tục”", cap: "Đánh dấu ô Tôi hiểu và muốn tiếp tục.", en: "Tick “I understand and want to continue”.", do: [{ click: "#gx-tick", set: "gx.tick", f: 0.7 }], cam: ["#gx-tick", 1.9, 0.2] },
-    { scene: "chatgpt", act: "Bấm “Tạo dưới dạng plugin”", cap: "Rồi bấm Tạo dưới dạng plugin.", en: "Then press Create as plugin.", do: [{ click: "#gx-create", set: "gx.card" }], cam: ["#gx-create", 1.9] },
-    { scene: "chatgpt", badge: "ChatGPT · Bước 4/5", act: "Bấm “Tiếp tục đến …”", cap: "Bấm Tiếp tục để mở trang WebCake.", en: "Press Continue to open the WebCake page.", do: [{ click: "#gx-cont", set: "gx.web" }], cam: ["#gx-cont", 1.9] },
-    { scene: "chatgpt", act: "Trang WebCake: bấm “Kết nối”", cap: "Trang WebCake hiện ra, bạn bấm Kết nối là được.", en: "The WebCake page appears. Just press Connect.", do: [{ click: "#gx-kn", set: "gx.list", f: 0.8 }], cam: ["#gx-card", 1.5] },
-    { scene: "chatgpt", badge: "ChatGPT · Bước 5/5", act: "✓ Có trong mục “Cá nhân”", cap: "Xong! WebCake đã nằm trong mục Cá nhân rồi.", en: "Done! WebCake is now under Personal.", do: [{ point: "#gx-entry", f: 0.1 }], cam: ["#gx-entry", 1.9] },
-    { scene: "chatgpt", act: "Bấm vào để xem plugin", cap: "Bấm vào là thấy trang của plugin, dùng được ngay.", en: "Click it to see the plugin's page. It's ready to use.", do: [{ click: "#gx-entry", set: "gx.det", f: 0.4 }], cam: ["#gx-title", 1.6], hold: 0.4 },
+      do: [{ click: "#gx-name", wipe: "#gw-name", d: 1.3, f: 0.4 }], cam: ["#gx-vf", 2.2] },
+    { scene: "chatgpt", act: "Dán đường link vào ô “Kết nối”", cap: "Rồi dán đường link vào ô Kết nối.", en: "Then paste the link into the Connection box.", do: [{ click: "#gx-url", wipe: "#gw-url", d: 0.35, f: 0.5 }], cam: ["#gx-vf", 2.2] },
+    { scene: "chatgpt", act: "“Xác thực”: để nguyên OAuth", cap: "Phần Xác thực thì để nguyên OAuth nha.", en: "Leave Authentication set to OAuth.", do: [{ point: "#gx-auth", f: 0.2 }], cam: ["#gx-vf", 2.2] },
+    { scene: "chatgpt", badge: "ChatGPT · Bước 3/5", act: "Đánh dấu “Tôi hiểu và muốn tiếp tục”", cap: "Đánh dấu ô Tôi hiểu và muốn tiếp tục.", en: "Tick “I understand and want to continue”.", do: [{ click: "#gx-tick", set: "gx.tick", f: 0.7 }], cam: ["#gx-vt", 2.2] },
+    { scene: "chatgpt", act: "Bấm “Tạo dưới dạng plugin”", cap: "Rồi bấm Tạo dưới dạng plugin.", en: "Then press Create as plugin.", do: [{ click: "#gx-create", set: "gx.card", f: 0.9 }], cam: ["#gx-vt2", 2.2] },
+    { scene: "chatgpt", badge: "ChatGPT · Bước 4/5", act: "Bấm “Tiếp tục đến …”", cap: "Bấm Tiếp tục để mở trang WebCake.", en: "Press Continue to open the WebCake page.", do: [{ click: "#gx-cont", set: "gx.web", f: 0.9 }], cam: ["#gx-vc", 2.2] },
+    { scene: "chatgpt", act: "Trang WebCake: bấm “Kết nối”", cap: "Trang WebCake hiện ra, bạn bấm Kết nối là được.", en: "The WebCake page appears. Just press Connect.", do: [{ click: "#gx-kn", set: "gx.list", f: 0.8 }], cam: ["#gx-card", 2.2] },
+    { scene: "chatgpt", badge: "ChatGPT · Bước 5/5", act: "✓ Có trong mục “Cá nhân”", cap: "Xong! WebCake đã nằm trong mục Cá nhân rồi.", en: "Done! WebCake is now under Personal.", do: [{ point: "#gx-entry", f: 0.1 }], cam: ["#gx-ve", 2.2] },
+    { scene: "chatgpt", act: "Bấm vào để xem plugin", cap: "Bấm vào là thấy trang của plugin, dùng được ngay.", en: "Click it to see the plugin's page. It's ready to use.", do: [{ click: "#gx-entry", set: "gx.det", f: 0.4 }], cam: ["#gx-vd", 2.2], hold: 0.4 },
 
     { ch: "Gemini", scene: "card-gemini", badge: "Gemini · Lưu ý", act: "Chỉ một số tài khoản có mục này", cap: "Cách thứ ba là Gemini. Mục này hiện mới có ở một số tài khoản thôi nha.", en: "Option three is Gemini. For now, only some accounts have this option." },
     { scene: "card-gemini", act: "Không thấy “+ Custom”? Dùng Claude hoặc ChatGPT", cap: "Nếu không thấy nút Custom, bạn dùng Claude hoặc ChatGPT nha.", en: "If you don't see the Custom button, use Claude or ChatGPT instead.", do: [{ set: "m.alt", f: 0 }], hold: 0.5 },
     { scene: "gemini", badge: "Gemini · Bước 1/3", act: "Customize → Connectors → “+ Custom”", cap: "Trong Gemini, bạn vào Customize, chọn Connectors, rồi bấm Custom.", en: "In Gemini, go to Customize, choose Connectors, then press Custom.",
-      do: [{ click: "#mx-custom", set: "mx.dlg", f: 0.85 }], cam: ["#mx-custom", 1.9] },
-    { scene: "gemini", badge: "Gemini · Bước 2/3", act: "Dán đường link vào ô “MCP Server URL”", cap: "Rồi bạn dán đường link vào.", en: "Paste the link.", do: [{ click: "#mx-url", wipe: "#mw-url", d: 0.35, f: 0.4 }], cam: ["#mx-url", 1.9] },
-    { scene: "gemini", act: "Bấm “Next”", cap: "Bấm Next.", en: "Press Next.", do: [{ click: "#mx-next", set: "mx.con" }], cam: ["#mx-next", 1.9] },
-    { scene: "gemini", badge: "Gemini · Bước 3/3", act: "Đánh dấu ô đồng ý", cap: "Đánh dấu đồng ý với thông báo của Google.", en: "Tick the box to accept the notice from Google.", do: [{ click: "#mx-tick", set: "mx.tick", f: 0.75 }], cam: ["#mx-tick", 1.9, 0.15] },
+      do: [{ click: "#mx-custom", set: "mx.dlg", f: 0.95 }], cam: ["#mx-v1", 2.2] },
+    { scene: "gemini", badge: "Gemini · Bước 2/3", act: "Dán đường link vào ô “MCP Server URL”", cap: "Rồi bạn dán đường link vào.", en: "Paste the link.", do: [{ click: "#mx-url", wipe: "#mw-url", d: 0.35, f: 0.4 }], cam: ["#mx-v2", 2.2] },
+    { scene: "gemini", act: "Bấm “Next”", cap: "Bấm Next.", en: "Press Next.", do: [{ click: "#mx-next", set: "mx.con", f: 0.9 }], cam: ["#mx-v2", 2.2] },
+    { scene: "gemini", badge: "Gemini · Bước 3/3", act: "Đánh dấu ô đồng ý", cap: "Đánh dấu đồng ý với thông báo của Google.", en: "Tick the box to accept the notice from Google.", do: [{ click: "#mx-tick", set: "mx.tick", f: 0.75 }], cam: ["#mx-vt", 2.2] },
     { scene: "gemini", act: "Bấm “Connect” → cửa sổ WebCake: bấm “Kết nối”", cap: "Rồi bấm Connect. Cửa sổ WebCake hiện ra thì bấm Kết nối là xong.", en: "Then press Connect. When the WebCake window opens, press Connect there and you're done.",
-      do: [{ click: "#mx-connect", f: 0.15 }], cam: ["#mx-connect", 1.9], hold: 0.4 },
+      do: [{ click: "#mx-connect", f: 0.15 }], cam: ["#mx-vt2", 2.2], hold: 0.4 },
 
     { ch: "Claude Code", scene: "card-code", badge: "Claude Code", act: "Một lệnh trong Terminal", cap: "Còn nếu bạn dùng Claude Code trong Terminal, thì chỉ cần một lệnh thôi.", en: "If you use Claude Code in the Terminal, it takes just one command." },
     { scene: "code", badge: "Claude Code · Bước 1/4", act: `claude mcp add --transport http ${P.slug} …`, cap: "Bạn dán lệnh này vào, rồi nhấn Enter.", en: "Paste this command, then press Enter.",
-      do: [{ paste: "#k-cmd", text: `claude mcp add --transport http ${P.slug} ${P.link}`, f: 0.3 }, { stream: "#k-out1", f: 1.0, dt: 0.25 }, { set: "k.p2", f: 1.2 }], cam: ["#k-cmd", 1.3, 0, 0.05] },
+      do: [{ paste: "#k-cmd", text: `claude mcp add --transport http ${P.slug} ${P.link}`, f: 0.3 }, { stream: "#k-out1", f: 1.0, dt: 0.25 }, { set: "k.p2", f: 1.2 }] },
     { scene: "code", badge: "Claude Code · Bước 2/4", act: "Gõ claude, rồi gõ /mcp", cap: "Mở Claude Code, rồi gõ gạch chéo MCP.", en: "Start Claude Code, then type slash MCP.",
       do: [{ type: "#k-cmd2", text: "claude", f: 0 }, { set: "k.tui", f: 0.45 }, { type: "#k-slash", text: "/mcp", f: 0.6 }, { set: "k.menu", f: 1.05 }] },
     { scene: "code", badge: "Claude Code · Bước 3/4", act: `Chọn ${P.slug} → “Authenticate”`, cap: "Chọn dòng WebCake, rồi chọn Xác thực.", en: "Pick the WebCake line, then choose Authenticate.",
       do: [{ ring: "#k-row", f: 0 }, { set: "k.detail", f: 0.5 }, { ring: "#k-auth", f: 0.55 }, { set: "k.pop", f: 1.15 }], cam: ["#k-auth", 1.3, 0, 0.1] },
-    { scene: "code", badge: "Claude Code · Bước 4/4", act: "Trang WebCake: bấm “Kết nối”", cap: "Trình duyệt mở trang WebCake, bạn bấm Kết nối.", en: "The browser opens the WebCake page. Press Connect.", do: [{ click: "#k-wconnect", set: "k.done", f: 0.8 }], cam: ["#k-card", 1.2] },
+    { scene: "code", badge: "Claude Code · Bước 4/4", act: "Trang WebCake: bấm “Kết nối”", cap: "Trình duyệt mở trang WebCake, bạn bấm Kết nối.", en: "The browser opens the WebCake page. Press Connect.", do: [{ click: "#k-wconnect", set: "k.done", f: 0.6 }], cam: ["#k-card", 1.7] },
     { scene: "code", act: "✓ Authentication successful", cap: "Quay lại Terminal là thấy đã kết nối rồi nha.", en: "Back in the Terminal, you'll see it's connected.", do: [{ ring: "#k-ok", f: 0.1 }], cam: ["#k-ok", 1.35, 0, 0.1], hold: 0.4 },
 
     { ch: "Xong rồi", scene: "end", badge: "Xong rồi", act: "Câu đầu tiên nên hỏi", cap: "Xong rồi đó! Giờ bạn hỏi thử trợ lý: Liệt kê các trang của tôi.", en: "All done! Now try asking your assistant: List my pages.", do: [{ set: "e.q", f: 0.3 }] },
@@ -450,18 +452,18 @@ const VIDEOS = {
       do: [{ set: "n.spot", f: 0 }, { type: "#n-spot", text: "Terminal", f: 0.12 }, { set: "n.spotres", f: 0.55 }, { set: "n.term", f: 1.05 }] },
     { scene: "mac", badge: "Bước 2/4", act: `npx -y ${pkg} install`, cap: "Bạn dán lệnh này vào, rồi nhấn Enter.", en: "Paste this command, then press Enter.",
       do: [{ paste: "#n-cmd", text: `npx -y ${pkg} install`, f: 0.3 }, { stream: "#n-out1", f: 1.0, dt: 0.18 }], cam: ["#n-cmd", 1.35, 0, 0.05] },
-    { scene: "mac", act: "Lệnh tự mở trình duyệt", cap: "Lệnh sẽ tự chạy, rồi mở trình duyệt cho bạn.", en: "The command runs and opens your browser for you.", do: [{ set: "n.browser", f: 0.85 }] },
+    { scene: "mac", act: "Lệnh tự mở trình duyệt", cap: "Lệnh sẽ tự chạy, rồi mở trình duyệt cho bạn.", en: "The command runs and opens your browser for you.", do: [{ set: "n.browser", f: 0.6 }], cam: ["#n-pw", 1.6] },
     { ch: "Kết nối", scene: "mac", badge: "Bước 3/4", act: "Đăng nhập WebCake (nếu được hỏi)", cap: "Trang WebCake hiện ra. Nếu được hỏi, bạn đăng nhập trước nha.", en: "The WebCake page appears. If asked, sign in first.",
-      do: [{ click: "#n-wlogin", set: "n.wl", f: 0.85 }], cam: ["#n-card", 1.2] },
-    { scene: "mac", act: "Bấm “Kết nối”", cap: "Rồi bấm Kết nối.", en: "Then press Connect.", do: [{ click: "#n-wconnect", set: "n.ok" }], cam: ["#n-card", 1.2] },
-    { scene: "mac", act: `✓ ${P.success[0]}`, cap: "Trang báo đã kết nối. Bạn đóng thẻ này được rồi.", en: "The page says you're connected. You can close this tab.", do: [{ point: "#n-okcard", f: 0.2 }, { set: "n.closed", f: 1.05 }], cam: ["#n-okcard", 1.15] },
+      do: [{ click: "#n-wlogin", set: "n.wl", f: 0.85 }], cam: ["#n-card", 1.7] },
+    { scene: "mac", act: "Bấm “Kết nối”", cap: "Rồi bấm Kết nối.", en: "Then press Connect.", do: [{ click: "#n-wconnect", set: "n.ok" }], cam: ["#n-card", 1.7] },
+    { scene: "mac", act: `✓ ${P.success[0]}`, cap: "Trang báo đã kết nối. Bạn đóng thẻ này được rồi.", en: "The page says you're connected. You can close this tab.", do: [{ point: "#n-okcard", f: 0.2 }, { set: "n.closed", f: 1.05 }], cam: ["#n-okcard", 1.7] },
     { scene: "mac", badge: "Bước 4/4", act: "Terminal: các ứng dụng đã được cài", cap: "Quay lại Terminal, bạn thấy các ứng dụng đã được cài sẵn.", en: "Back in the Terminal, you can see the apps it set up.",
       do: [{ stream: "#n-out2", f: 0, dt: 0.09 }, { set: "n.end", f: 0.9 }], cam: ["#n-cfg", 1.25] },
     { scene: "mac", act: "Claude Desktop · Claude Code · Cursor", cap: "Ở đây là Claude Desktop, Claude Code và Cursor.", en: "Here: Claude Desktop, Claude Code and Cursor.", do: [{ ring: "#n-cfg", f: 0 }], cam: ["#n-cfg", 1.25] },
-    { ch: "Kiểm tra", scene: "desk", badge: "Kiểm tra", act: "Tắt hẳn Claude rồi mở lại", cap: "Giờ bạn tắt hẳn Claude, rồi mở lại nha.", en: "Now quit Claude completely and open it again." },
+    { ch: "Kiểm tra", scene: "desk", badge: "Kiểm tra", act: "Tắt hẳn Claude rồi mở lại", cap: "Giờ bạn tắt hẳn Claude, rồi mở lại nha.", en: "Now quit Claude completely and open it again.", cam: ["#d-home .composer", 1.8] },
     { scene: "desk", act: "Bấm nút công cụ → thấy WebCake", cap: "Bấm nút công cụ trong ô chat, thấy WebCake là xong.", en: "Press the tools button in the chat box. If you see WebCake, you're done.",
-      do: [{ click: "#d-tools", set: "d.tools", f: 0.35 }, { ring: "#d-row", f: 0.9 }], cam: ["#d-pop", 1.3, 0, -0.05] },
-    { scene: "cursor", act: "Cursor: Settings → MCP", cap: "Dùng Cursor thì vào phần cài đặt MCP, thấy WebCake bật xanh là được.", en: "In Cursor, open the MCP settings; WebCake should be switched on.", do: [{ point: "#u-row", f: 0.4 }], cam: ["#u-row", 1.15] },
+      do: [{ click: "#d-tools", set: "d.tools", f: 0.35 }, { ring: "#d-row", f: 0.9 }], cam: ["#d-pop", 2.2] },
+    { scene: "cursor", act: "Cursor: Settings → MCP", cap: "Dùng Cursor thì vào phần cài đặt MCP, thấy WebCake bật xanh là được.", en: "In Cursor, open the MCP settings; WebCake should be switched on.", do: [{ point: "#u-row", f: 0.4 }], cam: ["#u-box", 2] },
     { ch: "Xong rồi", scene: "end", badge: "Xong rồi", act: "Câu đầu tiên nên hỏi", cap: "Xong rồi đó! Giờ hỏi thử trợ lý: Liệt kê các trang của tôi.", en: "All done! Now try asking: List my pages.", do: [{ set: "e.q", f: 0.3 }] },
     { scene: "end", act: "Trợ lý xin phép? Bấm “Cho phép”", cap: "Trợ lý xin phép dùng công cụ thì bấm Cho phép nha. Chúc bạn làm việc vui!", en: "If the assistant asks to use the tools, press Allow. Have fun!", do: [{ set: "e.tip", f: 0 }], hold: 0.8 },
   ] },
@@ -472,7 +474,7 @@ const CSS = `*{box-sizing:border-box;margin:0;padding:0}
 .sfull{position:absolute;inset:0;overflow:hidden}.shot{position:absolute;top:0;left:50%;transform:translateX(-50%);min-width:100%;min-height:100%}.shot>img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hot{position:absolute;pointer-events:none}.wipe{clip-path:inset(0 100% 0 0)}.blur{position:absolute;border-radius:10px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 body{width:1280px;height:720px;overflow:hidden;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;
-  background:radial-gradient(1200px 700px at 15% 10%,#3b4fa8 0%,transparent 60%),radial-gradient(900px 700px at 90% 30%,#7a3e8e 0%,transparent 60%),radial-gradient(1000px 600px at 50% 110%,#11806f 0%,transparent 60%),#121a33}
+  background:#0b0f19}
 #head{position:absolute;left:0;right:0;top:0;height:92px;padding:18px 48px 0;display:flex;align-items:flex-start;gap:18px;z-index:5;background:linear-gradient(rgba(8,11,22,.9) 62%,rgba(8,11,22,0))}
 #badge{flex:none;background:#FFD591;color:#0E1F18;font-weight:800;font-size:25px;padding:9px 18px;border-radius:13px}
 #act{font-size:29px;font-weight:700;line-height:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -537,11 +539,11 @@ body{width:1280px;height:720px;overflow:hidden;color:#fff;font-family:-apple-sys
 .titlebar.dark{background:#38383a;border-bottom:1px solid #1f1f1f;color:#c8c8c8}
 .darkapp{background:#1e1e1e;color:#e6e6e6}.darkapp .titlebar{background:#2a2a2a;border-bottom-color:#111;color:#bbb}
 .term{background:#1e1e1e}.tbody{position:absolute;top:30px;left:0;right:0;bottom:0;padding:12px 16px;font:14.5px/1.5 "SF Mono",Menlo,monospace;color:#e5e5e5;overflow:hidden}
-.tfill{position:absolute;inset:0}.tscreen{padding:12px 16px;overflow:hidden;position:absolute;inset:0}
-.term .ln,.tbody .ln{white-space:pre;min-height:21px;font:14.5px/1.5 "SF Mono",Menlo,monospace}
+.tfill{position:absolute;inset:0}.tscreen{padding:70px 32px 16px;overflow:hidden;position:absolute;inset:0}
+.term .ln,.tbody .ln{white-space:pre-wrap;word-break:break-all;min-height:30px;font:20px/1.5 "SF Mono",Menlo,monospace}
 .ln .c,.ln.c{color:#5fd7ff}.ln .k,.ln.k{color:#5af78e}.ln .y,.ln.y{color:#f3f99d}.ln .m,.ln.m{color:#ff6ac1;font-weight:700}.ln .g,.ln.g{color:#9a9a9a}.ln.b,.ln .b{font-weight:700}.ln.cb{color:#5fd7ff;font-weight:700}
-.ln.hi{color:#fff;background:rgba(255,255,255,.1);padding-right:14px}.term .ln,.streamed,#n-cfg{width:max-content}.pr{color:#7ec7ff}
-.tui-box{border:1px solid #d97757;border-radius:6px;padding:8px 14px;margin:6px 0 10px;width:620px;line-height:1.55}.tui-box .o{color:#d97757}.tui-box .g{color:#9a9a9a}
+.ln.hi{color:#fff;background:rgba(255,255,255,.1);padding-right:14px}.term .ln{width:auto}.streamed,#n-cfg{width:auto}.pr{color:#7ec7ff}
+.tui-box{border:1px solid #d97757;border-radius:6px;padding:8px 14px;margin:6px 0 10px;width:760px;line-height:1.55;font-size:20px}.tui-in{font-size:20px}.tui-box .o{color:#d97757}.tui-box .g{color:#9a9a9a}
 .tui-in{border:1px solid #666;border-radius:6px;padding:6px 12px;margin-bottom:10px}
 .field{border:1.5px solid #c7c7cc;border-radius:9px;height:40px;display:flex;align-items:center;padding:0 12px;font-size:15px;color:#1d1d1f;white-space:nowrap;overflow:hidden;background:#fff}
 .field.bare{border:0;height:auto;padding:0;background:transparent;display:inline;color:inherit;font:inherit}
@@ -608,7 +610,7 @@ const streams=STREAMS.map(s=>({...s,lines:[...document.querySelectorAll(s.sel+' 
 document.querySelectorAll('.streamed .ln').forEach(l=>l.style.display='none');
 const cl=(x)=>Math.max(0,Math.min(1,x)),ease=(x)=>(x=cl(x),x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2),lerp=(a,b,p)=>a+(b-a)*p;
 const ramp=(t,f,d=.3)=>FLAGS[f]===undefined?0:cl((t-FLAGS[f])/d);
-const HOME={cx:1010,cy:540};
+const HOME={cx:1010,cy:540},HEAD=92,CY=HEAD+(720-HEAD)/2;
 window.render=function(t){
   const sig=[];let i=0;while(i<BEATS.length-1&&BEATS[i+1].t0<=t)i++;
   const b=BEATS[i];let j=i;while(j>0&&BEATS[j-1].scene===b.scene)j--;
@@ -634,15 +636,15 @@ window.render=function(t){
   document.querySelectorAll('.tscreen').forEach(el=>{el.scrollTop=el.scrollHeight});
   for(const w of WIPES){const el=$(w.sel),[x0,y0,x1,y1]=el.dataset.box.split(',').map(Number),q=cl((t-w.a)/w.d);el.style.clipPath='inset('+y0+'% '+(100-(x0+(x1-x0)*q))+'% '+(100-y1)+'% '+x0+'%)';sig.push(q.toFixed(3))}
   zoomEl.style.transform='none';
-  // focus on the target, but keep its start (left edge, and top below the caption bar) on screen
-  const camOf=(bb)=>{if(!bb||!bb.cam)return null;const r=rect(bb.cam[0]),kk=bb.cam[1];return{k:kk,x:Math.min(r.cx+(bb.cam[2]||0)*1280,(r.x*kk-30)/(kk-1)),y:Math.min(r.cy+(bb.cam[3]||0)*720,(r.y*kk-104)/(kk-1))}};
+  // cam = [box, max zoom, dx, dy]: the whole box is scaled to fit the frame below the caption bar (up to max zoom) and centred there
+  const camOf=(bb)=>{if(!bb||!bb.cam)return null;const r=rect(bb.cam[0]),kk=Math.max(1,Math.min(bb.cam[1],1232/r.w,(720-HEAD-28)/r.h));return{k:kk,x:r.cx+(bb.cam[2]||0)*1280,y:r.cy+(bb.cam[3]||0)*720}};
   const c1=camOf(b),c0=i>0&&BEATS[i-1].scene===b.scene?camOf(BEATS[i-1]):null,zp=ease((t-b.t0)/.9);
-  const A=c0||{k:1,...(c1||{x:640,y:308})},Bz=c1||{k:1,x:A.x,y:A.y},Az=c0?A:{...A,x:Bz.x,y:Bz.y};
+  const A=c0||{k:1,...(c1||{x:640,y:360})},Bz=c1||{k:1,x:A.x,y:A.y},Az=c0?A:{...A,x:Bz.x,y:Bz.y};
   const k=lerp(Az.k,Bz.k,zp);let fx=lerp(Az.x,Bz.x,zp),fy=lerp(Az.y,Bz.y,zp);
-  // zoomed in, keep the scene's main window filling the frame: never pan past its edges (+16 px)
-  const mw=scenes[b.scene].querySelector('.mwin'),W=mw?rect('#'+mw.id):{x:0,y:0,w:1280,h:720};
-  const fit=(f,lo,hi)=>lo<=hi?Math.min(hi,Math.max(lo,f)):(lo+hi)/2;
-  const tx=k<=1.001?0:fit(fx*(1-k),1280-(W.x+W.w+16)*k,-(W.x-16)*k),ty=k<=1.001?0:fit(fy*(1-k),720-(W.y+W.h+16)*k,-(W.y-16)*k);
+  // zoomed in, keep the scene's bound box (the recording, else the main window) filling the frame; its top may sit under the caption bar
+  const mw=scenes[b.scene].querySelector('[data-bound]')||scenes[b.scene].querySelector('.mwin'),W=mw?rect('#'+mw.id):{x:0,y:0,w:1280,h:720};
+  const fit=(f,lo,hi)=>lo<=hi?Math.min(hi,Math.max(lo,f)):(lo+hi)/2,zk=cl((k-1)/.15);
+  const tx=k<=1.001?0:zk*fit(640-fx*k,1280-(W.x+W.w)*k,-W.x*k),ty=k<=1.001?0:zk*fit(CY-fy*k,720-(W.y+W.h)*k,HEAD-W.y*k);
   sig.push(k.toFixed(4),tx.toFixed(1),ty.toFixed(1));
   const isApp=!!scenes[b.scene].querySelector('.mwin')&&!scenes[b.scene].hasAttribute('data-real');
   let m=null;for(const x of MOVES)if(x.a<=t)m=x;let p=HOME;
