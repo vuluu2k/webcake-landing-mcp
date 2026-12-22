@@ -4,7 +4,7 @@
 //   install-npx.mp4    "Cài bằng một lệnh (npx)"  — Terminal → browser Connect → apps configured
 // Same file in webcake_cms_mcp and webcake-landing-mcp; the product comes from package.json.
 //
-//   node scripts/make-guide-video.mjs [--only guide|npx] [--work DIR] [--stills] [--crf 24]
+//   node scripts/make-guide-video.mjs [--only guide|npx] [--work DIR] [--stills] [--crf 20] [--scale 1.5]
 //        [--voice-id ID --model eleven_v4] [--probe-voices]
 //
 // Voice: ElevenLabs when ELEVENLABS_API_KEY or ~/.config/elevenlabs.key exists (never printed),
@@ -352,7 +352,7 @@ let CLIP = null;
 if (opt("claude-clip")) {
   const video = resolve(opt("claude-clip")), spec = JSON.parse(readFileSync(resolve(opt("claude-spec", video.replace(/\.[^.]+$/, ".json"))), "utf8"));
   const probe = execFileSync(FFMPEG.replace(/ffmpeg$/, "ffprobe"), ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", video]).toString().trim().split(",").map(Number);
-  const [cx, cy, W, H] = spec.crop || [0, 0, ...probe], OW = Math.min(1600, W - (W % 2));
+  const [cx, cy, W, H] = spec.crop || [0, 0, ...probe], OW = Math.min(2400, W - (W % 2));
   const dir = join(WORK, "claude-clip-" + createHash("sha1").update(video + readFileSync(video).length + JSON.stringify([spec.crop, spec.masks])).digest("hex").slice(0, 10));
   if (!existsSync(join(dir, "done"))) {
     mkdirSync(dir, { recursive: true });
@@ -724,7 +724,7 @@ for (const [key, V] of Object.entries(VIDEOS)) {
   hdr.write("data", 36); hdr.writeUInt32LE(pcm.length, 40);
   writeFileSync(join(WORK, `${key}.wav`), Buffer.concat([hdr, pcm]));
 
-  const page = await browserApp.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const page = await browserApp.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: +opt("scale", "1.5") }); // 1.5 → 1920×1080 frames: screen text stays legible
   await page.goto("file://" + join(WORK, `${key}.html`));
   await page.evaluate(() => document.fonts.ready);
   const settle = () => page.evaluate(() => Promise.all([...document.images].filter((i) => !i.complete).map((i) => i.decode().catch(() => {}))));
@@ -739,7 +739,7 @@ for (const [key, V] of Object.entries(VIDEOS)) {
   } else {
     const mp4 = join(OUT, `${V.file}.mp4`);
     const ff = spawn(FFMPEG, ["-y", "-v", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "png", "-i", "-", "-i", join(WORK, `${key}.wav`),
-      "-c:v", "libx264", "-preset", "slow", "-crf", opt("crf", "24"), "-tune", "animation", "-pix_fmt", "yuv420p", "-profile:v", "high", "-g", String(FPS * 2),
+      "-c:v", "libx264", "-preset", "slow", "-crf", opt("crf", "20"), "-tune", "animation", "-pix_fmt", "yuv420p", "-profile:v", "high", "-g", String(FPS * 2),
       "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "96k", "-ac", "1",
       "-t", T.toFixed(3), "-movflags", "+faststart", mp4 + ".tmp.mp4"], { stdio: ["pipe", "inherit", "inherit"] });
     let last = "", buf;

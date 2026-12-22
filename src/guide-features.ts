@@ -139,7 +139,7 @@ export const FEATURES_CSS = `
   .wn{margin-top:56px}
   .wn-list{list-style:none;margin:14px 0 0;padding:0 0 0 22px;border-left:3px solid var(--line);display:grid;gap:18px}
   .wn-list li{position:relative}
-  .wn-list li::before{content:"";position:absolute;left:-31px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--g7)}
+  .wn-list li::before{content:"";position:absolute;box-sizing:border-box;left:-31px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--g7)}
   .wn-list li:first-child::before{background:var(--g7)}
   .wn-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .wn-v{font:700 1rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}

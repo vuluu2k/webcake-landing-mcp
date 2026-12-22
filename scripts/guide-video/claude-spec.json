@@ -1,37 +1,157 @@
 {
   "masks": [
-    { "box": [0, 398, 284, 720], "from": 0, "to": 999 },
-    { "box": [0, 1246, 284, 50], "from": 0, "to": 999 },
-    { "box": [1088, 732, 664, 192], "from": 0, "to": 11.15 },
-    { "box": [922, 182, 430, 296], "from": 10.9, "to": 13.55 },
-    { "box": [922, 182, 430, 250], "from": 13.55, "to": 29.1 },
-    { "box": [922, 182, 430, 290], "from": 29.1, "to": 40.65 },
-    { "box": [922, 182, 430, 296], "from": 49.4, "to": 55.1 },
-    { "box": [922, 250, 1010, 490], "from": 55.05, "to": 999 },
-    { "box": [922, 798, 1010, 54], "from": 55.05, "to": 999 },
-    { "box": [922, 866, 1010, 190], "from": 55.05, "to": 999 }
+    {
+      "box": [
+        0,
+        398,
+        284,
+        720
+      ],
+      "from": 0,
+      "to": 999
+    },
+    {
+      "box": [
+        0,
+        1246,
+        284,
+        50
+      ],
+      "from": 0,
+      "to": 999
+    },
+    {
+      "box": [
+        1088,
+        732,
+        664,
+        192
+      ],
+      "from": 0,
+      "to": 11.15
+    }
   ],
   "beats": [
-    { "from": 9.6, "to": 11.6, "badge": "Claude · Bước 1/5", "act": "Thanh bên trái → “Plugins”",
-      "cap": "Trong Claude, bạn bấm Plugins ở thanh bên trái.", "en": "In Claude, click Plugins in the left sidebar.",
-      "clicks": [{ "t": 10.95, "x": 66, "y": 336 }], "zoom": 1.7 },
-    { "from": 11.6, "to": 13.9, "badge": "Claude · Bước 2/5", "act": "Bấm “Add” → “Add custom connector”",
-      "cap": "Bấm Add, rồi chọn Add custom connector.", "en": "Click Add, then choose Add custom connector.",
-      "clicks": [{ "t": 12.35, "x": 1862, "y": 100 }, { "t": 13.5, "x": 1794, "y": 170 }], "zoom": 1.7 },
-    { "from": 13.9, "to": 28.2, "speed": 4, "badge": "Claude · Bước 3/5", "act": "Dán {link} vào ô “Server URL” → “Continue”",
-      "cap": "Rồi dán đường link vào ô Server URL, bấm Continue.", "en": "Paste the link into the Server URL box, then click Continue.",
-      "clicks": [{ "t": 27.2, "x": 1576, "y": 826 }], "zoom": 1.6 },
-    { "from": 28.2, "to": 39.8, "speed": 3, "badge": "Claude · Bước 4/5", "act": "Ô “Name”: đặt tên → bấm “Add”",
-      "cap": "Đặt tên cho dễ nhớ, rồi bấm Add.", "en": "Give it a name that's easy to remember, then click Add.",
-      "clicks": [{ "t": 39.15, "x": 1592, "y": 788 }], "zoom": 1.6 },
-    { "from": 39.8, "to": 46.6, "speed": 2, "badge": "Claude · Bước 5/5", "act": "Trang WebCake hiện ra → bấm “Kết nối”",
-      "cap": "Trang WebCake hiện ra, bạn bấm Kết nối.", "en": "The WebCake page opens. Click Connect.",
-      "clicks": [{ "t": 46.55, "x": 1280, "y": 794 }], "zoom": 1.45 },
-    { "from": 51.0, "to": 54.2, "act": "✓ “Connected to Webcake Landing MCP”",
-      "cap": "Claude báo đã kết nối. Vậy là xong!", "en": "Claude says it's connected. That's it!",
-      "focus": [2190, 14, 356, 48] },
-    { "from": 54.3, "to": 62.4, "act": "“Show all” → có Webcake Landing MCP", "hold": 0.4,
-      "cap": "Bấm Show all, bạn sẽ thấy WebCake trong danh sách plugin của mình.", "en": "Click Show all and you'll see WebCake in your list of plugins.",
-      "clicks": [{ "t": 55.0, "x": 1846, "y": 166 }], "focus": [1060, 768], "zoom": 1.4 }
+    {
+      "from": 9.6,
+      "to": 11.6,
+      "badge": "Claude · Bước 1/5",
+      "act": "Thanh bên trái → “Plugins”",
+      "cap": "Trong Claude, bạn bấm Plugins ở thanh bên trái.",
+      "en": "In Claude, click Plugins in the left sidebar.",
+      "clicks": [
+        {
+          "t": 10.95,
+          "x": 66,
+          "y": 336
+        }
+      ],
+      "zoom": 1.7
+    },
+    {
+      "from": 11.6,
+      "to": 13.9,
+      "badge": "Claude · Bước 2/5",
+      "act": "Bấm “Add” → “Add custom connector”",
+      "cap": "Bấm Add, rồi chọn Add custom connector.",
+      "en": "Click Add, then choose Add custom connector.",
+      "clicks": [
+        {
+          "t": 12.35,
+          "x": 1862,
+          "y": 100
+        },
+        {
+          "t": 13.5,
+          "x": 1794,
+          "y": 170
+        }
+      ],
+      "zoom": 1.7
+    },
+    {
+      "from": 13.9,
+      "to": 28.2,
+      "speed": 4,
+      "badge": "Claude · Bước 3/5",
+      "act": "Dán {link} vào ô “Server URL” → “Continue”",
+      "cap": "Rồi dán đường link vào ô Server URL, bấm Continue.",
+      "en": "Paste the link into the Server URL box, then click Continue.",
+      "clicks": [
+        {
+          "t": 27.2,
+          "x": 1576,
+          "y": 826
+        }
+      ],
+      "zoom": 1.6
+    },
+    {
+      "from": 28.2,
+      "to": 39.8,
+      "speed": 3,
+      "badge": "Claude · Bước 4/5",
+      "act": "Ô “Name”: đặt tên → bấm “Add”",
+      "cap": "Đặt tên cho dễ nhớ, rồi bấm Add.",
+      "en": "Give it a name that's easy to remember, then click Add.",
+      "clicks": [
+        {
+          "t": 39.15,
+          "x": 1592,
+          "y": 788
+        }
+      ],
+      "zoom": 1.6
+    },
+    {
+      "from": 39.8,
+      "to": 46.6,
+      "speed": 2,
+      "badge": "Claude · Bước 5/5",
+      "act": "Trang WebCake hiện ra → bấm “Kết nối”",
+      "cap": "Trang WebCake hiện ra, bạn bấm Kết nối.",
+      "en": "The WebCake page opens. Click Connect.",
+      "clicks": [
+        {
+          "t": 46.55,
+          "x": 1280,
+          "y": 794
+        }
+      ],
+      "zoom": 1.45
+    },
+    {
+      "from": 51.0,
+      "to": 54.2,
+      "act": "✓ “Connected to Webcake Landing MCP”",
+      "cap": "Claude báo đã kết nối. Vậy là xong!",
+      "en": "Claude says it's connected. That's it!",
+      "focus": [
+        2190,
+        14,
+        356,
+        48
+      ]
+    },
+    {
+      "from": 54.3,
+      "to": 62.4,
+      "act": "“Show all” → có Webcake Landing MCP",
+      "hold": 0.4,
+      "cap": "Bấm Show all, bạn sẽ thấy WebCake trong danh sách plugin của mình.",
+      "en": "Click Show all and you'll see WebCake in your list of plugins.",
+      "clicks": [
+        {
+          "t": 55.0,
+          "x": 1846,
+          "y": 166
+        }
+      ],
+      "focus": [
+        1060,
+        768
+      ],
+      "zoom": 1.4
+    }
   ]
 }
