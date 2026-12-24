@@ -6,6 +6,22 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 và dự án tuân theo [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.29.0] - 2026-12-24
+
+### Added
+- Server có thêm hai MCP prompt, `create_landing_page` và `clone_landing_page`, để bắt đầu quy trình tạo trang từ mô tả ngắn hoặc sao chép trang từ một URL.
+- `get_generation_guide` trả thêm `worked_example`, một trang nhỏ hoàn chỉnh gồm section hero, form đặt hàng và popup cảm ơn.
+- `get_element` có thêm ví dụ cho `section`, `form`, `group`, `carousel`, `gallery`, `countdown`, `video`, `list-paragraph` và `line`.
+
+### Changed
+- Phần instructions của server mở đầu bằng lộ trình ngắn cho việc tạo, sao chép và sửa trang, nên ứng dụng chỉ hiển thị đoạn đầu instructions vẫn nhận được.
+- Hướng dẫn từ `get_generation_guide` chỉ cho AI sao chép trang đang chạy bằng `clone_page`, rồi `create_page` và `review_clone`, kèm cách sửa các lỗi được báo.
+- Ví dụ sử dụng công cụ trong `inputSchema.examples` là lời gọi sát thực tế thay cho giá trị mẫu chung chung.
+- Mô tả của `clone_page`, `review_clone`, `ingest_html` và `get_page` ngắn gọn hơn.
+
+### Fixed
+- Video cài đặt trên trang hướng dẫn phóng to đúng vùng đang thao tác mà không cắt mất mép, và chữ Terminal to hơn.
+
 ## [1.28.1] - 2026-12-22
 
 ### Changed

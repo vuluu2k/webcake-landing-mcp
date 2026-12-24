@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.29.0] - 2026-12-24
+
+### Added
+- The server offers two MCP prompts, `create_landing_page` and `clone_landing_page`, that start the create or clone workflow from a short brief or a URL.
+- `get_generation_guide` returns a `worked_example`, a small complete page with a hero section, an order form and a thank-you popup.
+- `get_element` includes an example for `section`, `form`, `group`, `carousel`, `gallery`, `countdown`, `video`, `list-paragraph` and `line`.
+
+### Changed
+- The server instructions open with short routes for creating, cloning and editing a page, so clients that show only the start of the instructions still receive them.
+- The guide from `get_generation_guide` tells the AI to copy a live page with `clone_page`, then `create_page` and `review_clone`, and explains how to fix the reported issues.
+- Tool usage examples in `inputSchema.examples` show realistic calls instead of generic sample values.
+- The descriptions of `clone_page`, `review_clone`, `ingest_html` and `get_page` are shorter.
+
+### Fixed
+- The install videos on the guide page zoom in on the area being used without cutting off its edges, with larger Terminal text.
+
 ## [1.28.1] - 2026-12-22
 
 ### Changed
