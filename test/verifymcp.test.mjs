@@ -6,6 +6,9 @@
 //   - stability (14%): removing/renaming a tool or parameter, a new required parameter, a type change
 //     or a narrowed enum is a breaking change scored over 30 days — compared with test/tool-surface.json
 //   - footprint: tool definitions may not grow more than 5% over the recorded size
+//   - prompts: the "descriptions" signal scores prompts and resources only, so the server lists two prompts
+// Also guarded here, because it is the same "what the client really receives" question: the routing
+// block must sit in the first 4096 characters of the instructions (Claude Code delivers no more).
 // An intentional change: UPDATE_TOOL_SURFACE=1 npm test, and commit test/tool-surface.json.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -23,8 +26,11 @@ async function listTools() {
   await Promise.all([server.connect(a), client.connect(b)]);
   const { tools } = await client.listTools();
   const instructions = client.getInstructions() ?? "";
+  const { prompts } = await client.listPrompts();
+  const clonePrompt = await client.getPrompt({ name: "clone_landing_page", arguments: { url: "https://example.com/landing" } });
+  const createPrompt = await client.getPrompt({ name: "create_landing_page", arguments: {} }); // brief is optional
   await client.close();
-  return { tools, instructions };
+  return { tools, instructions, prompts, clonePrompt, createPrompt };
 }
 
 const typeOf = (p) => (p.enum ? { enum: [...p.enum] } : { type: p.type ?? (p.anyOf ? "anyOf" : "any") });
@@ -35,7 +41,7 @@ const surface = (tools) =>
   }]));
 const tokens = (tools) => Math.round(JSON.stringify(tools).length / 4);
 
-const { tools, instructions } = await listTools();
+const { tools, instructions, prompts, clonePrompt, createPrompt } = await listTools();
 
 test("verifymcp: every tool carries inputSchema.examples with its required arguments", () => {
   for (const t of tools) {
@@ -43,6 +49,29 @@ test("verifymcp: every tool carries inputSchema.examples with its required argum
     assert.ok(Array.isArray(ex) && ex.length, `${t.name}: no inputSchema.examples`);
     for (const k of t.inputSchema.required ?? []) assert.ok(k in ex[0], `${t.name}: example lacks required "${k}"`);
   }
+});
+
+test("examples are real calls: only declared parameters, no <placeholder> values", () => {
+  for (const t of tools) {
+    const ex = t.inputSchema.examples[0];
+    const declared = Object.keys(t.inputSchema.properties ?? {});
+    for (const k of Object.keys(ex)) assert.ok(declared.includes(k), `${t.name}: example uses undeclared parameter "${k}"`);
+    assert.doesNotMatch(JSON.stringify(ex), /"<[a-z_]+>"/, `${t.name}: example still holds a <placeholder> — add a real call to EXAMPLES in src/tools/index.ts`);
+  }
+});
+
+test("instructions: the routing block survives a client that keeps only the first 4096 characters", () => {
+  const head = instructions.slice(0, 4096);
+  for (const k of ["get_generation_guide", "clone_page", "review_clone", "create_page", "find_pages", "patch_page"])
+    assert.ok(head.includes(k), `"${k}" is past character 4096 of the instructions: keep the ROUTES block at the top`);
+});
+
+test("verifymcp: prompts are listed with a description and return the route they name", () => {
+  assert.ok(prompts.length >= 2, "expected the create and clone prompts");
+  for (const p of prompts) assert.ok((p.description ?? "").trim().length > p.name.length, `${p.name}: prompt description missing or trivial`);
+  const text = clonePrompt.messages[0].content.text;
+  assert.ok(text.includes("https://example.com/landing") && text.includes("clone_page"), text);
+  assert.ok(createPrompt.messages[0].content.text.includes("get_generation_guide"), "create prompt without a brief");
 });
 
 test("verifymcp: every tool and parameter has a description", () => {

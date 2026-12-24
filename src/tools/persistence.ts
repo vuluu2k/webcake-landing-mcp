@@ -741,7 +741,7 @@ export function registerPersistenceTools(server: McpServer, domain: Domain) {
   // 11) Get page (read source) ------------------------------------------------
   server.tool(
     "get_page",
-    "Fetches a page's source { page, popup, settings, options, cartConfigs } with name, organization_id, source_version. Compacted by default (boilerplate and factory-default keys stripped: the sparse shape the save tools accept); compact:false = raw tree. outline:true → one line per element (`id type \"text…\" d:left,top,w×h m:left,top,w×h [hidden-on-mobile] [events:n]`, indented): read it first, then fetch one element via element_id. Needs credentials for page_id.",
+    "Fetches a page's source { page, popup, settings, options, cartConfigs } with name, organization_id, source_version. Compacted by default (boilerplate and factory-default keys stripped: the sparse shape the save tools accept); compact:false = raw tree. outline:true → one indented line per element (id, type, text, box per breakpoint): read it first, then fetch one element via element_id. Needs credentials for page_id.",
     {
       page_id: z.string().optional().describe("Page id (list_pages or a URL). page_id OR draft_id."),
       draft_id: z.string().optional().describe("Cached draft from an earlier write tool."),

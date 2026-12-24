@@ -56,6 +56,14 @@ export const CONTENT: ElementDescriptor[] = [
       linePaddingLeft: "(config, per breakpoint) text indent in px. Live default: 0 (text overlaps bullet) — always set this explicitly to ≥ iconSize+4, e.g. 23.",
       linePaddingBottom: "(config, per breakpoint) line spacing in px.",
     },
+    example: {
+      id: "benefits", type: "list-paragraph",
+      responsive: {
+        desktop: { config: { iconType: "disc", iconSize: 12, iconTop: 6, linePaddingLeft: 24, linePaddingBottom: 8 }, styles: { top: 80, left: 80, width: 420, fontSize: 16, lineHeight: 1.5, color: "rgba(26,32,44,1)", textAlign: "left" } },
+        mobile: { config: { iconType: "disc", iconSize: 12, iconTop: 6, linePaddingLeft: 24, linePaddingBottom: 8 }, styles: { top: 60, left: 20, width: 380, fontSize: 16, lineHeight: 1.5, color: "rgba(26,32,44,1)", textAlign: "left" } },
+      },
+      specials: { text: "<li>Hạt Arabica rang mộc</li><li>Đóng gói ngay trong ngày</li><li>Đổi trả trong 7 ngày</li>" },
+    },
     seed: (el) => {
       setBox(el, 400);
       el.responsive.desktop.config = { ...el.responsive.desktop.config, iconSize: 12, iconTop: 5, linePaddingLeft: 23 };
@@ -140,6 +148,13 @@ export const CONTENT: ElementDescriptor[] = [
     summary: "Horizontal rule / divider line. The visible line is the TOP border only: the base CSS zeroes left/right/bottom borders. Thickness is styles.borderWidth (NOT styles.height — height is auto). The .line-css class adds padding:8px 0 so the line sits 8px below the element's top. Color via styles.borderColor; style via styles.borderStyle.",
     useWhen: "Separating content rows. Always set borderWidth, borderStyle, and borderColor — without them the line renders as an invisible element.",
     keySpecials: {},
+    example: {
+      id: "divider", type: "line",
+      responsive: {
+        desktop: { styles: { top: 80, left: 80, width: 800, borderWidth: 1, borderStyle: "solid", borderColor: "rgba(208,213,221,1)" } },
+        mobile: { styles: { top: 60, left: 20, width: 380, borderWidth: 1, borderStyle: "solid", borderColor: "rgba(208,213,221,1)" } },
+      },
+    },
     seed: (el) => {
       setBox(el, 236);
       el.specials.type = "horizontal"; // editor LinePicker.vue:76-81 (the build ignores it; orientation is editor-side)
@@ -198,6 +213,14 @@ export const CONTENT: ElementDescriptor[] = [
       muteOnPlay: "boolean — mute audio when video plays.",
       autoPlay: "boolean — autoplay on load.",
     },
+    example: {
+      id: "demo_video", type: "video",
+      responsive: {
+        desktop: { styles: { top: 80, left: 200, width: 560, height: 315 } },
+        mobile: { styles: { top: 60, left: 20, width: 380, height: 214 } },
+      },
+      specials: { typeVideo: "youtube", id: "dQw4w9WgXcQ", img: "https://placehold.co/640x360?text=Video", showControl: true, autoPlay: false },
+    },
     seed: (el) => {
       seedPosition(el);
       setBox(el, 350, 200);
@@ -221,6 +244,16 @@ export const CONTENT: ElementDescriptor[] = [
       thumbnailHeight: "number — (config) height of each thumbnail in px. Default 80.",
       distanceAmong: "number — (config) gap between thumbnails in px. Default 10.",
       distanceToGallery: "number — (config) gap between thumbnail strip and main image in px. Default 10.",
+    },
+    example: {
+      id: "photos", type: "gallery",
+      responsive: {
+        desktop: { config: { showThumbnail: true, thumbnailPosition: "bottom", thumbnailWidth: 64, thumbnailHeight: 64, distanceToGallery: 8, distanceAmong: 8, showNavigation: true }, styles: { top: 80, left: 240, width: 480, height: 400 } },
+        mobile: { config: { showThumbnail: true, thumbnailPosition: "bottom", thumbnailWidth: 56, thumbnailHeight: 56, distanceToGallery: 8, distanceAmong: 8, showNavigation: true }, styles: { top: 60, left: 20, width: 380, height: 330 } },
+      },
+      specials: {
+        media: [1, 2, 3].map((n) => ({ type: "image", link: `https://placehold.co/600x400?text=${n}`, linkVideo: "", typeVideo: "youtube", imageCompression: true })),
+      },
     },
     seed: (el) => {
       seedPosition(el);

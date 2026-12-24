@@ -31,9 +31,41 @@ import { expandSource } from "../../core/expand.js";
 import { compactSource } from "../../core/compact.js";
 import { splitCssLayers, normalizeColorValue, isColorKey } from "./color.js";
 
+/**
+ * A complete small page in the sparse authoring shape, composed from the smoke-tested descriptor
+ * examples so it cannot drift from them: hero (its button scrolls to sec_order) → order section
+ * (the form opens popthanks on success) → thank-you popup. Smoke asserts it validates warning-free.
+ */
+export const WORKED_EXAMPLE = {
+  page: [
+    LIBRARY.section.example,
+    {
+      id: "sec_order", type: "section",
+      responsive: {
+        desktop: { styles: { position: "relative", height: 340, background: "rgba(255,255,255,1)" } },
+        mobile: { styles: { position: "relative", height: 330, background: "rgba(255,255,255,1)" } },
+      },
+      children: [
+        { id: "order_title", type: "text-block",
+          responsive: {
+            desktop: { styles: { top: 40, left: 180, width: 600, fontSize: 30, lineHeight: 1.3, fontWeight: "bold", color: "rgba(26,32,44,1)", textAlign: "center" } },
+            mobile: { styles: { top: 36, left: 20, width: 380, fontSize: 24, lineHeight: 1.3, fontWeight: "bold", color: "rgba(26,32,44,1)", textAlign: "center" } },
+          },
+          specials: { text: "Để lại thông tin, chúng tôi gọi lại ngay", tag: "h2" } },
+        LIBRARY.form.example,
+      ],
+    },
+  ],
+  popup: [LIBRARY.popup.example],
+};
+
 /** The payload returned by the get_generation_guide tool. */
 export const guidePayload = {
   guide: GENERATION_GUIDE,
+  worked_example: {
+    note: "A complete small page in the SPARSE shape to emit: page[] = hero section + order section, popup[] = the thank-you popup (top-level, never inside page). Copy the structure — both breakpoints on every element, children positioned relative to their parent, events targeting real ids — and replace the copy, colours, images and sizes with the customer's.",
+    source: WORKED_EXAMPLE,
+  },
   canvas: CANVAS,
   event_triggers: EVENT_TRIGGERS,
   click_actions: CLICK_ACTIONS,

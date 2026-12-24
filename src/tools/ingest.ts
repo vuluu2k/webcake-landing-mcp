@@ -110,7 +110,7 @@ function withCloneSource(domain: Domain, parsed: IngestedAst): Record<string, un
 export function registerIngestTools(server: McpServer, domain: Domain) {
   server.tool(
     "ingest_html",
-    "Parses HTML into a reference AST for rebuilding in Webcake: title, description, og_image, language; sections classified by role (hero, features, form, cta, faq, footer…) with headings, paragraphs, images, CTAs, links, form fields, size_hint (desktop px height); colors, fonts, palette, background_images; Tailwind-CDN pages add design_tokens; font_groups (settings.fontGroups shape), typography and per-section text_styles (computed size, weight, family, line height, letter spacing). Absolute-canvas builder exports (LadiPage family, Webcake HTML) convert deterministically into a full page `source` + clone_notes + canvas_summary. Garbled Vietnamese (UTF-8 as Latin-1) is repaired. No credentials, no writes.",
+    "Parses HTML into a reference AST for rebuilding in Webcake: page meta; sections classified by role (hero, features, form, cta, faq, footer…) with headings, paragraphs, images, CTAs, links, form fields, size_hint (desktop px height); colors, fonts, palette, background_images, design_tokens (Tailwind-CDN pages); font_groups (settings.fontGroups shape), typography and per-section text_styles. Absolute-canvas builder exports (LadiPage family, Webcake HTML) convert deterministically into a full page `source` + clone_notes + canvas_summary. Garbled Vietnamese (UTF-8 as Latin-1) is repaired. No credentials, no writes.",
     {
       html: z.string().describe("Raw HTML of a page or a section."),
       intent: z

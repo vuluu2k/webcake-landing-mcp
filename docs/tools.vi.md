@@ -197,6 +197,19 @@ route đó vẫn chạy bình thường (mỗi lần đọc live là một lần
   breakpoint cũng ra đen ở breakpoint kia. Server tự chuyển hex/`rgb()`/`hsl()`/tên màu về `rgba()` và nhân bản `color`/`backgroundTxt`/`borderColor`
   sang breakpoint còn thiếu; giá trị không chuyển được (`var(--x)`, `color-mix(…)`) sẽ trả về dưới dạng warning.
 
+## Prompt
+
+Client nào liệt kê MCP prompt (dạng slash command) sẽ có hai lối vào; mỗi prompt gửi yêu cầu kèm đúng
+lộ trình trong instructions của server (`ROUTES` trong `src/domains/landing/instructions.ts`):
+
+| Prompt | Tham số | Lộ trình |
+|--------|---------|----------|
+| `create_landing_page` | `brief` (tuỳ chọn) | hỏi thông tin → `get_generation_guide` → `get_element` → `validate_page` → `create_page` |
+| `clone_landing_page` | `url` | `clone_page` → `create_page({ draft_id })` → `review_clone` → `patch_page` |
+
+`get_generation_guide` còn trả về `worked_example`: một trang nhỏ hoàn chỉnh (hero → form đặt hàng →
+popup cảm ơn) ở dạng sparse, ghép từ chính các example từng element mà `get_element` trả ra.
+
 Tham khảo: [docs/page-element-schema.md](./page-element-schema.md),
 [docs/element-specials-reference.md](./element-specials-reference.md) (tham chiếu đầy đủ mọi specials/event),
 và [src/domains/landing/page-schema.json](../src/domains/landing/page-schema.json) (JSON Schema, Draft 2020-12). Schema phản ánh đúng

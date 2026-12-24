@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { landingDomain } from "./domains/landing/index.js";
 import { registerTools } from "./tools/index.js";
+import { registerPrompts } from "./prompts.js";
 import { renewAuthOnExpiry } from "./auth/renew.js";
 import { ICON_DATA_URI, ICON_MIME, BRAND } from "./branding.js";
 
@@ -52,5 +53,6 @@ export function createServer({ allowLocalFiles = true }: { allowLocalFiles?: boo
   );
   renewAuthOnExpiry(server, allowLocalFiles); // allowLocalFiles ⇔ stdio (the user's own machine)
   registerTools(server, landingDomain, { allowLocalFiles });
+  registerPrompts(server);
   return server;
 }

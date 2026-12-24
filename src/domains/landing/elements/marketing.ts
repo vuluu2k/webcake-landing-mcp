@@ -33,6 +33,14 @@ export const MARKETING: ElementDescriptor[] = [
       customTranslation: "object {day,hour,minute,second} of label strings — used (and required) when language='custom'. e.g. {day:'Ngày',hour:'Giờ',minute:'Phút',second:'Giây'}.",
       "config.layout": "(per-breakpoint config) '1' — stacked vertical layout.",
     },
+    example: {
+      id: "sale_timer", type: "countdown",
+      responsive: {
+        desktop: { styles: { top: 80, left: 320, width: 320, height: 64, color: "rgba(255,255,255,1)", background: "rgba(194,65,12,1)", fontSize: 18, fontWeight: "bold", borderRadius: "8px" } },
+        mobile: { styles: { top: 60, left: 50, width: 320, height: 64, color: "rgba(255,255,255,1)", background: "rgba(194,65,12,1)", fontSize: 18, fontWeight: "bold", borderRadius: "8px" } },
+      },
+      specials: { type: "minute", duration: "30", language: "vietnam", showDay: true, showHour: true, showSecond: true, showText: true, repeat: false, customize: "nothing" },
+    },
     seed: (el) => {
       seedPosition(el);
       setBox(el, 232, 52); // editor factory.js:325

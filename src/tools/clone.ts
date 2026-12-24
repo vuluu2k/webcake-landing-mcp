@@ -83,7 +83,7 @@ export async function cloneToDraft(domain: Domain, target: Target, name?: string
 export function registerCloneTools(server: McpServer, domain: Domain) {
   server.tool(
     "clone_page",
-    "Clones a web page by MEASURING it in headless Chrome (JS runs) at 1200 px and 420 px: every visible element lands on the canvas (desktop scaled onto 960, mobile as measured; hidden on mobile → config.hide). Mapped natively: links → open_link, sticky header, gradients/filters/rotation/animations, accordions (click→collapse), tabs (carousel + change_tab), hidden modals (popups + open_popup), #anchors (scroll_to), sliders (carousel), forms (native fields); :hover/@keyframes → settings.extra_css, icon fonts → bhet, @font-face → fontGroups. Approximations are listed in clone_notes. Returns a validated draft_id → create_page({ draft_id, dry_run:false }); then review_clone. Needs Playwright on the host; no credentials, no writes.",
+    "Clones a web page by MEASURING it in headless Chrome (JS runs) at 1200 px and 420 px: every visible element lands on the canvas (desktop scaled onto 960, mobile as measured; hidden on mobile → config.hide). Links, sticky header, gradients, animations, accordions, tabs, modals (→ popups), #anchors, sliders and forms become native elements and events; :hover/@keyframes → settings.extra_css, icon fonts → bhet, @font-face → fontGroups. Approximations are listed in clone_notes. Returns a validated draft_id → create_page({ draft_id, dry_run:false }); then review_clone. Needs Playwright on the host; no credentials, no writes.",
     {
       url: z.string().optional().describe("Public http(s) URL to clone."),
       html: z.string().optional().describe("Raw HTML instead of a URL; pass base_url so relative assets load."),
@@ -106,7 +106,7 @@ export function registerCloneTools(server: McpServer, domain: Domain) {
 
   server.tool(
     "review_clone",
-    "Scores a clone against its source (headless Chrome, 1200 px and 420 px, texts matched by content) and lists what to fix with patch_page. Per breakpoint: `score` 0–100, position_ok / wrap_ok / size_ok / family_ok, median_offset_px, height_ratio and worded `issues` (wrap → widen the box or check its font; family → font not loaded: fontGroups/bhet; moved → box top/left); fix, then review again. page_id reviews /preview/<id> (republish if expired); clone_url any public URL. Text only; render_preview shows the look. Needs Playwright; no credentials, no writes.",
+    "Scores a clone against its source (headless Chrome, 1200 px and 420 px, texts matched by content) and lists what to fix with patch_page. Per breakpoint: `score` 0–100, position_ok / wrap_ok / size_ok / family_ok, median_offset_px, height_ratio and worded `issues`; fix, then review again. page_id reviews /preview/<id> (republish if expired); clone_url any public URL. Text only; render_preview shows the look. Needs Playwright; no credentials, no writes.",
     {
       source_url: z.string().describe("Public URL of the ORIGINAL page."),
       page_id: z.string().optional().describe("The clone's page id. page_id OR clone_url."),

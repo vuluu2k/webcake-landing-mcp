@@ -11,7 +11,7 @@ import {
   ELEMENTS,
 } from "./domains/landing/elements/index.js";
 import { readFileSync } from "node:fs";
-import { landingDomain } from "./domains/landing/index.js";
+import { landingDomain, guidePayload, WORKED_EXAMPLE } from "./domains/landing/index.js";
 import { computeLayout } from "./domains/landing/layout.js";
 import { pkgVersion } from "./server.js";
 import { validatePage, pageSchema } from "./domains/landing/validate.js";
@@ -1549,8 +1549,17 @@ for (const [type, doc] of Object.entries(LIBRARY)) {
       },
     ],
   };
-  const rr = validatePage(expandSource(wrapped, createElement));
+  // a section example is itself a top-level band — it goes in page[] as is, not inside the wrapper
+  const rr = validatePage(expandSource(type === "section" ? { page: [doc.example] } : wrapped, createElement));
   check(`example ${type} valid`, rr.valid, rr.errors);
+}
+
+console.log("== guide: the worked example page is valid with no warnings ==");
+{
+  const rr = validatePage(expandSource(JSON.parse(JSON.stringify(WORKED_EXAMPLE)), createElement));
+  check("worked example valid", rr.valid, rr.errors);
+  check("worked example has no warnings (every cross-reference resolves)", (rr.warnings ?? []).length === 0, rr.warnings);
+  check("get_generation_guide carries the worked example", (guidePayload as any).worked_example?.source === WORKED_EXAMPLE);
 }
 
 console.log("== schema enum stays in sync with LIBRARY (single source of truth) ==");

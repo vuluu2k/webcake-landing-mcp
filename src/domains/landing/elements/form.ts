@@ -50,6 +50,29 @@ export const FORM: ElementDescriptor[] = [
       field_type: "form field config (legacy).",
       "events[]": "the form's OWN events array supports type:'success' (12+ actions: phone_call, open_sms, send_email, open_link, scroll_to, open_popup, close_popup, download_file, show_hide_element, show_section, hide_section, close_webview, change_tab — fired after a successful submit) and type:'error' (open_popup, close_popup, show_hide_element — fired when validation fails).",
     },
+    // A COMPLETE lead form: fields + submit button are DIRECT children; coordinates are relative to the form.
+    example: {
+      id: "lead_form", type: "form",
+      responsive: {
+        desktop: { styles: { top: 110, left: 280, width: 400, height: 172 } },
+        mobile: { styles: { top: 100, left: 20, width: 380, height: 172 } },
+      },
+      specials: { submit_success: 1, popup_target: "popthanks" },
+      children: [
+        { id: "lead_name", type: "input",
+          responsive: { desktop: { styles: { top: 0, left: 0, width: 400, height: 44 } }, mobile: { styles: { top: 0, left: 0, width: 380, height: 44 } } },
+          specials: { field_name: "full_name", field_placeholder: "Họ và tên", required: true } },
+        { id: "lead_phone", type: "input",
+          responsive: { desktop: { styles: { top: 60, left: 0, width: 400, height: 44 } }, mobile: { styles: { top: 60, left: 0, width: 380, height: 44 } } },
+          specials: { field_name: "phone_number", field_placeholder: "Số điện thoại", field_type: "phone", required: true } },
+        { id: "lead_submit", type: "button",
+          responsive: {
+            desktop: { styles: { top: 120, left: 0, width: 400, height: 52, background: "rgba(194,65,12,1)", color: "rgba(255,255,255,1)", borderRadius: "8px", fontSize: 16, fontWeight: "bold", textAlign: "center" } },
+            mobile: { styles: { top: 120, left: 0, width: 380, height: 52, background: "rgba(194,65,12,1)", color: "rgba(255,255,255,1)", borderRadius: "8px", fontSize: 16, fontWeight: "bold", textAlign: "center" } },
+          },
+          specials: { text: "Gửi đăng ký" } },
+      ],
+    },
     seed: (el) => {
       seedPosition(el);
       setBox(el, 400, 250);

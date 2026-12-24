@@ -211,6 +211,19 @@ The whole backend the account's token can reach — ~490 operations read from th
   set on only one breakpoint they show black on the other. The server auto-converts hex/`rgb()`/`hsl()`/named colors to `rgba()` and mirrors
   `color`/`backgroundTxt`/`borderColor` onto the breakpoint that lacks one; what it cannot convert (`var(--x)`, `color-mix(…)`) comes back as a warning.
 
+## Prompts
+
+Clients that list MCP prompts (as slash commands) get two entry points; each sends the request plus
+the matching route from the server instructions (`ROUTES` in `src/domains/landing/instructions.ts`):
+
+| Prompt | Argument | Route it starts |
+|--------|----------|-----------------|
+| `create_landing_page` | `brief` (optional) | intake → `get_generation_guide` → `get_element` → `validate_page` → `create_page` |
+| `clone_landing_page` | `url` | `clone_page` → `create_page({ draft_id })` → `review_clone` → `patch_page` |
+
+`get_generation_guide` also returns `worked_example`: a complete small page (hero → order form →
+thank-you popup) in the sparse shape, composed from the per-element examples `get_element` returns.
+
 Reference: [docs/page-element-schema.md](./page-element-schema.md),
 [docs/element-specials-reference.md](./element-specials-reference.md) (every special/event in detail), and
 [src/domains/landing/page-schema.json](../src/domains/landing/page-schema.json) (the bundled JSON Schema, Draft 2020-12). The schema mirrors
