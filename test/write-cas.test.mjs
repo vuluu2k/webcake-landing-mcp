@@ -129,7 +129,8 @@ test("patch_page: a dry run, then the real run, writes the edit (the cached live
       const meta = { page_id: "pg1", name: "P", organization_id: 1, updated_at: "2026-11-20T00:00:00", source_hash: md5(stored) };
       if (p.endsWith("/page_source")) return send(200, { success: true, data: { ...meta, source: JSON.parse(stored) } });
       if (p.endsWith("/page_version")) return send(200, { success: true, data: meta });
-      writes.push({ p, body });
+      // every other GET is a read too (patch_page looks the organization up: GET /api/v1/org/organizations)
+      if (req.method !== "GET") writes.push({ p, body });
       send(200, { success: true, data: { ...meta, source_hash: md5(body) } });
     });
   });
